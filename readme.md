@@ -215,3 +215,11 @@ trisha-agent/
 │   ├── confirm.py            # Irreversible-action gate — the token is issued by the UI, not the model
 │   ├── audio_devices.py      # Microphone / speaker list — filtered, measured, resolved by name
 │   ├── plugin_loader.py      # Plugin engine — discovery, validation, crash isolation
+│   ├── action_loader.py      # Bundled-action engine — the built-in twin of plugin_loader
+│   └── wake_word.py          # Local wake-word detector — own thread, offline, opt-in
+├── web_ui/                   # PySide6 WebEngine HTML UI
+├── premium_ui/               # Brand & desktop UI components
+└── config/
+    └── api_keys.json         # API key, OS setting, assistant name, user name, voice, UI colour, toggles
+```
+
