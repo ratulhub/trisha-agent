@@ -30,3 +30,14 @@ PRIMARY_FAST_MODEL = "models/gemini-3.5-flash-lite"
 FALLBACK_FAST_MODEL = "models/gemini-3.1-flash-lite-preview"
 LIVE_AUDIO_MODEL = "models/gemini-3.1-flash-live-preview"
 
+
+def get_api_key() -> str:
+    """Reads the configured Gemini API key."""
+    try:
+        if API_CONFIG_PATH.exists():
+            with open(API_CONFIG_PATH, "r", encoding="utf-8") as f:
+                return json.load(f).get("gemini_api_key", "").strip()
+    except Exception:
+        pass
+    return os.environ.get("GEMINI_API_KEY", "").strip()
+
