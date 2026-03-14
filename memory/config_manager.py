@@ -214,3 +214,12 @@ def save_plugin_config(namespace: str, values: dict) -> None:
             data = {}
     pc = data.get("plugin_config")
     if not isinstance(pc, dict):
+        pc = {}
+    cur = pc.get(namespace)
+    if not isinstance(cur, dict):
+        cur = {}
+    cur.update(values)
+    pc[namespace] = cur
+    data["plugin_config"] = pc
+    CONFIG_FILE.write_text(json.dumps(data, indent=4), encoding="utf-8")
+
