@@ -119,3 +119,20 @@ def install_for_config(config: dict, log: Callable | None = None) -> None:
     if log:
         log(f"SYS: Installing {len(missing)} package(s): {pkg_names}")
 
+    for _mod, pkg in missing:
+        _pip(pkg, log)
+
+    # Playwright: install the package + download Chromium browser
+    if not _available("playwright"):
+        _pip("playwright", log)
+        if log:
+            log("SYS: Downloading Playwright browser (Chromium, ~150 MB — one-time)…")
+        subprocess.run(
+            [sys.executable, "-m", "playwright", "install", "chromium"],
+            capture_output=True,
+        )
+        if log:
+            log("SYS: Playwright browser ready.")
+
+    if log:
+        log("SYS: All dependencies ready ✓")
