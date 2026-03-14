@@ -333,3 +333,16 @@ def _score(query_words: list[str], cat: str, key: str, value: str) -> int:
     hay_key = _pretty(key).lower()
     hay_val = value.lower()
     score   = 0
+    for w in query_words:
+        if not w:
+            continue
+        if w == hay_key:
+            score += 10
+        elif w in hay_key:
+            score += 6
+        if w in hay_val:
+            score += 3
+        if w in cat:
+            score += 1
+    return score
+
