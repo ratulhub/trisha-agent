@@ -4,3 +4,19 @@ sounddevice
 numpy
 google-genai>=2.8.0
 
+# ── Web search & browser control ──────────────────────────────────────────────
+requests
+beautifulsoup4
+duckduckgo-search
+playwright
+
+# ── Automation / input control ────────────────────────────────────────────────
+pyautogui
+pyperclip
+pygetwindow
+
+# ── Vision & media ────────────────────────────────────────────────────────────
+pillow
+opencv-python
+mss
+
