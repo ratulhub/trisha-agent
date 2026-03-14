@@ -29,3 +29,20 @@ def main() -> None:
     _run("Installing Python dependencies (OS-specific extras auto-filtered)…",
          [sys.executable, "-m", "pip", "install", "-r", "requirements.txt"])
 
+    # Chromium covers Chrome/Edge/Opera/Brave/Vivaldi; Firefox for Firefox.
+    # (Safari automation additionally needs: python -m playwright install webkit)
+    _run("Installing Playwright browsers (chromium + firefox)…",
+         [sys.executable, "-m", "playwright", "install", "chromium", "firefox"])
+
+    # ── OS-specific post-install notes ────────────────────────────────────────
+    if OS == "Windows":
+        try:
+            import win32com.client  # noqa: F401
+        except ImportError:
+            postinstall = Path(sys.executable).parent / "Scripts" / "pywin32_postinstall.py"
+            print(
+                "\n⚠️  pywin32 did not register correctly — desktop-shortcut "
+                "creation will use a slower fallback. To fix it, run:\n"
+                f'    "{sys.executable}" -m pip install --force-reinstall pywin32\n'
+                f'    "{sys.executable}" "{postinstall}" -install'
+            )
