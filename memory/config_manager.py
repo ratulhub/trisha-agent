@@ -43,3 +43,15 @@ def load_api_keys() -> dict:
         print(f"❌ Failed to load api_keys.json: {e}")
         return {}
 
+def get_gemini_key() -> str | None:
+    return load_api_keys().get("gemini_api_key")
+
+def is_configured() -> bool:
+    key = get_gemini_key()
+    return bool(key and len(key) > 15)
+
+
+def get_assistant_name() -> str:
+    """Return the configured assistant name, or 'Trisha' if not set."""
+    return load_api_keys().get("assistant_name", "Trisha") or "Trisha"
+
