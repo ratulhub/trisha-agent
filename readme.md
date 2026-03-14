@@ -17,3 +17,20 @@ It's not just an assistant — it's an extension of your digital life.
 
 ## 🚀 Capabilities
 
+### Core Features
+| Feature | Description |
+|---|---|
+| 🎙️ Wake Word | Local wake-word detection — sleeps until called, auto-sleeps after 2 min of silence, and never streams audio while asleep. Opt-in, one-click download, toggle & manual sleep/wake from the UI |
+| ⚡ Instant Acknowledgment | Speaks a short, context-aware reply in **your language** the instant a longer task starts — no more silent waiting |
+| 🚀 Faster Live Engine | Runs on **Gemini 3.1 Flash Live** — roughly 2× faster time-to-first-word than the previous model |
+| 🧩 Self-Describing Skills | Actions and plugins share one shape (`TOOL` / `PLUGIN` dict + `run()`), auto-discovered at launch — adding or moving a skill is a single file, no core edits |
+| 🧠 Recallable Memory | No size limit and nothing silently forgotten — the prompt carries what fits, the rest is looked up on demand from a local search |
+| 👁️ Memory Panel | See every fact TRISHA has stored about you, when it learned it, and delete any of it in one click |
+| ↩️ Undo | Take back what the assistant did — files it moved, renamed, created or wrote, and settings it changed |
+| ⚠️ Real Confirmation | Shutdown, restart and WiFi wait for a button **you** press — the model cannot confirm its own irreversible actions |
+| 🎧 Audio Device Picker | Choose the microphone and speakers by name, filtered to the short list your OS shows — and measured, so every entry actually works |
+| 🔗 Session Continuity | A dropped connection, a voice change or a device change no longer wipes the conversation |
+| 🧩 Plugin System | Drop a single `.py` file into `plugins/` — TRISHA learns a new skill on next launch |
+| 🎙️ Real-time Voice | Ultra-low latency conversation in any language via Gemini Live API |
+| 🎨 Live Theming | Recolour the entire HUD from a hue wheel or hex — applied instantly across every panel |
+| 〰️ Reactive HUD | Waveform and reactor core pulse to real audio — your mic while listening, TRISHA while speaking |
