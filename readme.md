@@ -34,3 +34,15 @@ It's not just an assistant — it's an extension of your digital life.
 | 🎙️ Real-time Voice | Ultra-low latency conversation in any language via Gemini Live API |
 | 🎨 Live Theming | Recolour the entire HUD from a hue wheel or hex — applied instantly across every panel |
 | 〰️ Reactive HUD | Waveform and reactor core pulse to real audio — your mic while listening, TRISHA while speaking |
+| 🎙️ Voice Picker | Choose from 5 native Gemini voices and switch live from the UI — no restart |
+| ♾️ Unlimited Sessions | Sliding-window context compression — one conversation can last for hours |
+| 🖥️ System Control | Launch apps, adjust volume/brightness, WiFi, shortcuts, power — all by voice |
+| 🧩 Autonomous Tasks | High-level planning for complex multi-step goals via agent mode |
+| 👁️ Visual Awareness | Real-time screen capture and webcam vision piped into your main Gemini session |
+| 🧠 Persistent Memory | Deeply remembers projects, preferences, and personal context across sessions |
+| ⌨️ Hybrid Input | Seamlessly switch between keyboard typing and voice commands |
+| 🌅 Morning Briefing | On first boot: greets you, reads the time, recaps yesterday, and fetches live news |
+| 🔔 Proactive 2.0 | Time-aware, context-aware check-ins — knows the time of day, your projects, and what you've been discussing |
+| 🗓️ Session Memory | Summarises each conversation and mentions it naturally next morning — consumed after use, never repeats |
+| 👁️‍🗨️ Background Monitoring | User-configured topic watching — checks for new headlines once a day and alerts naturally |
+| 📊 Hardware Monitoring | Continuous CPU, RAM, GPU and temperature telemetry with localized voice alerts |
