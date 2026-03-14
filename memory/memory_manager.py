@@ -453,3 +453,15 @@ def save_session_summary(summary: str, language: str = "") -> None:
         )
     print(f"[Memory] 📝 Session saved ({entry['date']}): {summary[:60]}…")
 
+
+def pop_last_session() -> dict | None:
+    """
+    Return AND remove the most recent session entry.
+    Calling this consumes the entry so it is never repeated in future briefings.
+    """
+    with _lock:
+        if not MEMORY_PATH.exists():
+            return None
+        try:
+            memory   = json.loads(MEMORY_PATH.read_text(encoding="utf-8"))
+            sessions = memory.get("sessions", [])
