@@ -81,3 +81,14 @@ def _all_entries(memory: dict) -> list[tuple]:
                 entries.append((cat, key, entry))
     return entries
 
+
+# Set by main.py so a trim can reach the activity log. Deleting something a
+# person told you and mentioning it only on stdout is how a memory loses trust.
+_trim_notifier = None
+
+
+def set_trim_notifier(fn) -> None:
+    """Register a callable(str) that surfaces trims to the user."""
+    global _trim_notifier
+    _trim_notifier = fn
+
