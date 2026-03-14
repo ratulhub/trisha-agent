@@ -58,3 +58,12 @@ def safe_generate_content(
     if not key:
         return None
 
+    from google import genai
+
+    # Silence AFC deprecation notices
+    try:
+        from google.genai.models import Models
+        Models._logged_afc_warning = True
+    except Exception:
+        pass
+
