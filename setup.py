@@ -16,3 +16,16 @@ from pathlib import Path
 
 OS = platform.system()  # "Windows" | "Darwin" | "Linux"
 
+
+def _run(label: str, args: list[str]) -> None:
+    print(f"\n▶ {label}")
+    subprocess.run(args, check=True)
+
+
+def main() -> None:
+    print(f"⚙  TRISHA setup — detected OS: {OS or 'unknown'}")
+
+    # requirements.txt filters OS-specific extras by itself via pip markers.
+    _run("Installing Python dependencies (OS-specific extras auto-filtered)…",
+         [sys.executable, "-m", "pip", "install", "-r", "requirements.txt"])
+
