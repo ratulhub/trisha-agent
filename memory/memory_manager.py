@@ -393,3 +393,11 @@ def all_entries_for_ui() -> list[dict]:
             if not val:
                 continue
             rows.append({
+                "category": cat,
+                "key":      key,
+                "value":    val,
+                "updated":  (entry.get("updated", "") if isinstance(entry, dict) else ""),
+            })
+    rows.sort(key=lambda r: (r["updated"] or "0000-00-00"), reverse=True)
+    return rows
+
