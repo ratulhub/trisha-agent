@@ -100,3 +100,18 @@ The prompt also carries an **index of the keys** it had no room for, interleavin
 
 ⚙ → **🧠 MEMORY** shows every stored fact, when it was learned, and a ✕ to forget it. Everything stays in `memory/long_term.json` on your machine.
 
+### ↩️ Undo — it can take back what it did
+
+TRISHA moves files, renames them, writes to them and changes your settings. Say **"undo"** — in any language — and it reverses its own last action:
+
+| | |
+|---|---|
+| **Files** | move · rename · create · copy · write · delete · organize desktop |
+| **Settings** | volume · brightness · dark mode |
+
+Three things it deliberately does *not* do:
+
+* **It does not guess.** Settings undo reads the current value *before* changing it. Where a platform won't report that value, nothing is registered — an undo that restores a guess is worse than no undo.
+* **It does not hoard.** Undoing a write means keeping the old contents in memory, so files over 1 MB are excluded and it says so rather than holding a 200 MB log for the session.
+* **It does not delete your files to undo a copy.** The reverse of a copy is removing the copy; the reverse of "create a folder" is removing it *only while it's still empty*.
+
