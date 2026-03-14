@@ -64,3 +64,20 @@ def _available(module: str) -> bool:
     """Return True if the module can be imported (no actual import)."""
     return importlib.util.find_spec(module) is not None
 
+
+def _pip(package: str, log: Callable | None = None) -> bool:
+    if log:
+        log(f"SYS: pip install {package} …")
+    result = subprocess.run(
+        [
+            sys.executable, "-m", "pip", "install", package,
+            "--quiet", "--disable-pip-version-check",
+        ],
+        capture_output=True,
+    )
+    ok = result.returncode == 0
+    if not ok and log:
+        stderr = result.stderr.decode(errors="replace").strip()
+        log(f"ERR: {package} install failed — {stderr[:140]}")
+    return ok
+
