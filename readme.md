@@ -115,3 +115,15 @@ Three things it deliberately does *not* do:
 * **It does not hoard.** Undoing a write means keeping the old contents in memory, so files over 1 MB are excluded and it says so rather than holding a 200 MB log for the session.
 * **It does not delete your files to undo a copy.** The reverse of a copy is removing the copy; the reverse of "create a folder" is removing it *only while it's still empty*.
 
+`organize_desktop` journals every move and puts all of them back in one go, cleaning up the folders it created if they're still empty.
+
+**Undo costs nothing at runtime.** It appends a closure to a list; nothing in it runs unless you ask.
+
+### ⚠️ A confirmation the model can't forge
+
+Irreversible actions (`shutdown`, `restart`, `toggle_wifi`) cannot be self-confirmed by the model:
+
+```python
+# The UI issues the confirmation token; the model cannot forge it.
+```
+
