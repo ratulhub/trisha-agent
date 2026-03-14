@@ -165,3 +165,10 @@ def update_memory(memory_update: dict) -> dict:
         print(f"[Memory] 💾 Saved: {list(memory_update.keys())}")
     return memory
 
+def _entry_value(entry) -> str:
+    """Accept both the {'value': ..., 'updated': ...} shape and a bare string,
+    because early versions of the store wrote plain strings."""
+    if isinstance(entry, dict):
+        return str(entry.get("value", "") or "").strip()
+    return str(entry or "").strip()
+
