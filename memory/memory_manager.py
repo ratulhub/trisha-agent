@@ -289,3 +289,9 @@ def format_memory_for_prompt(memory: dict | None) -> str:
                 indexed.append(overflow[cat][i])
                 cursor[cat] = i + 1
 
+    for cat, label in _CATEGORY_LABELS.items():
+        if shown.get(cat):
+            core_lines.append("")
+            core_lines.append(f"{label}:")
+            core_lines.extend(shown[cat])
+
