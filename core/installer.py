@@ -43,3 +43,12 @@ _WINDOWS: list[tuple[str, str]] = [
     ("pywinauto",  "pywinauto"),
 ]
 
+# STT engine packages
+_STT: dict[str, list[tuple[str, str]]] = {
+    "whisper": [("faster_whisper", "faster-whisper")],
+    "vosk":    [("vosk",           "vosk")],
+}
+
+# TTS engine packages
+_TTS: dict[str, list[tuple[str, str]]] = {
+    "edgetts":    [("edge_tts", "edge-tts")],
