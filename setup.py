@@ -46,3 +46,19 @@ def main() -> None:
                 f'    "{sys.executable}" -m pip install --force-reinstall pywin32\n'
                 f'    "{sys.executable}" "{postinstall}" -install'
             )
+    elif OS == "Linux":
+        print(
+            "\nℹ️  Linux note — a few voice-controlled OS actions shell out to "
+            "native tools. Install the ones you'll use via your package manager:\n"
+            "    • volume      → pulseaudio-utils   (pactl)\n"
+            "    • brightness  → brightnessctl\n"
+            "    • reminders   → systemd (systemd-run) or 'at'\n"
+            "    • open URLs   → xdg-utils          (xdg-open)"
+        )
+    elif OS == "Darwin":
+        print(
+            "\nℹ️  macOS note — volume, brightness and reminders use the built-in "
+            "'osascript' / LaunchAgents, so no extra tools are required.\n"
+            "    For Safari automation only: python -m playwright install webkit"
+        )
+
