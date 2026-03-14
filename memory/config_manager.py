@@ -184,3 +184,15 @@ def get_plugin_enabled(plugin_name: str) -> bool:
     return load_api_keys().get("plugins_enabled", {}).get(plugin_name, True)
 
 
+# ── Per-plugin settings ("tokens" / connection details) ───────────────────────
+# Generic store so a plugin can declare its own config fields (PLUGIN_SETTINGS)
+# and the settings UI renders + persists them WITHOUT any core edit — keeping the
+# drop-in model intact. Values live under plugin_config[<namespace>][<key>].
+# A namespace defaults to the plugin name, but a suite of plugins (e.g. the
+# printer control/watchdog/autoeject trio) can share ONE namespace.
+def get_plugin_config(namespace: str) -> dict:
+    """All stored values for a namespace (empty dict if none set yet)."""
+    cfg = load_api_keys().get("plugin_config")
+    val = cfg.get(namespace) if isinstance(cfg, dict) else None
+    return dict(val) if isinstance(val, dict) else {}
+
