@@ -240,3 +240,14 @@ def format_memory_for_prompt(memory: dict | None) -> str:
         if val:
             core_lines.append(f"{_pretty(key).title()}: {val}")
 
+    # 2. Everything else, most recently updated first
+    rest: list[tuple[str, str, str, str]] = []   # (updated, cat, key, value)
+    for cat in _CATEGORY_LABELS:
+        for key, entry in (memory.get(cat, {}) or {}).items():
+            val = _entry_value(entry)
+            if not val:
+                continue
+            updated = (entry.get("updated", "") if isinstance(entry, dict) else "") or "0000-00-00"
+            rest.append((updated, cat, key, val))
+    rest.sort(key=lambda t: t[0], reverse=True)
+
