@@ -41,3 +41,20 @@ def get_api_key() -> str:
         pass
     return os.environ.get("GEMINI_API_KEY", "").strip()
 
+
+def safe_generate_content(
+    contents: Any,
+    model: str = PRIMARY_FAST_MODEL,
+    config: Optional[dict] = None,
+    timeout_seconds: float = 12.0,
+    api_key: Optional[str] = None,
+) -> Optional[str]:
+    """
+    Executes models.generate_content with strict timeout and automatic fallback.
+    Prevents tenacity retry loops from freezing the UI thread or agent loop.
+    Returns response text or None if both primary and fallback models fail/timeout.
+    """
+    key = api_key or get_api_key()
+    if not key:
+        return None
+
