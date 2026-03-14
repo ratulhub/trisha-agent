@@ -64,3 +64,5 @@ It's not just an assistant — it's an extension of your digital life.
 | 📋 Clipboard Intelligence | Copy any text → floating panel with Translate / Summarise / Explain / Fix |
 | 🪪 Assistant Customization | Change the assistant name, your name, voice, and colour from the UI — takes effect immediately |
 
+---
+
