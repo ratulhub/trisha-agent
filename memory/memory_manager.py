@@ -142,3 +142,16 @@ def _recursive_update(target: dict, updates: dict) -> bool:
             continue
         if isinstance(value, dict) and "value" not in value:
             if key not in target or not isinstance(target[key], dict):
+                target[key] = {}
+                changed = True
+            if _recursive_update(target[key], value):
+                changed = True
+        else:
+            new_val  = _truncate_value(str(value["value"] if isinstance(value, dict) else value))
+            entry    = {"value": new_val, "updated": datetime.now().strftime("%Y-%m-%d")}
+            existing = target.get(key, {})
+            if not isinstance(existing, dict) or existing.get("value") != new_val:
+                target[key] = entry
+                changed = True
+    return changed
+
