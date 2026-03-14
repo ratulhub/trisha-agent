@@ -4,3 +4,18 @@
 # first experience — so nothing here needs to be committed, and some of it must
 # never be.
 
+# ── Secrets. Committing any of these publishes them. ──────────────────────────
+# your Gemini API key, plus per-plugin credentials
+config/api_keys.json
+# the dashboard's TLS private key and certificate
+config/certs/
+# a LINKED WhatsApp session — committing it hands somebody your WhatsApp account, not just a key
+config/whatsapp_web/
+# Google OAuth tokens (Gmail / Calendar plugins)
+**/token*.json
+# Google OAuth client secrets
+**/client_secret*.json
+*credentials*.json
+.env
+.env.*
+
