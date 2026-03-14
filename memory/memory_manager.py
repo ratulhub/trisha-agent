@@ -346,3 +346,12 @@ def _score(query_words: list[str], cat: str, key: str, value: str) -> int:
             score += 1
     return score
 
+
+def search_memory(query: str, limit: int = 8) -> str:
+    """Find stored facts matching `query`. Backs the recall_memory tool.
+
+    An empty query is treated as "show me everything you know", capped - the
+    model asks that when the user says "what do you remember about me?"."""
+    memory = load_memory()
+    words  = [w for w in re.split(r"[^\w]+", (query or "").lower()) if len(w) > 1]
+
