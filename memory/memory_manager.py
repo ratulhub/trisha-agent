@@ -106,3 +106,12 @@ def _trim_to_limit(memory: dict) -> dict:
         dropped.append(f"{cat}/{key}")
         print(f"[Memory] 🗑️  Trimmed {cat}/{key}")
     if dropped and _trim_notifier:
+        try:
+            _trim_notifier(
+                f"SYS: Memory full — forgot {len(dropped)} oldest entries "
+                f"({', '.join(dropped[:3])}{'…' if len(dropped) > 3 else ''})"
+            )
+        except Exception:
+            pass
+    return memory
+
