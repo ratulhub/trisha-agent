@@ -76,3 +76,15 @@ TRISHA can sit quietly until you call it. Turn on **⚙ → WAKE WORD** (a one-c
 ### ⚡ Instant Acknowledgment
 No more silent gaps. When you ask for something that takes a moment — reading an uploaded file, a web/research search, building code — TRISHA **immediately** says one short, natural sentence *in your language* (*"Right away — going through that file now."*) and *then* runs the tool. Instant actions (opening an app, volume) stay snappy with no chatter.
 
+### 🚀 Faster Live Engine — Gemini 3.1 Flash Live
+The live session runs on **`gemini-3.1-flash-live-preview`**, cutting the time-to-first-word roughly in half while keeping tools, all five voices, transcription, session resumption and sliding-window compression intact.
+
+### 🧩 Self-Describing Skills — a Scalable Core
+Every bundled **action** carries its own `TOOL` declaration in its own file (exactly like a drop-in **plugin's** `PLUGIN` dict), and the core auto-discovers them at launch. `main.py` stays lean by avoiding a giant list of tool definitions and dispatch branches. Adding a new built-in skill, or promoting an `actions/*.py` file into a shareable plugin, is as simple as moving a file.
+
+---
+
+## 🔄 Reliability & Safety Architecture
+
+Core guarantees across memory, undo, confirmation, audio routing, and session continuity:
+
