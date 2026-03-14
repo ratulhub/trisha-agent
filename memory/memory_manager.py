@@ -172,3 +172,18 @@ def _entry_value(entry) -> str:
         return str(entry.get("value", "") or "").strip()
     return str(entry or "").strip()
 
+
+def _pretty(key: str) -> str:
+    return key.replace("_", " ").strip()
+
+
+# Identity is always in the prompt; these categories compete for the remaining
+# budget by recency.
+_CATEGORY_LABELS = {
+    "preferences":   "Preferences",
+    "projects":      "Active projects / goals",
+    "relationships": "People in their life",
+    "wishes":        "Wishes / plans",
+    "notes":         "Notes",
+}
+
