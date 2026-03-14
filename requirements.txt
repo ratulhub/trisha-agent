@@ -20,3 +20,10 @@ pillow
 opencv-python
 mss
 
+# ── System, files & documents ─────────────────────────────────────────────────
+psutil
+send2trash
+youtube-transcript-api
+python-pptx
+openpyxl
+
