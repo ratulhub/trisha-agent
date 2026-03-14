@@ -40,3 +40,17 @@ MAX_VALUE_LENGTH = 380
 MEMORY_MAX_CHARS  = 200_000
 PROMPT_CORE_CHARS = 900
 PROMPT_INDEX_CHARS = 420
+# Most entries any one category may contribute to the core block, so a person
+# with forty stored preferences still gets their sister into the prompt.
+PROMPT_MAX_PER_CATEGORY = 6
+
+def _empty_memory() -> dict:
+    return {
+        "identity":      {},
+        "preferences":   {},
+        "projects":      {},
+        "relationships": {},
+        "wishes":        {},
+        "notes":         {},
+    }
+
