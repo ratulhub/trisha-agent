@@ -67,3 +67,14 @@ def safe_generate_content(
     except Exception:
         pass
 
+    candidate_models = [model]
+    if model != FALLBACK_FAST_MODEL:
+        candidate_models.append(FALLBACK_FAST_MODEL)
+
+    for m in candidate_models:
+        try:
+            client = genai.Client(
+                api_key=key,
+                http_options={"timeout": int(timeout_seconds * 1000)},
+            )
+            resp = client.models.generate_content(
