@@ -78,3 +78,15 @@ def safe_generate_content(
                 http_options={"timeout": int(timeout_seconds * 1000)},
             )
             resp = client.models.generate_content(
+                model=m,
+                contents=contents,
+                config=config,
+            )
+            if resp and resp.text:
+                return resp.text.strip()
+        except Exception as e:
+            # Continue to fallback model
+            print(f"[ModelConfig] Notice: {m} error ({type(e).__name__}: {e}), trying fallback if available...")
+            continue
+
+    return None
