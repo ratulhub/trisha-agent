@@ -81,3 +81,6 @@ def _pip(package: str, log: Callable | None = None) -> bool:
         log(f"ERR: {package} install failed — {stderr[:140]}")
     return ok
 
+
+# ── Public API ────────────────────────────────────────────────────────────
+
