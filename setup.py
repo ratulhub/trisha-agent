@@ -62,3 +62,11 @@ def main() -> None:
             "    For Safari automation only: python -m playwright install webkit"
         )
 
+    print("\n✅ Setup complete!")
+    print("   1) Launch it:  python main.py")
+    print("   2) Paste your free Gemini API key when the setup screen appears.")
+    print("   3) (Optional) Enable local wake word from ⚙ → WAKE WORD.")
+
+
+if __name__ == "__main__":
+    main()
