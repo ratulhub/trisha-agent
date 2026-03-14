@@ -162,3 +162,14 @@ python main.py
 
 ## 📋 Requirements
 
+| Requirement | Details |
+| --- | --- |
+| **OS** | Windows 10/11, macOS, or Linux |
+| **Python** | 3.11 or 3.12 |
+| **Microphone** | Required for voice interaction (and for the local wake word) |
+| **Speakers** | Required for voice replies |
+| **API Key** | Free Gemini API key (entered on first launch → `config/api_keys.json`) |
+| **Wake word** *(optional)* | One-click download from ⚙ → WAKE WORD (`openwakeword`, a few MB, fully local) |
+
+---
+
