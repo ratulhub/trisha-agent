@@ -255,3 +255,19 @@ def format_memory_for_prompt(memory: dict | None) -> str:
     shown: dict[str, list[str]] = {}
     overflow: dict[str, list[str]] = {}
 
+    # Recency decides order, but no single category may take the whole budget.
+    # Without the cap, someone with forty stored preferences gets a prompt that
+    # is forty preferences and not one person's name — the categories that
+    # matter most in conversation are also the ones that change least often, so
+    # pure recency systematically buries them.
+    per_cat_used: dict[str, int] = {}
+    for _updated, cat, key, val in rest:
+        line = f"  - {_pretty(key).title()}: {val}"
+        if (per_cat_used.get(cat, 0) < PROMPT_MAX_PER_CATEGORY
+                and used + len(line) + 1 <= PROMPT_CORE_CHARS):
+            shown.setdefault(cat, []).append(line)
+            per_cat_used[cat] = per_cat_used.get(cat, 0) + 1
+            used += len(line) + 1
+        else:
+            overflow.setdefault(cat, []).append(_pretty(key))
+
