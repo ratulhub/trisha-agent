@@ -203,3 +203,15 @@ trisha-agent/
 │   ├── youtube_video.py      # YouTube playback control
 │   ├── game_updater.py       # Game update management (Steam / Epic)
 │   ├── code_helper.py        # Code review and generation
+│   ├── dev_agent.py          # Developer task agent
+│   └── desktop.py            # Desktop and taskbar control
+├── memory/
+│   ├── memory_manager.py     # Load/save long_term.json — sessions, monitors, identity
+│   ├── config_manager.py     # api_keys.json access — key, OS, name, voice, colour, toggles
+│   └── long_term.json        # Persistent store: identity, preferences, projects, sessions, monitors
+├── core/
+│   ├── prompt.txt            # Assistant personality and tool-routing rules
+│   ├── undo.py               # One shared undo stack — actions register how to reverse themselves
+│   ├── confirm.py            # Irreversible-action gate — the token is issued by the UI, not the model
+│   ├── audio_devices.py      # Microphone / speaker list — filtered, measured, resolved by name
+│   ├── plugin_loader.py      # Plugin engine — discovery, validation, crash isolation
