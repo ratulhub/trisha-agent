@@ -191,3 +191,15 @@ trisha-agent/
 │   ├── proactive.py          # Proactive 2.0 — time/context/rotation-aware check-ins
 │   ├── reminder.py           # OS-native scheduled notifications
 │   ├── system_monitor.py     # CPU / RAM / GPU / temperature telemetry
+│   ├── computer_settings.py  # Volume, brightness, WiFi, power (per-OS)
+│   ├── computer_control.py   # Keyboard shortcuts, mouse, window management
+│   ├── open_app.py           # Application launcher (per-OS name map)
+│   ├── browser_control.py    # Web browser control
+│   ├── file_controller.py    # File system operations
+│   ├── file_processor.py     # Document reading and summarization
+│   ├── send_message.py       # Messaging integration
+│   ├── weather_report.py     # Live weather data
+│   ├── flight_finder.py      # Flight search
+│   ├── youtube_video.py      # YouTube playback control
+│   ├── game_updater.py       # Game update management (Steam / Epic)
+│   ├── code_helper.py        # Code review and generation
