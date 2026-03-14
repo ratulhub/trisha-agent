@@ -88,3 +88,15 @@ Every bundled **action** carries its own `TOOL` declaration in its own file (exa
 
 Core guarantees across memory, undo, confirmation, audio routing, and session continuity:
 
+### 🧠 A memory that actually remembers
+
+Storage and prompt budget are separate concerns:
+
+* **Nothing is deleted.** The cap is a runaway guard normal use never approaches, and if it is ever hit it says so in the activity log instead of on stdout.
+* **The prompt carries a core, not a dump.** Identity in full, then the most recently updated facts, budgeted to stay compact so sessions connect with minimal overhead.
+* **The rest is fetched on demand.** A `recall_memory` tool searches the full store locally — no network, no second model, well under a millisecond.
+
+The prompt also carries an **index of the keys** it had no room for, interleaving categories rather than sorting solely by recency so important older entries remain discoverable.
+
+⚙ → **🧠 MEMORY** shows every stored fact, when it was learned, and a ✕ to forget it. Everything stays in `memory/long_term.json` on your machine.
+
