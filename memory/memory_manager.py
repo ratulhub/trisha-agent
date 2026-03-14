@@ -355,3 +355,15 @@ def search_memory(query: str, limit: int = 8) -> str:
     memory = load_memory()
     words  = [w for w in re.split(r"[^\w]+", (query or "").lower()) if len(w) > 1]
 
+    rows: list[tuple[int, str, str, str]] = []
+    for cat, items in memory.items():
+        if not isinstance(items, dict):
+            continue                     # skip 'sessions', which is a list
+        for key, entry in items.items():
+            val = _entry_value(entry)
+            if not val:
+                continue
+            s = _score(words, cat, key, val) if words else 1
+            if s > 0:
+                rows.append((s, cat, key, val))
+
