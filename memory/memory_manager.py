@@ -196,3 +196,16 @@ def format_memory_for_prompt(memory: dict | None) -> str:
 
     This used to dump everything. It now sends three things:
 
+      1. IDENTITY  - always, in full. It is small, and it is wrong for the
+         assistant to have to look up your name.
+      2. RECENT    - the most recently updated entries from every other
+         category, up to PROMPT_CORE_CHARS. Recency is the cheapest useful
+         relevance signal available without embeddings.
+      3. AN INDEX  - the *keys* of everything else, values omitted.
+
+    Point 3 is what makes recall work at all. A model cannot decide to look
+    something up if it does not know the thing exists: with only points 1 and 2,
+    "who is Ayse?" would get "I don't know" while ayse_sister sat on disk
+    unread. The index costs a few hundred characters and turns recall from a
+    gamble into a lookup.
+
