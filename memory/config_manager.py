@@ -120,3 +120,7 @@ def save_wake_word_enabled(enabled: bool) -> None:
     data["wake_word_enabled"] = bool(enabled)
     CONFIG_FILE.write_text(json.dumps(data, indent=4), encoding="utf-8")
 
+
+def get_brief_enabled() -> bool:
+    return load_api_keys().get("morning_brief_enabled", True)
+
