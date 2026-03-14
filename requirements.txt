@@ -27,3 +27,17 @@ youtube-transcript-api
 python-pptx
 openpyxl
 
+# ── Remote dashboard (control from your phone) ────────────────────────────────
+fastapi
+uvicorn[standard]
+cryptography
+python-multipart
+qrcode[pil]
+
+# ── Plugin extras: Gmail / Google Calendar (OAuth) ────────────────────────────
+google-api-python-client
+google-auth-oauthlib
+
+# ── Plugin extras: Tuya / Smart Life smart light (home_assistant) ─────────────
+tinytuya
+
