@@ -84,3 +84,19 @@ def _pip(package: str, log: Callable | None = None) -> bool:
 
 # ── Public API ────────────────────────────────────────────────────────────
 
+def install_for_config(config: dict, log: Callable | None = None) -> None:
+    """
+    Install all missing packages required by *config*.
+
+    Blocking — always call from a background thread.
+    Progress is reported via the optional *log* callback (receives a str).
+    """
+    stt = config.get("stt_engine", "whisper").lower()
+    tts = config.get("tts_engine", "edgetts").lower()
+
+    needed: list[tuple[str, str]] = list(_CORE)
+    needed += _STT.get(stt, [])
+    needed += _TTS.get(tts, [])
+    if platform.system() == "Windows":
+        needed += _WINDOWS
+
