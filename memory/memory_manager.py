@@ -29,3 +29,14 @@ MAX_VALUE_LENGTH = 380
 #
 # Storage and prompt budget are now separate concerns:
 #
+#   MEMORY_MAX_CHARS  — a runaway guard, not a feature limit. Nothing normal
+#                       reaches it; a bug writing in a loop does.
+#   PROMPT_CORE_CHARS — what actually rides in the system prompt every session.
+#                       Smaller than the old whole-memory dump, so sessions
+#                       start *faster* than before, not slower.
+#
+# Everything above the core stays on disk and is fetched on demand by the
+# recall_memory tool — see search_memory() and format_memory_for_prompt().
+MEMORY_MAX_CHARS  = 200_000
+PROMPT_CORE_CHARS = 900
+PROMPT_INDEX_CHARS = 420
