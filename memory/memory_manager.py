@@ -303,3 +303,21 @@ def format_memory_for_prompt(memory: dict | None) -> str:
         *core_lines,
     ]
 
+    # 3. The index of what is on disk but not in this prompt
+    if indexed:
+        budget, names = PROMPT_INDEX_CHARS, []
+        for n in indexed:
+            if budget - len(n) - 2 < 0:
+                break
+            names.append(n)
+            budget -= len(n) + 2
+        if names:
+            out.append("")
+            out.append(
+                "[ALSO REMEMBERED — values not shown here. Call recall_memory "
+                "with a keyword to read any of these before saying you do not know]"
+            )
+            out.append(", ".join(names)
+                       + (f" (+{len(indexed) - len(names)} more)"
+                          if len(indexed) > len(names) else ""))
+
