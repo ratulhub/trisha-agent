@@ -136,3 +136,27 @@ def save_brief_enabled(enabled: bool) -> None:
     data["morning_brief_enabled"] = enabled
     CONFIG_FILE.write_text(json.dumps(data, indent=4), encoding="utf-8")
 
+
+# ── Audio devices ────────────────────────────────────────────────────────────
+# Stored as device NAMES, not sounddevice indices. Indices shift every time a
+# USB device is plugged in or removed, so a saved index silently starts pointing
+# at a different microphone. The empty string means "system default", which is
+# both the factory setting and what an unresolvable saved device falls back to —
+# so unplugging a headset degrades to the built-in speakers instead of crashing.
+
+def _patch_config(**fields) -> None:
+    """Read-modify-write one or more keys in api_keys.json.
+
+    Every setter in this file open-coded this. Collapsing it here means a new
+    setting is one line, and there is one place where a corrupt config file is
+    handled instead of nine."""
+    ensure_config_dir()
+    data: dict = {}
+    if CONFIG_FILE.exists():
+        try:
+            data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            data = {}
+    data.update(fields)
+    CONFIG_FILE.write_text(json.dumps(data, indent=4), encoding="utf-8")
+
