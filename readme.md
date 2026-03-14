@@ -66,3 +66,13 @@ It's not just an assistant — it's an extension of your digital life.
 
 ---
 
+## 🆕 Core Architecture Highlights
+
+TRISHA is built to be **hands-free, faster, and easy to extend** — all universal: no hardcoded language, no bundled asset files, works the same on Windows, macOS and Linux.
+
+### 🎙️ Local Wake Word
+TRISHA can sit quietly until you call it. Turn on **⚙ → WAKE WORD** (a one-click, opt-in download of a tiny local model) and it goes to sleep: the microphone is processed **only on your machine** by a local detector, and nothing is sent to the cloud until it hears the wake phrase. Once awake it listens normally, then **auto-sleeps after 2 minutes** of silence. You can also **sleep/wake it by clicking** in the settings. Because it's a *local* gate, background chatter — *"I'm coming!"* to someone at home — never wakes it. It costs **zero** when off (the model isn't even loaded), and the detection runs in its own thread, so nothing else in the app slows down.
+
+### ⚡ Instant Acknowledgment
+No more silent gaps. When you ask for something that takes a moment — reading an uploaded file, a web/research search, building code — TRISHA **immediately** says one short, natural sentence *in your language* (*"Right away — going through that file now."*) and *then* runs the tool. Instant actions (opening an app, volume) stay snappy with no chatter.
+
