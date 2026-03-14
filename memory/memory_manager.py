@@ -379,3 +379,17 @@ def search_memory(query: str, limit: int = 8) -> str:
              if len(rows) > len(lines) else "")
     return head + "\n" + "\n".join(lines) + more
 
+
+def all_entries_for_ui() -> list[dict]:
+    """Flat list for the memory panel: what TRISHA knows, and when it learned it.
+    Sorted newest first so the panel opens on what changed most recently."""
+    memory = load_memory()
+    rows = []
+    for cat, items in memory.items():
+        if not isinstance(items, dict):
+            continue
+        for key, entry in items.items():
+            val = _entry_value(entry)
+            if not val:
+                continue
+            rows.append({
