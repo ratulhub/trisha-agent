@@ -74,3 +74,5 @@ def save_assistant_config(assistant_name: str, user_name: str) -> None:
     data["user_name"] = user_name.strip()
     CONFIG_FILE.write_text(json.dumps(data, indent=4), encoding="utf-8")
 
+
+# ── Assistant voice ──────────────────────────────────────────────────────────
