@@ -321,3 +321,15 @@ def format_memory_for_prompt(memory: dict | None) -> str:
                        + (f" (+{len(indexed) - len(names)} more)"
                           if len(indexed) > len(names) else ""))
 
+    return "\n".join(out) + "\n"
+
+
+# ── Recall ────────────────────────────────────────────────────────────────────
+
+def _score(query_words: list[str], cat: str, key: str, value: str) -> int:
+    """Cheap lexical relevance. No embeddings, no network, no model call - this
+    runs in well under a millisecond, which is the entire point: recall must
+    cost one model round trip, never two."""
+    hay_key = _pretty(key).lower()
+    hay_val = value.lower()
+    score   = 0
