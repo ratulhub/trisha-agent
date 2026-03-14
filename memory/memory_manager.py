@@ -271,3 +271,21 @@ def format_memory_for_prompt(memory: dict | None) -> str:
         else:
             overflow.setdefault(cat, []).append(_pretty(key))
 
+    # The index is a table of contents, so it is interleaved across categories
+    # rather than continuing in recency order. Sorted by recency it would list
+    # twenty-four preferences before the first relationship, and the one entry
+    # the index exists for — the old fact the model has no other way to know
+    # about — would fall off the end.
+    indexed: list[str] = []
+    if overflow:
+        cats  = [c for c in _CATEGORY_LABELS if overflow.get(c)]
+        cursor = {c: 0 for c in cats}
+        while cats:
+            for cat in list(cats):
+                i = cursor[cat]
+                if i >= len(overflow[cat]):
+                    cats.remove(cat)
+                    continue
+                indexed.append(overflow[cat][i])
+                cursor[cat] = i + 1
+
