@@ -367,3 +367,15 @@ def search_memory(query: str, limit: int = 8) -> str:
             if s > 0:
                 rows.append((s, cat, key, val))
 
+    if not rows:
+        return (f"Nothing stored about '{query}'." if query
+                else "I have not stored anything about this person yet.")
+
+    rows.sort(key=lambda r: (-r[0], r[2]))
+    lines = [f"{cat}/{_pretty(key)}: {val}" for _s, cat, key, val in rows[:max(1, limit)]]
+    head  = (f"Stored facts matching '{query}':" if query
+             else "Everything currently stored:")
+    more  = (f"\n(+{len(rows) - len(lines)} more — search with a narrower keyword)"
+             if len(rows) > len(lines) else "")
+    return head + "\n" + "\n".join(lines) + more
+
