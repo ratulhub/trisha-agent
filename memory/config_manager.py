@@ -88,3 +88,18 @@ def get_voice() -> str:
     v = load_api_keys().get("voice_name", DEFAULT_VOICE) or DEFAULT_VOICE
     return v if v in AVAILABLE_VOICES else DEFAULT_VOICE
 
+
+def save_voice(voice_name: str) -> None:
+    """Persist the chosen Live voice. Unknown names collapse to the default so a
+    bad value can never reach the API and break the session."""
+    ensure_config_dir()
+    data: dict = {}
+    if CONFIG_FILE.exists():
+        try:
+            data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            data = {}
+    v = (voice_name or "").strip()
+    data["voice_name"] = v if v in AVAILABLE_VOICES else DEFAULT_VOICE
+    CONFIG_FILE.write_text(json.dumps(data, indent=4), encoding="utf-8")
+
