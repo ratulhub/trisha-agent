@@ -419,3 +419,7 @@ def forget(key: str, category: str = "notes") -> str:
         return f"Forgotten: {category}/{key}"
     return f"Not found: {category}/{key}"
 
+
+forget_memory = forget
+
+
