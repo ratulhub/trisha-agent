@@ -1,0 +1,6 @@
+# ── Core: UI, audio, Gemini Live ──────────────────────────────────────────────
+PyQt6
+sounddevice
+numpy
+google-genai>=2.8.0
+
