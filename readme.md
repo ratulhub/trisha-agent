@@ -223,3 +223,19 @@ trisha-agent/
     └── api_keys.json         # API key, OS setting, assistant name, user name, voice, UI colour, toggles
 ```
 
+---
+
+## ⚠️ License
+
+Personal and non-commercial use only.
+Licensed under **[Creative Commons BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)**.
+
+---
+
+## 👤 Author
+
+Engineered and maintained by **MD Abdur Rahim Ratul**.
+
+| Platform | Link |
+| --- | --- |
+| GitHub | [@ratulhub](https://github.com/ratulhub/trisha-agent) |
