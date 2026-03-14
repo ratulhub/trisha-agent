@@ -139,3 +139,18 @@ Shutdown, restart and WiFi put a banner on the HUD and **return immediately**; t
 * **Measured, not assumed.** Probes host APIs on a background thread at startup so silent sinks or incompatible sample-rate paths are skipped automatically.
 * **Resolved by name, not index.** Indices shift whenever something is plugged in; if a saved device is gone, it falls back cleanly to the system default.
 
+### 🔗 Session Continuity
+
+The `session_resumption` handle is captured and replayed across reconnects in memory, so a network blip or microphone switch keeps the conversation intact while fresh launches still start cleanly for morning briefings and session summaries.
+
+---
+
+## ⚡ Quick Start
+
+```bash
+git clone https://github.com/ratulhub/trisha-agent.git
+cd trisha-agent
+python setup.py        # installs deps for YOUR OS + the browser automation engine
+python main.py
+```
+
