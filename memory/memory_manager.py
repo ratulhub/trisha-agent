@@ -209,3 +209,19 @@ def format_memory_for_prompt(memory: dict | None) -> str:
     unread. The index costs a few hundred characters and turns recall from a
     gamble into a lookup.
 
+    Net effect on latency: this block is SMALLER than the old full dump, so
+    every session connects with fewer tokens. Occasionally the model spends one
+    extra round trip on recall_memory - covered by the acknowledgment it
+    already speaks before any slow step."""
+    if not memory:
+        return ""
+
+    core_lines: list[str] = []
+
+    # 1. Identity - always, in full
+    identity = memory.get("identity", {}) or {}
+    for field in _IDENTITY_FIELDS:
+        val = _entry_value(identity.get(field))
+        if not val:
+            continue
+        if field == "language":
