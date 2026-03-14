@@ -6,3 +6,13 @@ packages in requirements.txt carry `sys_platform` markers, so a macOS or Linux
 user never pulls Windows-only libraries (and vice-versa). Then it fetches the
 Playwright browsers needed for web automation (current-OS builds only).
 
+The optional local wake word is NOT installed here — it's a
+one-click, opt-in download from ⚙ → WAKE WORD inside the app.
+"""
+import platform
+import subprocess
+import sys
+from pathlib import Path
+
+OS = platform.system()  # "Windows" | "Darwin" | "Linux"
+
