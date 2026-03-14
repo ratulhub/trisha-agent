@@ -100,3 +100,11 @@ def install_for_config(config: dict, log: Callable | None = None) -> None:
     if platform.system() == "Windows":
         needed += _WINDOWS
 
+    # Deduplicate (preserve order, key = pip name)
+    seen: set[str] = set()
+    unique: list[tuple[str, str]] = []
+    for mod, pkg in needed:
+        if pkg not in seen:
+            seen.add(pkg)
+            unique.append((mod, pkg))
+
