@@ -108,3 +108,14 @@ def install_for_config(config: dict, log: Callable | None = None) -> None:
             seen.add(pkg)
             unique.append((mod, pkg))
 
+    missing = [(mod, pkg) for mod, pkg in unique if not _available(mod)]
+
+    if not missing:
+        if log:
+            log("SYS: All dependencies already installed ✓")
+        return
+
+    pkg_names = ", ".join(p for _, p in missing)
+    if log:
+        log(f"SYS: Installing {len(missing)} package(s): {pkg_names}")
+
