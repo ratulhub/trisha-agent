@@ -160,3 +160,4 @@ def _patch_config(**fields) -> None:
     data.update(fields)
     CONFIG_FILE.write_text(json.dumps(data, indent=4), encoding="utf-8")
 
+
