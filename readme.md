@@ -46,3 +46,21 @@ It's not just an assistant — it's an extension of your digital life.
 | 🗓️ Session Memory | Summarises each conversation and mentions it naturally next morning — consumed after use, never repeats |
 | 👁️‍🗨️ Background Monitoring | User-configured topic watching — checks for new headlines once a day and alerts naturally |
 | 📊 Hardware Monitoring | Continuous CPU, RAM, GPU and temperature telemetry with localized voice alerts |
+| 🌤️ Weather Report | Live weather data for your city, personalized from memory |
+| 🗺️ Dynamic Content Panel | Scrollable display layer beneath the HUD that renders web results, news, and search data |
+| 🔍 Multi-Mode Web Search | `news` / `research` / `price` / `compare` / `search` — Gemini Grounded first, DDG fallback |
+| ⏰ Smart Reminders | OS-native scheduled notifications (Windows Task Scheduler / macOS LaunchAgent / Linux systemd) |
+| ✈️ Flight Finder | Live flight price and availability lookup |
+| 🎮 Game Updater | Checks and triggers game updates on Steam and Epic Games on demand |
+| 📂 File Processor | Read, summarize, and answer questions about local files |
+| 💻 Code Helper | Inline code review, debugging, and generation |
+| 🌐 Browser Control | Open URLs, navigate tabs, and interact with the browser by voice |
+| 📨 Send Message | Compose and send messages through WhatsApp, Telegram, and more |
+| 🎬 YouTube Control | Search, play, and control YouTube playback by voice |
+| 🖱️ Desktop Control | Taskbar, window management, and desktop-level operations |
+| 🧑‍💻 Silent Language Memory | Detects spoken language on first use — all future sessions adapt automatically |
+| 📱 Remote Dashboard | Control the assistant from your phone via QR code pairing |
+| ⚡ Auto-Start on Boot | Registers with the OS startup system (registry / LaunchAgent / .desktop) |
+| 📋 Clipboard Intelligence | Copy any text → floating panel with Translate / Summarise / Explain / Fix |
+| 🪪 Assistant Customization | Change the assistant name, your name, voice, and colour from the UI — takes effect immediately |
+
