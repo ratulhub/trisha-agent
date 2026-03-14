@@ -15,3 +15,18 @@ import time
 from pathlib import Path
 from typing import Any, Optional
 
+
+def _get_base_dir() -> Path:
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).parent
+    return Path(__file__).resolve().parent.parent
+
+
+BASE_DIR = _get_base_dir()
+API_CONFIG_PATH = BASE_DIR / "config" / "api_keys.json"
+
+# Production Models
+PRIMARY_FAST_MODEL = "models/gemini-3.5-flash-lite"
+FALLBACK_FAST_MODEL = "models/gemini-3.1-flash-lite-preview"
+LIVE_AUDIO_MODEL = "models/gemini-3.1-flash-live-preview"
+
