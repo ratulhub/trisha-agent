@@ -127,3 +127,15 @@ Irreversible actions (`shutdown`, `restart`, `toggle_wifi`) cannot be self-confi
 # The UI issues the confirmation token; the model cannot forge it.
 ```
 
+Shutdown, restart and WiFi put a banner on the HUD and **return immediately**; the action runs only if you press CONFIRM. Nothing blocks — TRISHA keeps talking while the banner is up.
+
+> The split between the two mechanisms is about reversibility, not about how alarming a word sounds. Anything undoable is done at once; only the genuinely irreversible asks.
+
+### 🎧 Smart Audio Device Selection
+
+⚙ → **🎧 AUDIO DEVICES** lets you pick the microphone and speakers by name:
+
+* **Short, deduplicated list.** Filters out pseudo-devices and duplicate host API entries down to the actual physical microphones and speakers.
+* **Measured, not assumed.** Probes host APIs on a background thread at startup so silent sinks or incompatible sample-rate paths are skipped automatically.
+* **Resolved by name, not index.** Indices shift whenever something is plugged in; if a saved device is gone, it falls back cleanly to the system default.
+
