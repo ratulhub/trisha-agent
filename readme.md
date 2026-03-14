@@ -173,3 +173,21 @@ python main.py
 
 ---
 
+## 🗂️ Project Structure
+
+```
+trisha-agent/
+├── main.py                   # Core loop — Gemini Live session, audio I/O, wake/sleep state, tool dispatch
+├── ui.py                     # Desktop HUD — reactive waveform, log panel, settings drawer, plugin manager, camera feed
+├── setup.py                  # OS-aware installer (skips wrong-OS dependencies)
+├── plugins/
+│   ├── _template.py          # Copy this to write a new plugin — one file, drop in, done
+│   └── ...                   # Drop-in skills (each self-describes via a PLUGIN dict + run())
+├── actions/                  # Bundled skills — each self-describes via a TOOL dict + handler
+│   ├── agent_task.py         # Autonomous multi-step task controller
+│   ├── web_search.py         # Gemini + DDG parallel search (news, research, price, compare)
+│   ├── screen_processor.py   # Screen & webcam capture for vision
+│   ├── background_monitor.py # User-configured topic watching — daily DDG check
+│   ├── proactive.py          # Proactive 2.0 — time/context/rotation-aware check-ins
+│   ├── reminder.py           # OS-native scheduled notifications
+│   ├── system_monitor.py     # CPU / RAM / GPU / temperature telemetry
