@@ -54,3 +54,20 @@ def _empty_memory() -> dict:
         "notes":         {},
     }
 
+def load_memory() -> dict:
+    if not MEMORY_PATH.exists():
+        return _empty_memory()
+    with _lock:
+        try:
+            data = json.loads(MEMORY_PATH.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                base = _empty_memory()
+                for key in base:
+                    if key not in data:
+                        data[key] = {}
+                return data
+            return _empty_memory()
+        except Exception as e:
+            print(f"[Memory] ⚠️ Load error: {e}")
+            return _empty_memory()
+
