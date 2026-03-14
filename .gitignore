@@ -39,3 +39,20 @@ venv/
 env/
 ENV/
 
+# ── Editors and operating systems ─────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Runtime output ────────────────────────────────────────────────────────────
+*.log
+logs/
+downloads/
+screenshots/
+
+# ── Local agent/tool state ────────────────────────────────────────────────────
+.claude/
+.playwright-mcp/
