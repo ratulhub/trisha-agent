@@ -115,3 +115,14 @@ def _trim_to_limit(memory: dict) -> dict:
             pass
     return memory
 
+def save_memory(memory: dict) -> None:
+    if not isinstance(memory, dict):
+        return
+    memory = _trim_to_limit(memory)
+    MEMORY_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with _lock:
+        MEMORY_PATH.write_text(
+            json.dumps(memory, indent=2, ensure_ascii=False),
+            encoding="utf-8",
+        )
+
