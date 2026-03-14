@@ -196,3 +196,21 @@ def get_plugin_config(namespace: str) -> dict:
     val = cfg.get(namespace) if isinstance(cfg, dict) else None
     return dict(val) if isinstance(val, dict) else {}
 
+
+def get_plugin_setting(namespace: str, key: str, default=None):
+    """A single value from a namespace, or `default` if unset."""
+    return get_plugin_config(namespace).get(key, default)
+
+
+def save_plugin_config(namespace: str, values: dict) -> None:
+    """Merge `values` into a namespace's stored config (read-modify-write, like
+    every other helper here). Only the provided keys are touched."""
+    ensure_config_dir()
+    data: dict = {}
+    if CONFIG_FILE.exists():
+        try:
+            data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            data = {}
+    pc = data.get("plugin_config")
+    if not isinstance(pc, dict):
