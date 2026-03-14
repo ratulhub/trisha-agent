@@ -92,3 +92,17 @@ def set_trim_notifier(fn) -> None:
     global _trim_notifier
     _trim_notifier = fn
 
+
+def _trim_to_limit(memory: dict) -> dict:
+    if len(json.dumps(memory, ensure_ascii=False)) <= MEMORY_MAX_CHARS:
+        return memory
+    entries = _all_entries(memory)
+    entries.sort(key=lambda t: t[2].get("updated", "0000-00-00"))
+    dropped = []
+    for cat, key, _ in entries:
+        if len(json.dumps(memory, ensure_ascii=False)) <= MEMORY_MAX_CHARS:
+            break
+        del memory[cat][key]
+        dropped.append(f"{cat}/{key}")
+        print(f"[Memory] 🗑️  Trimmed {cat}/{key}")
+    if dropped and _trim_notifier:
