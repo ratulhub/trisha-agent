@@ -174,3 +174,13 @@ def get_output_device() -> str:
     """Speaker device name, or '' for the system default."""
     return (load_api_keys().get("output_device", "") or "").strip()
 
+
+def save_output_device(name: str) -> None:
+    _patch_config(output_device=(name or "").strip())
+
+
+def get_plugin_enabled(plugin_name: str) -> bool:
+    """Plugins are enabled by default the moment they're discovered (opt-out model)."""
+    return load_api_keys().get("plugins_enabled", {}).get(plugin_name, True)
+
+
