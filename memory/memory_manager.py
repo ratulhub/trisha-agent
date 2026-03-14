@@ -187,3 +187,12 @@ _CATEGORY_LABELS = {
     "notes":         "Notes",
 }
 
+_IDENTITY_FIELDS = ["name", "age", "birthday", "city", "job",
+                    "language", "school", "nationality"]
+
+
+def format_memory_for_prompt(memory: dict | None) -> str:
+    """Build the memory block that goes into the system prompt.
+
+    This used to dump everything. It now sends three things:
+
