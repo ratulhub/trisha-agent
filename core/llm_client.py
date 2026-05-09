@@ -291,3 +291,21 @@ def call_llm(
     if tools:
         payload["tools"] = tools
 
+    try:
+        resp = requests.post(endpoint, json=payload, timeout=timeout)
+        resp.raise_for_status()
+        data = resp.json()
+        msg  = data.get("message", {})
+        return {
+            "content":    (msg.get("content") or "").strip(),
+            "tool_calls": msg.get("tool_calls") or [],
+        }
+    except requests.exceptions.ConnectionError as e:
+        print(f"[LLM] ConnectionError — trying to restart Ollama… ({e})")
+        if ensure_ollama_running():
+            try:
+                resp = requests.post(endpoint, json=payload, timeout=timeout)
+                resp.raise_for_status()
+                data = resp.json()
+                msg  = data.get("message", {})
+                return {
