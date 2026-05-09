@@ -235,3 +235,23 @@ class TaskGraphExecutor:
             batch = ready_nodes[:self.max_parallel]
             await self.execute_parallel(batch, graph)
 
+            # Small delay to prevent tight loop
+            await asyncio.sleep(0.1)
+
+        graph.completed_at = time.time()
+        self.save_graph(graph)
+        return graph
+
+    def resume_graph(self, graph_id: str) -> Optional[TaskGraph]:
+        """Resume execution of a persisted graph."""
+        graph = self.load_graph(graph_id)
+        if not graph:
+            return None
+
+        # Reset running nodes to pending (in case of crash during execution)
+        for node in graph.nodes.values():
+            if node.status == NodeStatus.RUNNING:
+                node.status = NodeStatus.PENDING
+
+        return graph
+
