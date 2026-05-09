@@ -169,3 +169,15 @@ def _transport_works(idx: int, kind: str, api_key) -> bool:
         print(f"[Audio] {kind} transport probe failed: {e}")
         ok = False
 
+    _probe_results[api_key] = ok
+    return ok
+
+
+def _display_name(name: str, devices) -> str:
+    """MME truncates device names to 31 characters, so the API that actually
+    carries the audio may not be the one that can spell. If another host API
+    knows a longer name that starts with this one, show that instead — the user
+    reads 'Realtek HD Audio 2nd output (Realtek(R) Audio)' while the stream runs
+    on the endpoint called 'Realtek HD Audio 2nd output (Re'."""
+    if len(name) < 30:
+        return name
