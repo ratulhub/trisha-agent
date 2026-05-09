@@ -158,3 +158,27 @@ def _validate(module, filename: str) -> PluginRecord:
     if not (isinstance(settings, dict) and isinstance(settings.get("fields"), list)):
         settings = None
 
+    return PluginRecord(name=name, description=description.strip(), parameters=parameters,
+                         run=run_fn, file=filename, valid=True, error="", settings=settings)
+
+
+def discover_plugins(plugins_dir: Path, core_tool_names: set[str],
+                      logger: Callable[[str], None] = print) -> PluginRegistry:
+    """
+    Scans plugins_dir for *.py files (skips files starting with '_', e.g. __init__.py,
+    _template.py, and any shared-helper modules an author prefixes with '_').
+    Import errors, validation errors, and name collisions are logged and the offending
+    file is skipped — they NEVER raise out of this function and never abort the scan
+    of remaining files.
+    """
+    plugins_dir.mkdir(parents=True, exist_ok=True)
+    valid: dict[str, PluginRecord] = {}
+    all_records: list[PluginRecord] = []
+
+    files = sorted(plugins_dir.glob("*.py"), key=lambda p: p.name)  # deterministic order
+    for path in files:
+        if path.name.startswith("_"):
+            continue
+        try:
+            module_name = f"plugins.{path.stem}"
+            spec = importlib.util.spec_from_file_location(module_name, path)
