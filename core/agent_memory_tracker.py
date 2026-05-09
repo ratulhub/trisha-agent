@@ -148,3 +148,14 @@ class AgentSelfObserver:
             verified_at=time.time()
         )
         self.log.verifications.append(verification)
+        # Update current subtask tracking
+        if self.log.current_subtask is not None:
+            if verified:
+                # Move to next if exists
+                remaining = self.log.remaining_subtasks
+                if subtask_index + 1 < len(self.log.remaining_subtasks):
+                    self.log.current_subtask = subtask_index + 1
+                else:
+                    self.log.current_subtask = len(remaining) - 1
+        self._persist()
+
