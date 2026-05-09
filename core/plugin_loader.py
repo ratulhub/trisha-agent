@@ -96,3 +96,17 @@ class PluginRegistry:
             })
         return out
 
+    # -- called by ui.py's Plugin Manager overlay --
+    def list_for_ui(self) -> list[dict]:
+        out = []
+        for rec in self._all_records:
+            out.append({
+                "name": rec.name,
+                "description": rec.description,
+                "file": rec.file,
+                "valid": rec.valid,
+                "error": rec.error,
+                "enabled": get_plugin_enabled(rec.name) if rec.valid else False,
+            })
+        return out
+
