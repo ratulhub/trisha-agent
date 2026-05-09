@@ -36,3 +36,18 @@ class WindowState:
     screenshot_path: Optional[str] = None
     access_tree_available: bool = False
 
+
+@dataclass
+class ScreenPerception:
+    """Complete screen perception output."""
+    timestamp: float
+    windows: List[WindowState]
+    active_window_id: Optional[str] = None
+    screen_bounds: Dict[str, int] = field(default_factory=lambda: {"w": 1920, "h": 1080})
+    source_priority: List[str] = field(default_factory=lambda: ["accessibility", "dom", "visual", "ocr"])
+
+
+class ScreenPerceptionEngine:
+    """Layered perception engine. Tries accessibility first, falls back
+    through DOM, visual parsing, and coordinate-based interaction."""
+
