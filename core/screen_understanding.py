@@ -180,3 +180,27 @@ class ScreenPerceptionEngine:
         best_match = None
         best_score = 0.0
 
+        for window in windows_to_search:
+            for element in window.elements:
+                score = 0.0
+
+                # Text match
+                if element.text and target_lower in element.text.lower():
+                    score += 1.0
+
+                # Role match
+                if element.role and target_lower in str(element.role).lower():
+                    score += 0.8
+
+                # Type match (button, checkbox, etc.)
+                if element.type and target_lower in str(element.type).lower():
+                    score += 0.6
+
+                # Semantic keyword mapping
+                semantic_map = {
+                    "save": ["button", "save", "ok", "confirm"],
+                    "close": ["button", "close", "x", "cancel"],
+                    "submit": ["button", "submit", "go", "next"],
+                    "login": ["button", "login", "sign in", "authenticate"],
+                }
+                for keyword, keywords in semantic_map.items():
