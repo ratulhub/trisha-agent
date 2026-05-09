@@ -46,3 +46,21 @@ from typing import Callable, Optional
 TIMEOUT_SECONDS = 90.0
 
 
+@dataclass
+class _Pending:
+    key:     str
+    title:   str
+    detail:  str
+    run:     Callable[[], str]
+    at:      float
+
+
+_pending: Optional[_Pending] = None
+_lock = threading.Lock()
+
+# Set once at startup by main.py. Signature: (title, detail) -> None for show,
+# and () -> None for hide. Both are marshalled onto the Qt thread by the UI.
+_show_cb: Optional[Callable[[str, str], None]] = None
+_hide_cb: Optional[Callable[[], None]] = None
+_log_cb:  Optional[Callable[[str], None]] = None
+
