@@ -48,3 +48,29 @@ def _to_numpy(samples) -> np.ndarray:
             return np.asarray(t.tolist(), dtype=np.float32)
     return np.asarray(samples, dtype=np.float32)
 
+
+def _compress_silence(
+    arr: np.ndarray,
+    sample_rate: int    = 24_000,
+    max_silence_ms: int = 500,    # cap punctuation pauses — keeps natural rhythm
+    threshold: float    = 0.003,  # RMS below this = silence; lower = less clipping
+) -> np.ndarray:
+    """
+    Shorten Kokoro's very long punctuation pauses (1-2 s → ≤500 ms).
+    Conservative settings preserve natural prosody; only trims extreme pauses.
+    """
+    max_samp  = int(max_silence_ms * sample_rate / 1000)
+    frame_len = 240                   # ~10 ms at 24 kHz
+    out: list[np.ndarray] = []
+    silent_acc = 0
+
+    for i in range(0, len(arr), frame_len):
+        chunk = arr[i : i + frame_len]
+        if np.sqrt(np.mean(chunk ** 2) + 1e-12) < threshold:
+            silent_acc += len(chunk)
+            if silent_acc <= max_samp:
+                out.append(chunk)
+        else:
+            silent_acc = 0
+            out.append(chunk)
+
