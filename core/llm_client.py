@@ -342,3 +342,29 @@ def call_llm_text(
     endpoint = f"{url}/api/chat"
     m        = model or default_model
 
+    messages: list[dict] = []
+    if system:
+        messages.append({"role": "system", "content": system})
+    messages.append({"role": "user", "content": prompt})
+
+    payload = {"model": m, "messages": messages, "stream": False, "keep_alive": -1, "options": {"num_predict": 600}}
+
+    try:
+        resp = requests.post(endpoint, json=payload, timeout=timeout)
+        resp.raise_for_status()
+        return (resp.json().get("message", {}).get("content") or "").strip()
+    except requests.exceptions.ConnectionError:
+        if ensure_ollama_running():
+            try:
+                resp = requests.post(endpoint, json=payload, timeout=timeout)
+                resp.raise_for_status()
+                return (resp.json().get("message", {}).get("content") or "").strip()
+            except Exception:
+                pass
+        raise RuntimeError(
+            f"Cannot connect to Ollama at {url}. "
+            "Make sure Ollama is installed and run: ollama serve"
+        )
+    except Exception as e:
+        raise RuntimeError(f"LLM text call failed: {e}")
+
