@@ -141,3 +141,26 @@ def warmup_model(system_prompt: str | None = None) -> bool:
     provider   = get_llm_provider()
     print(f"[LLM] Warming up '{model}' ({provider})…")
 
+    messages: list[dict] = []
+    if system_prompt:
+        messages.append({"role": "system", "content": system_prompt})
+    messages.append({"role": "user", "content": "hi"})
+
+    if provider == "openai":
+        # OpenAI-compatible: just fire a minimal request to ensure the model is loaded.
+        # No keep_alive or KV-cache priming available — server manages this internally.
+        payload = {
+            "model":      model,
+            "messages":   messages,
+            "stream":     False,
+            "max_tokens": 1,
+        }
+        try:
+            resp = requests.post(f"{url}/v1/chat/completions", json=payload, timeout=180)
+            resp.raise_for_status()
+            print(f"[LLM] '{model}' ready (OpenAI-compatible server).")
+            return True
+        except Exception as e:
+            print(f"[LLM] Warmup failed (non-fatal): {e}")
+            return False
+
