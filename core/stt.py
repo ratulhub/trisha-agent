@@ -49,3 +49,23 @@ class WhisperSTT:
             else:
                 raise
 
+        self._language = None if (not language or language.strip().lower() == "auto") else language.strip().lower()
+        print(f"[STT] Whisper '{model_name}' ready ({device})")
+
+    def transcribe(self, audio: np.ndarray) -> str:
+        """Transcribe a float32 mono 16 kHz numpy array. Returns transcript string."""
+        try:
+            segments, _ = self._model.transcribe(
+                audio,
+                language=self._language,
+                beam_size=1,                       # greedy — 2-3x faster
+                best_of=1,
+                condition_on_previous_text=False,  # no hallucinations, faster
+                vad_filter=True,
+                vad_parameters={"min_silence_duration_ms": 300},
+            )
+            return " ".join(s.text for s in segments).strip()
+        except Exception as e:
+            print(f"[STT] Transcription error: {e}")
+            raise
+
