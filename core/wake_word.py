@@ -178,3 +178,25 @@ class WakeWordDetector:
                 scores = self._model.predict(np.asarray(frame, dtype=np.int16))
                 score = 0.0
                 if isinstance(scores, dict):
+                    # match the jarvis model regardless of exact key suffix
+                    for k, v in scores.items():
+                        if "jarvis" in k.lower():
+                            score = max(score, float(v))
+                    if score == 0.0 and scores:
+                        score = max(float(v) for v in scores.values())
+                if score >= self._threshold:
+                    # drain any backlog so we don't double-fire on the same utterance
+                    self._drain()
+                    try:
+                        self._on_detect()
+                    except Exception as e:
+                        self._logger(f"Wake word: on_detect error — {e}")
+            except Exception as e:
+                self._logger(f"Wake word: inference error — {e}")
+
+    def _drain(self) -> None:
+        try:
+            while True:
+                self._queue.get_nowait()
+        except Exception:
+            pass
