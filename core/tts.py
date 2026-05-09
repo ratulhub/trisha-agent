@@ -214,3 +214,20 @@ _KOKORO_LANG_CODES = {
 class KokoroTTSEngine:
     """Fully offline Kokoro neural TTS.
 
+    Model (~330 MB) is downloaded from HuggingFace on first use,
+    then cached locally — subsequent starts load from disk.
+
+    Warmup strategy: _init() runs synchronously in the background
+    _do_tts() thread (not the UI thread).  After the pipeline loads,
+    a dummy inference compiles the PyTorch JIT graph immediately so
+    the first real speak() call has zero compilation overhead.
+    """
+
+    def __init__(self, voice: str = "af_heart", speed: float = 1.0):
+        self.voice     = voice
+        self.speed     = speed
+        self._pipeline = None
+        self._lock     = threading.Lock()
+        self._init()   # blocking, but called from background thread
+
+    @property
