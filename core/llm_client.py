@@ -164,3 +164,22 @@ def warmup_model(system_prompt: str | None = None) -> bool:
             print(f"[LLM] Warmup failed (non-fatal): {e}")
             return False
 
+    # ── Ollama ──────────────────────────────────────────────────────────────
+    payload = {
+        "model":      model,
+        "messages":   messages,
+        "stream":     False,
+        "keep_alive": -1,
+        # num_gpu:99 → push ALL transformer layers to GPU (Ollama caps at available)
+        # This is safe even without a GPU — Ollama silently ignores if n_gpu_layers=0
+        "options":    {"num_predict": 1, "num_gpu": 99},
+    }
+    try:
+        resp = requests.post(f"{url}/api/chat", json=payload, timeout=180)
+        resp.raise_for_status()
+        print(f"[LLM] '{model}' loaded and KV cache primed.")
+        return True
+    except Exception as e:
+        print(f"[LLM] Warmup failed (non-fatal): {e}")
+        return False
+
