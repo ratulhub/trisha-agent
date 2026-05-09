@@ -15,3 +15,22 @@ same one-file operation as writing a plugin: define ``TOOL`` and a handler.
         "handler":      open_app,                # the callable to run
     }
 
+The handler is invoked through signature introspection: it receives ``parameters``
+plus whichever of ``player`` / ``speak`` / ``response`` / ``session_memory`` it
+actually declares — so existing action signatures work unchanged.
+
+Discovery runs once at startup; import errors, validation errors, and name
+collisions are logged and the offending file is skipped — they NEVER raise out
+of discover_actions() and never abort the scan of the remaining files.
+"""
+from __future__ import annotations
+
+import importlib.util
+import inspect
+import re
+import sys
+import traceback
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Callable, Optional
+
