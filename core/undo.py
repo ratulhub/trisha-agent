@@ -27,3 +27,21 @@ HOW AN ACTION OPTS IN
     B to A", which is why this cannot be fully centralised. What IS central is
     the stack, the ordering, the thread safety and the tool the model calls.
 
+COST
+    Pushing is a list append behind a lock: microseconds. Nothing in here runs
+    until the user actually asks to undo something. This module cannot make the
+    assistant slower.
+"""
+
+from __future__ import annotations
+
+import threading
+import time
+from dataclasses import dataclass, field
+from typing import Callable
+
+# How many reversible operations we keep. Ten is roughly "this conversation":
+# far enough back to catch a mistake you noticed a few commands later, short
+# enough that a closure holding a file's old contents cannot pile up in RAM.
+MAX_DEPTH = 10
+
