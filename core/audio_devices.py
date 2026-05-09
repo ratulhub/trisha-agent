@@ -293,3 +293,24 @@ def _query() -> dict[str, list[str]]:
                 found.append((idx, name))
             return found
 
+        # Each direction picks its own host API. They are genuinely different
+        # problems — on Windows the microphone works on DirectSound while the
+        # speakers only work on MME — and a single global choice cannot be right
+        # for both.
+        for kind in ("input", "output"):
+            for api_filter in list(preferred) + [None]:
+                found = _collect(api_filter, kind)
+                if not found:
+                    continue
+                # One probe per API per direction, cached, on this thread.
+                if not _transport_works(found[0][0], kind, (api_filter, kind)):
+                    continue
+                _chosen_api[kind] = api_filter
+                out[kind] = [_display_name(n, devices) for _i, n in found]
+                break
+            if out[kind]:
+                print(f"[Audio] {kind}: using "
+                      f"{_chosen_api[kind] or 'any host API'} "
+                      f"({len(out[kind])} devices)")
+        return out
+
