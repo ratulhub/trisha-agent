@@ -527,3 +527,17 @@ def call_llm_stream(
             tool_calls:  list = []
             buf          = ""
 
+            for raw in resp.iter_lines():
+                if not raw:
+                    continue
+                try:
+                    chunk = json.loads(raw)
+                except json.JSONDecodeError:
+                    continue
+
+                msg   = chunk.get("message", {})
+                delta = msg.get("content") or ""
+
+                full_content += delta
+                buf          += delta
+
