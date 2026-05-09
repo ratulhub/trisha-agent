@@ -200,3 +200,20 @@ class TaskGraphExecutor:
             else:
                 node.status = NodeStatus.FAILED
 
+            raise
+        finally:
+            with self._lock:
+                self._running_nodes.discard(node.id)
+            node.completed_at = time.time()
+            self.save_graph(graph)
+
+    async def execute_parallel(self, nodes: List[TaskNode], graph: TaskGraph):
+        """Execute multiple nodes in parallel."""
+        tasks = [self.execute_node(node, graph) for node in nodes]
+        results = await asyncio.gather(*tasks, return_exceptions=True)
+        return results
+
+    async def execute_graph(self, graph: TaskGraph) -> TaskGraph:
+        """Execute the entire task graph with intelligent parallelism."""
+        self.save_graph(graph)
+
