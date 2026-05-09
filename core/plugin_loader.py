@@ -53,3 +53,20 @@ class PluginRegistry:
                 })
         return decls
 
+    def has(self, name: str) -> bool:
+        return name in self._plugins
+
+    # -- called by main.py from _execute_tool's else branch --
+    def run(self, name: str, parameters: dict, player=None, session_memory=None) -> str:
+        rec = self._plugins.get(name)
+        if rec is None or not rec.valid:
+            return f"Plugin '{name}' is not available."
+        if not get_plugin_enabled(name):
+            return f"The '{name}' plugin is currently disabled."
+        try:
+            return _call_run(rec.run, parameters, player, session_memory) or "Done."
+        except Exception as e:
+            self._logger(f"Plugin '{name}' crashed during run(): {e}")
+            traceback.print_exc()
+            return f"Sir, the '{name}' plugin failed: {e}"
+
