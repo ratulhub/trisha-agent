@@ -70,3 +70,29 @@ class PluginRegistry:
             traceback.print_exc()
             return f"Sir, the '{name}' plugin failed: {e}"
 
+    # -- called by ui.py's settings tab to render per-plugin config forms --
+    def settings_schemas(self) -> list[dict]:
+        """One entry per settings SECTION, for enabled plugins that declare a
+        PLUGIN_SETTINGS schema. Sections are deduped by namespace so a suite of
+        plugins sharing one namespace (e.g. the printer trio) shows a single
+        form. Current stored values are merged in so the UI can pre-fill fields.
+        """
+        seen: set[str] = set()
+        out: list[dict] = []
+        for name, rec in self._plugins.items():
+            if not rec.settings or not get_plugin_enabled(name):
+                continue
+            ns = rec.settings.get("namespace") or rec.name
+            if ns in seen:
+                continue
+            seen.add(ns)
+            out.append({
+                "plugin":    rec.name,
+                "namespace": ns,
+                "title":     rec.settings.get("title") or rec.name,
+                "fields":    rec.settings.get("fields", []),
+                "values":    get_plugin_config(ns),
+                "action":    rec.settings.get("action"),   # optional test/connect button
+            })
+        return out
+
