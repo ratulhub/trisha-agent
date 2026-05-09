@@ -82,3 +82,25 @@ def _log(msg: str) -> None:
 def request(key: str, title: str, detail: str, run: Callable[[], str]) -> str:
     """Park an irreversible action behind the on-screen gate.
 
+    Returns the sentence the tool should hand back to the model — phrased as an
+    instruction so the assistant asks the user out loud in their own language,
+    rather than reading an English string verbatim."""
+    global _pending
+
+    if _show_cb is None:
+        # No interface bound (headless, or a very early call). Refuse rather
+        # than silently performing something irreversible.
+        return (f"I cannot confirm '{title}' right now because the interface is "
+                f"not available, so I have not done it.")
+
+    with _lock:
+        _pending = _Pending(key=key, title=title, detail=detail,
+                            run=run, at=time.monotonic())
+
+    try:
+        _show_cb(title, detail)
+    except Exception as e:
+        with _lock:
+            _pending = None
+        return f"Could not ask for confirmation: {e}. Nothing was done."
+
