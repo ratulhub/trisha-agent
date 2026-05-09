@@ -129,3 +129,16 @@ class ScreenPerceptionEngine:
                         child_type = child.element_info.element_type or "unknown"
                         rect = child.rectangle()
                         elements.append(UIElement(
+                            type=child_type.lower() if isinstance(child_type, str) else "unknown",
+                            text=child_text if child_text else None,
+                            role=child_type,
+                            bounds={
+                                "x": rect.left, "y": rect.top,
+                                "w": rect.width(), "h": rect.height()
+                            },
+                            source="accessibility",
+                            confidence=0.9
+                        ))
+                except Exception:
+                    pass
+
