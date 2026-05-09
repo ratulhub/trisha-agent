@@ -133,3 +133,16 @@ def discover_actions(actions_dir: Path, reserved_names: set[str] | None = None,
     only treated as an action if it exposes a module-level TOOL dict; files
     without one (shared helpers, capture-only modules) are silently ignored.
     Import/validation errors and name collisions are logged and the file is
+    skipped — they NEVER raise out of this function.
+    """
+    reserved = reserved_names or set()
+    actions_dir.mkdir(parents=True, exist_ok=True)
+    valid: dict[str, ActionRecord] = {}
+    all_records: list[ActionRecord] = []
+
+    files = sorted(actions_dir.glob("*.py"), key=lambda p: p.name)  # deterministic order
+    for path in files:
+        if path.name.startswith("_"):
+            continue
+        try:
+            module_name = f"actions.{path.stem}"
