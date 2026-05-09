@@ -14,3 +14,22 @@ THE PROBLEM WITH THE OLD GATE
     coverage was two actions, so deleting files and switching off the WiFi the
     assistant is talking over went through with no gate at all.
 
+THE DESIGN HERE
+    The confirmation token is issued by the *interface*, never by the model:
+
+      1. An action calls `request(...)` with a callable that does the real work.
+      2. This module hands the UI a banner with CONFIRM / CANCEL and returns
+         IMMEDIATELY with a sentence for the model to say out loud.
+      3. If — and only if — the user presses CONFIRM, the UI calls `resolve()`,
+         which runs the stored callable off the Qt thread.
+
+    Nothing blocks. The model keeps talking while the banner is up, so this
+    costs no latency at all; in fact it is cheaper than the old gate, which
+    burned two tool round trips (reject, then re-call) on every shutdown.
+
+WHAT BELONGS HERE AND WHAT DOES NOT
+    Only genuinely irreversible things. Anything that can be reversed should be
+    done at once and pushed onto core/undo.py instead — undo is faster than a
+    question, and an assistant that asks before every action is one nobody uses.
+"""
+
