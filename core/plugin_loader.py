@@ -34,3 +34,22 @@ class PluginRecord:
     error: str = ""
     settings: Optional[dict] = None   # optional PLUGIN_SETTINGS schema (config fields)
 
+
+class PluginRegistry:
+    def __init__(self, plugins: dict[str, PluginRecord], logger: Callable[[str], None]):
+        self._plugins = plugins          # name -> PluginRecord, VALID entries only
+        self._all_records: list[PluginRecord] = []   # valid + invalid, for UI listing
+        self._logger = logger
+
+    # -- called by main.py at LiveConnectConfig build time --
+    def get_tool_declarations(self) -> list[dict]:
+        decls = []
+        for name, rec in self._plugins.items():
+            if get_plugin_enabled(name):
+                decls.append({
+                    "name": rec.name,
+                    "description": rec.description,
+                    "parameters": rec.parameters,
+                })
+        return decls
+
