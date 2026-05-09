@@ -66,3 +66,31 @@ def is_ready() -> bool:
     except Exception:
         return False
 
+
+def install_and_download(logger: Callable[[str], None] = print) -> tuple[bool, str]:
+    """
+    One-click setup for the UI button: pip-install openwakeword if missing, then
+    download the wake model. Returns (ok, message). Never raises — every failure
+    is reported through the returned message and the logger.
+    """
+    try:
+        if not is_installed():
+            logger("Wake word: installing openwakeword (one-time)…")
+            r = subprocess.run(
+                [sys.executable, "-m", "pip", "install", "openwakeword"],
+                capture_output=True, text=True,
+            )
+            if r.returncode != 0:
+                tail = (r.stderr or r.stdout or "").strip().splitlines()[-1:] or [""]
+                return False, f"pip install failed: {tail[0][:160]}"
+        # Download the pretrained melspectrogram/embedding + wake models.
+        logger("Wake word: downloading models…")
+        try:
+            import openwakeword.utils as _u
+            try:
+                _u.download_models([WAKE_MODEL])
+            except TypeError:
+                _u.download_models()   # older signature downloads the default set
+        except Exception as e:
+            return False, f"model download failed: {e}"
+
