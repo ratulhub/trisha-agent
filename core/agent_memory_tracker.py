@@ -159,3 +159,18 @@ class AgentSelfObserver:
                     self.log.current_subtask = len(remaining) - 1
         self._persist()
 
+    def get_current_state_summary(self) -> str:
+        """Generate a concise status summary for external use."""
+        complete = len([v for v in self.log.verifications if v.verified])
+        total = len(self.log.remaining_subtasks) if self.log.remaining_subtasks else 0
+        failures = len([v for v in self.log.verifications if not v.verified])
+        recovery_applied = sum(1 for v in self.log.verifications if v.recovery_applied)
+        latest_action = self.log.actions[-1].action_name if self.log.actions else "None"
+        return (
+            f"Goal: {self.log.current_goal}\n"
+            f"Progress: {complete}/{total} verified, {failures} failures, {recovery_applied} recoveries\n"
+            f"Current Subtask Index: {self.log.current_subtask}\n"
+            f"Latest Action: {latest_action}\n"
+            f"Plan Strategy: {self.log.plan.selected_strategy if self.log.plan else 'N/A'}"
+        )
+
