@@ -50,3 +50,22 @@ class ActionRecord:
     error: str = ""
 
 
+class ActionRegistry:
+    def __init__(self, actions: dict[str, ActionRecord], logger: Callable[[str], None]):
+        self._actions = actions          # name -> ActionRecord, VALID entries only
+        self._all_records: list[ActionRecord] = []
+        self._logger = logger
+
+    # -- called by main.py at LiveConnectConfig build time --
+    def get_tool_declarations(self) -> list[dict]:
+        return [
+            {"name": rec.name, "description": rec.description, "parameters": rec.parameters}
+            for rec in self._actions.values()
+        ]
+
+    def has(self, name: str) -> bool:
+        return name in self._actions
+
+    def names(self) -> set[str]:
+        return set(self._actions.keys())
+
