@@ -234,3 +234,25 @@ def call_llm(
     """
     Non-streaming chat request.  Routes to Ollama or OpenAI-compatible backend.
 
+    Returns:
+        {"content": str, "tool_calls": list}
+    """
+    url, model = get_llm_settings()
+    provider   = get_llm_provider()
+
+    if provider == "openai":
+        endpoint = f"{url}/v1/chat/completions"
+        payload: dict = {
+            "model":      model,
+            "messages":   messages,
+            "stream":     False,
+            "max_tokens": 150,
+        }
+        if tools:
+            payload["tools"]       = tools
+            payload["tool_choice"] = "auto"
+        try:
+            resp = requests.post(endpoint, json=payload, timeout=timeout)
+            resp.raise_for_status()
+            choice = resp.json().get("choices", [{}])[0]
+            msg    = choice.get("message", {})
