@@ -334,3 +334,13 @@ class KokoroTTSEngine:
             finally:
                 audio_q.put(None)                     # sentinel → player exits
 
+        synth_thread = threading.Thread(target=_synth, daemon=True)
+        synth_thread.start()
+
+        # Player runs in this thread so sd.wait() doesn't block the synth thread.
+        while True:
+            arr = audio_q.get()
+            if arr is None:
+                break
+            _play_np(arr, 24000)
+
