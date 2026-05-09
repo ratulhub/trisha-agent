@@ -64,3 +64,21 @@ _show_cb: Optional[Callable[[str, str], None]] = None
 _hide_cb: Optional[Callable[[], None]] = None
 _log_cb:  Optional[Callable[[str], None]] = None
 
+
+def bind(show, hide, log=None) -> None:
+    """Wire this module to the HUD. Called once from main.py at startup."""
+    global _show_cb, _hide_cb, _log_cb
+    _show_cb, _hide_cb, _log_cb = show, hide, log
+
+
+def _log(msg: str) -> None:
+    if _log_cb:
+        try:
+            _log_cb(msg)
+        except Exception:
+            pass
+
+
+def request(key: str, title: str, detail: str, run: Callable[[], str]) -> str:
+    """Park an irreversible action behind the on-screen gate.
+
