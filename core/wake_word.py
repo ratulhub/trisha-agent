@@ -31,3 +31,25 @@ DEFAULT_THRESHOLD = 0.5
 # Mic frames arrive at 16 kHz int16; this is just the detector's input rate.
 SAMPLE_RATE = 16000
 
+
+def is_installed() -> bool:
+    """True if the openwakeword package is importable (no model check)."""
+    try:
+        import importlib.util
+        return importlib.util.find_spec("openwakeword") is not None
+    except Exception:
+        return False
+
+
+def is_ready() -> bool:
+    """True if openwakeword is installed AND its model files are present on disk.
+
+    This is a cheap, DETERMINISTIC file-existence check. It deliberately does NOT
+    construct a Model to probe readiness — doing that is slow and, worse, can clash
+    with the detector's own Model when it's already running, which intermittently
+    returned False and made the UI flicker to 'not downloaded'. Never raises.
+    """
+    if not is_installed():
+        return False
+    try:
+        import openwakeword
