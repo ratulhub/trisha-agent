@@ -298,3 +298,12 @@ class KokoroTTSEngine:
             else:
                 raise
 
+        print("[TTS] Kokoro compiling (first-time only)…")
+        # Warmup: compiles PyTorch JIT graph so first real speak() call is instant.
+        try:
+            for _ in self._pipeline("hello", voice=self.voice, speed=self.speed):
+                pass
+            print("[TTS] Kokoro ready.")
+        except Exception as e:
+            print(f"[TTS] Kokoro warmup warning: {e}")
+
