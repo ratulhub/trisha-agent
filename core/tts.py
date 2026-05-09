@@ -307,3 +307,30 @@ class KokoroTTSEngine:
         except Exception as e:
             print(f"[TTS] Kokoro warmup warning: {e}")
 
+    def speak(self, text: str) -> None:
+        with self._lock:
+            if self._pipeline is None:
+                self._init()
+
+        # ── Concurrent synthesise + playback ────────────────────────────────
+        # Kokoro generates audio chunks lazily.  Without threading, we:
+        #   synthesise chunk N → play N → synthesise N+1 → play N+1 …
+        # With a producer/consumer pair, chunk N+1 synthesises WHILE chunk N
+        # plays, cutting perceived latency by the playback duration of all but
+        # the last chunk (typically 1-3 s on multi-sentence responses).
+        audio_q: "_queue.Queue[np.ndarray | None]" = _queue.Queue(maxsize=4)
+        synth_error: list[Exception] = []
+
+        def _synth():
+            try:
+                for _, _, audio in self._pipeline(text, voice=self.voice, speed=self.speed):
+                    if audio is not None:
+                        arr = _to_numpy(audio)
+                        arr = _compress_silence(arr)
+                        if arr.size > 0:
+                            audio_q.put(arr)          # blocks if player is slow (backpressure)
+            except Exception as exc:
+                synth_error.append(exc)
+            finally:
+                audio_q.put(None)                     # sentinel → player exits
+
