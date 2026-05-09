@@ -30,3 +30,21 @@ os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 # Audio playback helpers
 # ---------------------------------------------------------------------------
 
+def _to_numpy(samples) -> np.ndarray:
+    """Convert samples to float32 numpy array.
+
+    Handles both numpy arrays and PyTorch tensors (Kokoro >= 0.9).
+
+    PyTorch built against numpy 1.x raises RuntimeError('Numpy is not available')
+    when numpy 2.x is installed.  The .tolist() fallback always works regardless
+    of PyTorch / numpy version pairing.
+    """
+    if hasattr(samples, "detach"):                  # PyTorch tensor
+        t = samples.detach().cpu().float()
+        try:
+            return t.numpy()                        # fast path (compatible versions)
+        except RuntimeError:
+            # PyTorch/numpy version mismatch — convert via Python list (always safe)
+            return np.asarray(t.tolist(), dtype=np.float32)
+    return np.asarray(samples, dtype=np.float32)
+
