@@ -174,3 +174,27 @@ class AgentSelfObserver:
             f"Plan Strategy: {self.log.plan.selected_strategy if self.log.plan else 'N/A'}"
         )
 
+    def _persist(self):
+        """Persist log to disk for session resume."""
+        session_file = self.persistence_dir / f"session_{self.session_id}.json"
+        with open(session_file, 'w', encoding='utf-8') as f:
+            # Custom serialization for dataclasses
+            data = {
+                'session_id': self.log.session_id,
+                'current_goal': self.log.current_goal,
+                'plan': {'goal': self.log.plan.goal, 'decomposed_subtasks': self.log.plan.decomposed_subtasks, 'selected_strategy': self.log.plan.selected_strategy, 'preconditions_checked': self.log.plan.preconditions_checked, 'created_at': self.log.plan.created_at} if self.log.plan else None,
+                'actions': [
+                    {
+                        'action_name': a.action_name,
+                        'parameters': a.parameters,
+                        'executed_at': a.executed_at,
+                        'completed_at': a.completed_at,
+                        'result_summary': a.result_summary
+                    } for a in self.log.actions
+                ],
+                'observations': [
+                    {
+                        'action_id': o.action_id,
+                        'real_state_after': o.real_state_after,
+                        'verification_passed': o.verification_passed,
+                        'errors_detected': o.errors_detected,
