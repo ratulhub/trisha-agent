@@ -218,3 +218,22 @@ def _usable(idx: int, kind: str) -> bool:
     st = None
     try:
         import sounddevice as sd
+        rate = _RATES.get(kind, 16000)
+        if kind == "input":
+            st = sd.InputStream(samplerate=rate, channels=1, dtype="int16",
+                                blocksize=1024, device=idx,
+                                callback=lambda *_a: None)
+        else:
+            st = sd.RawOutputStream(samplerate=rate, channels=1, dtype="int16",
+                                    blocksize=1024, device=idx)
+        st.start()
+        return True
+    except Exception:
+        return False
+    finally:
+        if st is not None:
+            try:
+                st.stop(); st.close()
+            except Exception:
+                pass
+
