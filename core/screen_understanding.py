@@ -142,3 +142,25 @@ class ScreenPerceptionEngine:
                 except Exception:
                     pass
 
+                windows.append(WindowState(
+                    window_id=str(id(window)),
+                    title=title,
+                    app_name=app,
+                    is_active=is_active,
+                    elements=elements,
+                    access_tree_available=True
+                ))
+        except ImportError:
+            pass
+
+        # macOS accessibility via AppleScript / AX APIs
+        try:
+            import subprocess
+            # Simple AppleScript to list windows
+            script = 'tell application "System Events" to get name of every window of every process'
+            res = subprocess.run(["osascript", "-e", script], capture_output=True, text=True, timeout=2)
+            if res.returncode == 0:
+                pass  # Would parse here; full parsing requires AX API
+        except Exception:
+            pass
+
