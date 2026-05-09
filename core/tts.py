@@ -195,3 +195,22 @@ def _import_kokoro_pipeline():
             ) from retry_err
 
 
+# Kokoro voice prefix → KPipeline lang_code mapping
+_KOKORO_LANG_CODES = {
+    "a": "a",   # American English  (af_*, am_*)
+    "b": "b",   # British English   (bf_*, bm_*)
+    "j": "j",   # Japanese          (jf_*, jm_*)
+    "z": "z",   # Mandarin Chinese  (zf_*, zm_*)
+    "s": "s",   # Spanish           (sf_*, sm_*)
+    "f": "f",   # French            (ff_*, fm_*)
+    "h": "h",   # Hindi             (hf_*, hm_*)
+    "i": "i",   # Italian           (if_*, im_*)
+    "p": "p",   # Brazilian Portuguese
+    "r": "r",   # Russian           (rf_*, rm_*)
+    "e": "e",   # German            (ef_*, em_*)
+}
+
+
+class KokoroTTSEngine:
+    """Fully offline Kokoro neural TTS.
+
