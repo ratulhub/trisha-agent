@@ -121,3 +121,23 @@ def ensure_ollama_running(timeout: int = 15) -> bool:
     print("[LLM] Ollama did not respond within the timeout.")
     return False
 
+
+def warmup_model(system_prompt: str | None = None) -> bool:
+    """
+    Pre-load the model AND prime Ollama's KV prefix cache.
+
+    Why the system_prompt matters
+    ─────────────────────────────
+    Ollama caches the KV attention state of the prompt prefix across requests.
+    If warmup includes the same system prompt that real requests will use, Ollama
+    evaluates those tokens ONCE at startup.  Every subsequent request only needs
+    to evaluate the small delta (user message ± time context) instead of the full
+    300-500 token system prompt → drops first-token latency from ~17 s to <1 s.
+
+    Pass the *static* part of the system prompt (the TRISHA protocol text, without
+    timestamps or per-minute context) so the prefix stays valid across calls.
+    """
+    url, model = get_llm_settings()
+    provider   = get_llm_provider()
+    print(f"[LLM] Warming up '{model}' ({provider})…")
+
