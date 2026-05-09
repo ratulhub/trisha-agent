@@ -416,3 +416,20 @@ def _stream_openai(
                 except json.JSONDecodeError:
                     continue
 
+                choice = chunk.get("choices", [{}])[0]
+                delta  = choice.get("delta", {})
+                text   = delta.get("content") or ""
+
+                full_content += text
+                buf          += text
+
+                # Accumulate sentence boundaries for streaming TTS
+                while True:
+                    m = _SENT_END.search(buf)
+                    if not m:
+                        break
+                    sentence = buf[: m.start() + 1].strip()
+                    buf      = buf[m.end():]
+                    if sentence:
+                        yield {"type": "sentence", "text": sentence}
+
