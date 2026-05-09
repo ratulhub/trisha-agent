@@ -94,3 +94,21 @@ def _call_handler(fn: Callable, parameters: dict, ctx: dict) -> str:
             kwargs[key] = ctx.get(key)
     return fn(parameters=parameters, **kwargs)
 
+
+def _validate(module, filename: str) -> ActionRecord:
+    """Returns an ActionRecord; .valid=False + .error set on any problem. Never raises."""
+    tool = getattr(module, "TOOL", None)
+    if not isinstance(tool, dict):
+        return ActionRecord(name=Path(filename).stem, file=filename,
+                            error="No module-level TOOL dict (not a discoverable action).")
+
+    name = tool.get("name")
+    if not isinstance(name, str) or not _NAME_RE.match(name):
+        return ActionRecord(name=str(name or Path(filename).stem), file=filename,
+                            error="TOOL['name'] missing or not a valid identifier.")
+
+    description = tool.get("description")
+    if not isinstance(description, str) or not description.strip():
+        return ActionRecord(name=name, file=filename,
+                            error="TOOL['description'] missing or empty.")
+
