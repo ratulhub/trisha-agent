@@ -102,3 +102,25 @@ _PREFERRED_APIS = {
 #     DirectSound, any output device       0.00 s   swallowed instantly
 #
 # No flag or capability field reports this. The only thing that separates a real
+# sink from a fake one is whether it consumes audio at the rate audio is
+# consumed at — so that is what gets measured, once per host API per direction,
+# on the background thread at startup, using silence.
+#
+# Each direction is probed **the way main.py actually uses it**. That is not a
+# detail: DirectSound input passes a callback stream and fails a blocking read,
+# so an earlier version of this probe rejected a microphone that works perfectly
+# in the app. Probe the mode you ship, not the mode that is easier to write.
+_PROBE_SECONDS = {"output": 0.6, "input": 0.35}
+
+# Cache: {(api_name_or_None, kind): bool}
+_probe_results: dict = {}
+
+
+def _transport_works(idx: int, kind: str, api_key) -> bool:
+    """Does this host API actually move audio, or only pretend to?
+
+    Probed once per API per direction and cached. Output writes silence, so the
+    probe is inaudible; input reads and discards."""
+    if api_key in _probe_results:
+        return _probe_results[api_key]
+
