@@ -112,3 +112,24 @@ def _validate(module, filename: str) -> ActionRecord:
         return ActionRecord(name=name, file=filename,
                             error="TOOL['description'] missing or empty.")
 
+    parameters = tool.get("parameters", _DEFAULT_PARAMS)
+    if not isinstance(parameters, dict) or parameters.get("type") != "OBJECT":
+        return ActionRecord(name=name, file=filename,
+                            error="TOOL['parameters'] must be a dict with \"type\": \"OBJECT\".")
+
+    handler = tool.get("handler")
+    if not callable(handler):
+        return ActionRecord(name=name, file=filename,
+                            error="TOOL['handler'] missing or not callable.")
+
+    return ActionRecord(name=name, description=description.strip(), parameters=parameters,
+                        handler=handler, file=filename, valid=True, error="")
+
+
+def discover_actions(actions_dir: Path, reserved_names: set[str] | None = None,
+                     logger: Callable[[str], None] = print) -> ActionRegistry:
+    """
+    Scans actions_dir for *.py files (skips files starting with '_'). A file is
+    only treated as an action if it exposes a module-level TOOL dict; files
+    without one (shared helpers, capture-only modules) are silently ignored.
+    Import/validation errors and name collisions are logged and the file is
