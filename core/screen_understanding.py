@@ -76,3 +76,22 @@ class ScreenPerceptionEngine:
             except Exception:
                 pass
 
+        # Layer 2: Window Manager (fallback)
+        if self.provider:
+            try:
+                from computer.core.models import Window
+                raw_windows = self.provider.list_windows()
+                for w in raw_windows:
+                    windows.append(WindowState(
+                        window_id=w.id,
+                        title=w.title or "Unknown",
+                        app_name=w.app_name or "Unknown",
+                        is_active=w.is_active,
+                        elements=[],
+                        access_tree_available=False
+                    ))
+                    if w.is_active:
+                        active_id = w.id
+            except Exception:
+                pass
+
