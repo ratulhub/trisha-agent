@@ -217,3 +217,20 @@ def check_model_available(log: Callable | None = None) -> bool:
     except Exception:
         return True   # Ollama might still be starting up; non-blocking
 
+
+def get_llm_settings() -> tuple[str, str]:
+    """Returns (base_url, model_name)."""
+    cfg   = _load_config()
+    url   = cfg.get("llm_url",   _DEFAULTS["llm_url"]).rstrip("/")
+    model = cfg.get("llm_model", _DEFAULTS["llm_model"])
+    return url, model
+
+
+def call_llm(
+    messages: list,
+    tools:    list | None = None,
+    timeout:  int = 120,
+) -> dict:
+    """
+    Non-streaming chat request.  Routes to Ollama or OpenAI-compatible backend.
+
