@@ -217,3 +217,27 @@ class ScreenPerceptionEngine:
 
         return best_match
 
+    def recover_missing_element(self, screen_before: ScreenPerception,
+                                expected_element: UIElement,
+                                current_screen: ScreenPerception) -> Optional[UIElement]:
+        """Dynamic visual recovery when expected UI is missing."""
+        # Strategy 1: Check if window is still present
+        if current_screen.active_window_id is None:
+            # Window may have been minimized / hidden — try to restore
+            return None
+
+        # Strategy 2: Search for similar elements by text/role
+        if expected_element.text:
+            similar = self.find_element(current_screen, expected_element.text)
+            if similar:
+                return similar
+
+        # Strategy 3: Search by role
+        if expected_element.role:
+            similar = self.find_element(current_screen, str(expected_element.role))
+            if similar:
+                return similar
+
+        # Strategy 4: Try keyboard navigation (Tab, Shift+Tab, Arrow keys)
+        # (Implemented via terminal_agent / computer_control interaction)
+        return None
