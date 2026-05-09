@@ -314,3 +314,11 @@ def _query() -> dict[str, list[str]]:
                       f"({len(out[kind])} devices)")
         return out
 
+    except Exception as e:
+        print(f"[Audio] Device enumeration failed: {e}")
+    return out
+
+
+def prefetch() -> None:
+    """Warm the cache on a background thread. Called once at startup so the
+    settings drawer never pays for enumeration on the Qt thread."""
