@@ -105,3 +105,27 @@ class ScreenPerceptionEngine:
             source_priority=["accessibility", "dom", "visual", "ocr"]
         )
 
+    def _observe_accessibility(self) -> tuple[List[WindowState], Optional[str]]:
+        """Parse accessibility tree using OS-native APIs."""
+        windows = []
+        active_id = None
+
+        # Windows UI Automation via pywinauto / UIA
+        try:
+            import pywinauto.desktop
+            desktop = pywinauto.desktop.Desktop(backend="uia")
+            for window in desktop.windows():
+                title = window.window_text() or "Unknown"
+                app = window.process_name() or "Unknown"
+                is_active = window.is_active() if hasattr(window, 'is_active') else False
+                if is_active:
+                    active_id = str(id(window))
+
+                # Extract child elements (buttons, text boxes, etc.)
+                elements = []
+                try:
+                    for child in window.children():
+                        child_text = child.window_text() or ""
+                        child_type = child.element_info.element_type or "unknown"
+                        rect = child.rectangle()
+                        elements.append(UIElement(
