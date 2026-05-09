@@ -35,3 +35,17 @@ class WhisperSTT:
             if any(k in _e for k in _offline_keywords):
                 print(f"[STT] Whisper '{model_name}' not in local cache — downloading (one-time, internet required)…")
                 os.environ.pop("HF_HUB_OFFLINE",      None)
+                os.environ.pop("TRANSFORMERS_OFFLINE", None)
+                os.environ.pop("HF_DATASETS_OFFLINE",  None)
+                try:
+                    self._model = WhisperModel(model_name, device=device, compute_type=compute)
+                except Exception as _dl_err:
+                    raise RuntimeError(
+                        f"Whisper '{model_name}' model download failed.\n"
+                        f"Internet access is required the first time to download the speech model (~75–290 MB).\n"
+                        f"After the first download it runs fully offline.\n"
+                        f"Details: {_dl_err}"
+                    ) from _dl_err
+            else:
+                raise
+
