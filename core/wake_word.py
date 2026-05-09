@@ -160,3 +160,21 @@ class WakeWordDetector:
         if not self._running:
             return
         try:
+            # frame_int16 is a numpy int16 array (possibly 2-D mono) — flatten to 1-D
+            data = frame_int16[:, 0].copy() if getattr(frame_int16, "ndim", 1) > 1 else frame_int16.copy()
+            self._queue.put_nowait(data)
+        except queue.Full:
+            pass
+        except Exception:
+            pass
+
+    def _loop(self) -> None:
+        import numpy as np
+        while self._running:
+            try:
+                frame = self._queue.get()
+                if frame is None or not self._running:
+                    break
+                scores = self._model.predict(np.asarray(frame, dtype=np.int16))
+                score = 0.0
+                if isinstance(scores, dict):
