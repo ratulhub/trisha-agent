@@ -255,3 +255,21 @@ class TaskGraphExecutor:
 
         return graph
 
+
+def create_simple_graph(goal: str, steps: List[Dict[str, Any]]) -> TaskGraph:
+    """Helper to create a simple sequential task graph."""
+    graph_id = hashlib.md5(f"{goal}{time.time()}".encode()).hexdigest()[:16]
+    graph = TaskGraph(graph_id=graph_id, goal=goal)
+
+    prev_id = None
+    for i, step in enumerate(steps):
+        node = TaskNode(
+            id=f"step_{i}",
+            type=NodeType.ACTION,
+            action=step.get('action'),
+            parameters=step.get('parameters', {}),
+            dependencies=[prev_id] if prev_id else []
+        )
+        graph.add_node(node)
+        prev_id = node.id
+
