@@ -140,3 +140,23 @@ class WakeWordDetector:
         self._logger("Wake word: listening for wake phrase.")
         return True
 
+    def stop(self) -> None:
+        self._running = False
+        # unblock the thread if it's waiting on the queue
+        try:
+            self._queue.put_nowait(None)
+        except Exception:
+            pass
+        self._model = None
+        self._ready = False
+
+    @property
+    def ready(self) -> bool:
+        return self._ready
+
+    def feed(self, frame_int16) -> None:
+        """Called from the mic callback (real-time thread). Must stay cheap and
+        never block — the frame is copied and dropped if the queue is backed up."""
+        if not self._running:
+            return
+        try:
