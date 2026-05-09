@@ -124,3 +124,25 @@ class TaskGraph:
         )
         return graph
 
+
+class TaskGraphExecutor:
+    """Executes task graphs with parallel execution, persistence, and resource awareness."""
+
+    def __init__(self, persistence_dir: Path = None, max_parallel: int = 4):
+        self.persistence_dir = persistence_dir or Path.home() / ".trisha" / "task_graphs"
+        self.persistence_dir.mkdir(parents=True, exist_ok=True)
+        self.max_parallel = max_parallel
+        self.handlers: Dict[str, Callable] = {}
+        self._running_nodes: Set[str] = set()
+        self._lock = threading.Lock()
+
+    def register_handler(self, action: str, handler: Callable):
+        """Register an action handler."""
+        self.handlers[action] = handler
+
+    def save_graph(self, graph: TaskGraph):
+        """Persist graph state to disk."""
+        graph_file = self.persistence_dir / f"{graph.graph_id}.json"
+        with open(graph_file, 'w', encoding='utf-8') as f:
+            json.dump(graph.to_dict(), f, indent=2)
+
