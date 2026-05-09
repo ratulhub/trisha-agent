@@ -452,3 +452,23 @@ def _stream_openai(
             if buf.strip():
                 yield {"type": "sentence", "text": buf.strip()}
 
+            # Parse accumulated tool-call argument strings → dicts
+            tool_calls: list = []
+            for idx in sorted(tc_fragments):
+                frag = tc_fragments[idx]
+                args = frag["function"]["arguments"]
+                try:
+                    args = json.loads(args)
+                except Exception:
+                    pass   # leave as raw string; _execute_tool handles it
+                tool_calls.append({
+                    "id":       frag["id"],
+                    "function": {"name": frag["function"]["name"], "arguments": args},
+                })
+
+            yield {
+                "type":       "done",
+                "content":    full_content.strip(),
+                "tool_calls": tool_calls,
+            }
+
