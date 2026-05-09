@@ -68,3 +68,27 @@ class TaskGraph:
     created_at: float = field(default_factory=time.time)
     completed_at: Optional[float] = None
 
+    def add_node(self, node: TaskNode):
+        """Add a node to the graph."""
+        self.nodes[node.id] = node
+        for dep_id in node.dependencies:
+            if dep_id not in self.edges:
+                self.edges[dep_id] = []
+            self.edges[dep_id].append(node.id)
+
+    def get_ready_nodes(self) -> List[TaskNode]:
+        """Get all nodes whose dependencies are satisfied and are ready to execute."""
+        ready = []
+        for node in self.nodes.values():
+            if node.status != NodeStatus.PENDING:
+                continue
+            # Check if all dependencies are completed
+            deps_satisfied = all(
+                self.nodes[dep_id].status == NodeStatus.COMPLETED
+                for dep_id in node.dependencies
+                if dep_id in self.nodes
+            )
+            if deps_satisfied:
+                ready.append(node)
+        return ready
+
