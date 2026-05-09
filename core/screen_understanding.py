@@ -95,3 +95,13 @@ class ScreenPerceptionEngine:
             except Exception:
                 pass
 
+        # Layer 3: Visual / Screenshot analysis (stub for VLM integration)
+        # In production, this would call an image model (e.g., Claude 3.5 Sonnet Vision)
+        # to parse the screenshot and identify buttons, text fields, etc.
+        return ScreenPerception(
+            timestamp=time.time(),
+            windows=windows,
+            active_window_id=active_id,
+            source_priority=["accessibility", "dom", "visual", "ocr"]
+        )
+
