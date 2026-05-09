@@ -361,3 +361,26 @@ def resolve(name: str, kind: str):
     if not wanted or wanted == DEFAULT_LABEL:
         return None
 
+    try:
+        import platform
+        import sounddevice as sd
+
+        devices = list(sd.query_devices())
+        try:
+            apis = [a.get("name", "") for a in sd.query_hostapis()]
+        except Exception:
+            apis = []
+
+        want_in  = (kind == "input")
+        chan_key = "max_input_channels" if want_in else "max_output_channels"
+
+        def _candidates(api_filter):
+            for idx, dev in enumerate(devices):
+                if dev.get(chan_key, 0) <= 0:
+                    continue
+                if api_filter is not None:
+                    api = apis[dev["hostapi"]].lower() if dev.get("hostapi", -1) < len(apis) else ""
+                    if api_filter not in api:
+                        continue
+                yield idx, (dev.get("name") or "").strip()
+
