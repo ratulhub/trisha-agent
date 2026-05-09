@@ -126,3 +126,16 @@ class EdgeTTSEngine:
                 buf.extend(chunk["data"])
         return bytes(buf)
 
+
+# ---------------------------------------------------------------------------
+# Kokoro import helper — auto-upgrades on version-mismatch errors
+# ---------------------------------------------------------------------------
+
+# Errors that indicate the installed kokoro uses old transformers classes
+# (AlbertModel, AutoModel) that are no longer exported at the top level.
+_KOKORO_COMPAT_ERRORS = ("AlbertModel", "AutoModel", "cannot import name")
+
+
+def _import_kokoro_pipeline():
+    """Import KPipeline, auto-upgrading kokoro if a version mismatch is found.
+
