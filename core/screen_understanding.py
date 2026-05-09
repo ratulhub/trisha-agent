@@ -51,3 +51,28 @@ class ScreenPerceptionEngine:
     """Layered perception engine. Tries accessibility first, falls back
     through DOM, visual parsing, and coordinate-based interaction."""
 
+    def __init__(self, provider=None):
+        self.provider = provider
+        self.accessibility_available = False
+        self.dom_available = False
+        self.visual_available = False
+
+    def observe_screen(self, prefer_accessibility: bool = True) -> ScreenPerception:
+        """Observes the current screen state using best available source."""
+        windows = []
+        active_id = None
+
+        # Layer 1: Accessibility / UI Automation
+        if prefer_accessibility:
+            try:
+                windows, active_id = self._observe_accessibility()
+                if windows:
+                    return ScreenPerception(
+                        timestamp=time.time(),
+                        windows=windows,
+                        active_window_id=active_id,
+                        source_priority=["accessibility", "dom", "visual", "ocr"]
+                    )
+            except Exception:
+                pass
+
