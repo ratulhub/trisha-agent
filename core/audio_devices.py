@@ -237,3 +237,15 @@ def _usable(idx: int, kind: str) -> bool:
             except Exception:
                 pass
 
+# Aliases for "the default device" and internal routing endpoints. Matched
+# case-insensitively as substrings against the device name.
+_PSEUDO_DEVICES = (
+    "sound mapper",        # Windows MME
+    "primary sound",       # Windows DirectSound ("Primary Sound Capture Driver")
+    "sysdefault",          # ALSA
+    "default",             # ALSA / PulseAudio alias
+    "dmix", "dsnoop",      # ALSA software mixing plugins
+    "surround",            # ALSA channel-layout permutations of one card
+    "samplerate", "speexrate", "upmix", "vdownmix", "null",
+)
+
