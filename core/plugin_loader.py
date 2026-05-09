@@ -202,3 +202,20 @@ def discover_plugins(plugins_dir: Path, core_tool_names: set[str],
                 rec = PluginRecord(name=rec.name, file=path.name,
                                     error=f"Name '{rec.name}' already used by plugin '{other}' — rejected.")
 
+        except Exception as e:
+            rec = PluginRecord(name=path.stem, file=path.name,
+                                error=f"Failed to load: {e}")
+            traceback.print_exc()
+
+        all_records.append(rec)
+        if rec.valid:
+            valid[rec.name] = rec
+            logger(f"Plugin loaded: {rec.name} ({path.name})")
+        else:
+            logger(f"Plugin rejected: {path.name} — {rec.error}")
+
+    registry = PluginRegistry(valid, logger)
+    registry._all_records = all_records
+    logger(f"Plugin discovery complete: {len(valid)} active, "
+           f"{len(all_records) - len(valid)} rejected, {len(all_records)} total.")
+    return registry
