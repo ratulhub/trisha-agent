@@ -15,3 +15,17 @@ WHY NAMES, NOT INDICES
     unplugging a USB interface the saved setting silently points at something
     else. We store the device *name* and resolve it to an index at open time.
 
+WHY THIS IS CACHED
+    `sd.query_devices()` talks to the host audio API and can take a few hundred
+    milliseconds on a Windows machine with many endpoints — blocking the Qt
+    lesson the expensive way — a 2.1-second `openwakeword` import on the Qt
+    thread made the settings drawer look like it was broken. So the list is
+    fetched once on a background thread at startup and served from cache.
+"""
+
+from __future__ import annotations
+
+import threading
+import time
+
+# The label shown for "let the OS decide", and the value stored in config for
