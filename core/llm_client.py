@@ -566,3 +566,21 @@ def call_llm_stream(
                     }
                     return
 
+    try:
+        yield from _do_stream()
+    except requests.exceptions.ConnectionError as e:
+        print(f"[LLM] Stream ConnectionError — trying to restart Ollama… ({e})")
+        if ensure_ollama_running():
+            yield from _do_stream()
+            return
+        raise RuntimeError(
+            f"Cannot connect to Ollama at {url}. "
+            "Make sure Ollama is installed and run: ollama serve"
+        )
+    except requests.exceptions.Timeout:
+        raise RuntimeError("Ollama stream timed out.")
+    except requests.exceptions.HTTPError as e:
+        raise RuntimeError(f"Ollama HTTP error: {e.response.status_code}")
+    except Exception as e:
+        print(f"[LLM] Stream error: {type(e).__name__}: {e}")
+        raise RuntimeError(f"LLM stream failed: {e}")
