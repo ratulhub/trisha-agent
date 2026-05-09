@@ -22,3 +22,24 @@ PLUGIN = {
     },
 }
 
+def run(parameters: dict, player=None, session_memory=None) -> str:
+    """
+    parameters: dict of the args Gemini extracted, matching PLUGIN['parameters'].
+    player: the TrishaUI instance — use player.write_log(f"TRISHA: ...") to log,
+            same as actions/*.py. May be None.
+    session_memory: reserved, usually None today (core tools mostly pass None too).
+    Return a short natural-language string — this is spoken back to the user.
+    Never raise: catch your own errors and return a spoken error string instead
+    (the loader also catches exceptions as a second safety net, but don't rely on it).
+    """
+    example_arg = parameters.get("example_arg", "")
+    try:
+        result_text = f"Did the thing with {example_arg}."
+    except Exception as e:
+        return f"Sir, my_plugin failed: {e}"
+    if player:
+        try:
+            player.write_log(f"TRISHA: {result_text}")
+        except Exception:
+            pass
+    return result_text
