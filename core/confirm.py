@@ -33,3 +33,16 @@ WHAT BELONGS HERE AND WHAT DOES NOT
     question, and an assistant that asks before every action is one nobody uses.
 """
 
+from __future__ import annotations
+
+import threading
+import time
+from dataclasses import dataclass
+from typing import Callable, Optional
+
+# A pending confirmation is abandoned after this long. Chosen to outlast a
+# normal "hang on, let me look at the screen" pause without leaving a live
+# shutdown button sitting on the HUD for the rest of the day.
+TIMEOUT_SECONDS = 90.0
+
+
