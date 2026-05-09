@@ -260,3 +260,13 @@ class KokoroTTSEngine:
         except Exception:
             device = "cpu"
 
+        print(f"[TTS] Kokoro — loading (lang='{lang}', device='{device}')…")
+
+        KPipeline = _import_kokoro_pipeline()
+
+        def _create_pipeline():
+            try:
+                return KPipeline(lang_code=lang, device=device)
+            except TypeError:
+                return KPipeline(lang_code=lang)   # older build — no device param
+
