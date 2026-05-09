@@ -493,3 +493,15 @@ def call_llm_stream(
     """
     Streaming chat request.  Routes to Ollama or OpenAI-compatible backend.
 
+    Yields:
+        {"type": "sentence", "text": str}   — each complete sentence as it arrives
+        {"type": "done", "content": str, "tool_calls": list}  — when stream ends
+
+    Sentences are split on [.!?] + whitespace so TTS can start immediately.
+    Tool calls always appear in the final "done" event.
+    """
+    provider = get_llm_provider()
+    if provider == "openai":
+        yield from _stream_openai(messages, tools, timeout)
+        return
+
