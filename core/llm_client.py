@@ -111,3 +111,13 @@ def ensure_ollama_running(timeout: int = 15) -> bool:
         print(f"[LLM] Could not launch Ollama: {e}")
         return False
 
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        time.sleep(1.0)
+        if _is_up():
+            print("[LLM] Ollama started successfully.")
+            return True
+
+    print("[LLM] Ollama did not respond within the timeout.")
+    return False
+
