@@ -102,3 +102,22 @@ def install_and_download(logger: Callable[[str], None] = print) -> tuple[bool, s
         return False, f"setup error: {e}"
 
 
+class WakeWordDetector:
+    """
+    Runs the wake model in a dedicated thread. The mic thread calls feed() with
+    raw int16 frames; detections invoke on_detect() (called from this thread —
+    the callback must marshal to whatever loop/UI it needs).
+    """
+
+    def __init__(self, on_detect: Callable[[], None],
+                 threshold: float = DEFAULT_THRESHOLD,
+                 logger: Callable[[str], None] = print):
+        self._on_detect = on_detect
+        self._threshold = threshold
+        self._logger    = logger
+        self._queue: queue.Queue = queue.Queue(maxsize=50)
+        self._thread: threading.Thread | None = None
+        self._running = False
+        self._model = None
+        self._ready = False
+
