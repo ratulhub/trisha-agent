@@ -327,3 +327,18 @@ def call_llm(
         print(f"[LLM] Unexpected error: {type(e).__name__}: {e}")
         raise RuntimeError(f"LLM call failed: {e}")
 
+
+def call_llm_text(
+    prompt:  str,
+    system:  str | None = None,
+    model:   str | None = None,
+    timeout: int = 120,
+) -> str:
+    """
+    Simple text-only generation (no tools).
+    Used by planner, executor, error_handler, code_helper, dev_agent.
+    """
+    url, default_model = get_llm_settings()
+    endpoint = f"{url}/api/chat"
+    m        = model or default_model
+
