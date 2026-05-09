@@ -120,3 +120,19 @@ def resolve(accepted: bool) -> None:
     freeze the interface on its way out."""
     global _pending
 
+    with _lock:
+        p, _pending = _pending, None
+
+    if _hide_cb:
+        try:
+            _hide_cb()
+        except Exception:
+            pass
+
+    if p is None:
+        return
+
+    if time.monotonic() - p.at > TIMEOUT_SECONDS:
+        _log(f"SYS: Confirmation expired — {p.title}")
+        return
+
