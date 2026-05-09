@@ -198,3 +198,21 @@ class AgentSelfObserver:
                         'real_state_after': o.real_state_after,
                         'verification_passed': o.verification_passed,
                         'errors_detected': o.errors_detected,
+                        'observed_at': o.observed_at
+                    } for o in self.log.observations
+                ],
+                'verifications': [
+                    {
+                        'subtask_id': v.subtask_id,
+                        'expected_result': v.expected_result,
+                        'actual_result': v.actual_result,
+                        'verified': v.verified,
+                        'recovery_applied': v.recovery_applied,
+                        'verified_at': v.verified_at
+                    } for v in self.log.verifications
+                ],
+                'current_subtask': self.log.current_subtask,
+                'remaining_subtasks': self.log.remaining_subtasks
+            }
+            json.dump(data, f, indent=2)
+
