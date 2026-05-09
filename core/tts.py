@@ -84,3 +84,21 @@ def _play_np(samples, sample_rate: int) -> None:
     sd.play(_to_numpy(samples), sample_rate)
     sd.wait()
 
+
+def _play_audio_bytes(audio_bytes: bytes) -> None:
+    """Decode MP3/WAV/OGG bytes and play via sounddevice (uses miniaudio)."""
+    import miniaudio
+    decoded = miniaudio.decode(
+        audio_bytes,
+        output_format=miniaudio.SampleFormat.FLOAT32,
+        nchannels=1,
+    )
+    samples = np.array(decoded.samples, dtype=np.float32)
+    sd.play(samples, decoded.sample_rate)
+    sd.wait()
+
+
+# ---------------------------------------------------------------------------
+# Engines
+# ---------------------------------------------------------------------------
+
