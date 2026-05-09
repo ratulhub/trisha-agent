@@ -193,3 +193,28 @@ def _display_name(name: str, devices) -> str:
 # and silently reintroduce the bug above.
 _RATES = {"input": 16000, "output": 24000}
 
+
+def configure(input_rate: int, output_rate: int) -> None:
+    """Tell this module the sample rates the audio streams will use, so the
+    picker can rule out devices that cannot be opened at them.
+
+    Drops any cached list: which devices are usable depends on the rate, so a
+    list built under the old rates would be stale."""
+    global _cache
+    _RATES["input"]  = int(input_rate)
+    _RATES["output"] = int(output_rate)
+    with _cache_lock:
+        _cache = None
+
+
+def _usable(idx: int, kind: str) -> bool:
+    """Can this device actually be opened at the rate we need?
+
+    Deliberately opens a real stream rather than asking
+    `check_output_settings`, because that function lies: it passed for an MME
+    endpoint that then failed to open with "The specified format is not
+    supported or cannot be translated" [MME error 32]. Opening and immediately
+    closing costs milliseconds and is the only answer that holds."""
+    st = None
+    try:
+        import sounddevice as sd
