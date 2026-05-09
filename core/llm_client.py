@@ -30,3 +30,24 @@ import requests
 # Avoids splitting on decimals (3.5) because those have no space after the dot.
 _SENT_END = re.compile(r'(?<=[.!?])\s+|(?<=\n)\s*\n')
 
+def get_base_dir() -> Path:
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).parent
+    return Path(__file__).resolve().parent.parent
+
+
+BASE_DIR    = get_base_dir()
+CONFIG_PATH = BASE_DIR / "config" / "api_keys.json"
+
+_DEFAULTS = {
+    "llm_url":      "http://localhost:11434",
+    "llm_model":    "llama3.2",
+    "llm_provider": "ollama",   # "ollama" | "openai"
+}
+
+
+def get_llm_provider() -> str:
+    """Returns 'ollama' or 'openai' (covers LM Studio, LocalAI, Jan, etc.)."""
+    raw = _load_config().get("llm_provider", "ollama").strip().lower()
+    return "openai" if raw in ("openai", "lmstudio", "localai", "jan", "llamacpp") else "ollama"
+
