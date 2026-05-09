@@ -403,3 +403,16 @@ class TTSPlayer:
     ) -> None:
         """Synthesise and play text. BLOCKING – call from a dedicated thread."""
         try:
+            with self._lock:
+                self._playing = True
+            if on_start:
+                on_start()
+            self._engine.speak(text)
+        except Exception as e:
+            print(f"[TTS] Error: {e}")
+        finally:
+            with self._lock:
+                self._playing = False
+            if on_done:
+                on_done()
+
