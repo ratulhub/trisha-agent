@@ -30,3 +30,23 @@ class NodeType(str, Enum):
     PARALLEL = "parallel"
     SEQUENCE = "sequence"
 
+
+@dataclass
+class TaskNode:
+    """Represents a node in the task execution graph."""
+    id: str
+    type: NodeType
+    action: Optional[str] = None
+    parameters: Dict[str, Any] = field(default_factory=dict)
+    dependencies: List[str] = field(default_factory=list)
+    status: NodeStatus = NodeStatus.PENDING
+    result: Optional[Any] = None
+    error: Optional[str] = None
+    started_at: Optional[float] = None
+    completed_at: Optional[float] = None
+    retry_count: int = 0
+    max_retries: int = 3
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
