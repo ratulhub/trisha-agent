@@ -10,3 +10,21 @@ from pathlib import Path
 import json
 from datetime import datetime
 
+
+@dataclass
+class PlanRecord:
+    goal: str
+    decomposed_subtasks: List[str]
+    selected_strategy: str
+    preconditions_checked: bool = False
+    created_at: float = 0.0
+
+
+@dataclass
+class ActionRecord:
+    action_name: str
+    parameters: dict
+    executed_at: float = 0.0
+    completed_at: float = 0.0
+    result_summary: Optional[str] = None
+
