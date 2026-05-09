@@ -125,3 +125,26 @@ class AgentSelfObserver:
             if latest_completed:
                 action_id = f"action_{self.log.actions.index(latest_completed[-1])}"
 
+        observation = ObservationRecord(
+            action_id=action_id,
+            real_state_after=real_state_after,
+            verification_passed=verification_passed,
+            errors_detected=errors_detected or [],
+            observed_at=time.time()
+        )
+        self.log.observations.append(observation)
+        self._persist()
+
+    def verify_subtask(self, subtask_index: int, expected_result: str,
+                       actual_result: str, verified: bool, recovery_applied: bool = False):
+        import time
+        subtask_id = str(subtask_index)
+        verification = VerificationRecord(
+            subtask_id=subtask_id,
+            expected_result=expected_result,
+            actual_result=actual_result,
+            verified=verified,
+            recovery_applied=recovery_applied,
+            verified_at=time.time()
+        )
+        self.log.verifications.append(verification)
