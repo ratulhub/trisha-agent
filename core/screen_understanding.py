@@ -11,3 +11,28 @@ from dataclasses import dataclass, field
 import time
 
 
+@dataclass
+class UIElement:
+    """Structured representation of a UI control or text region."""
+    id: Optional[str] = None
+    type: str = "unknown"  # button, text, link, input, checkbox, etc.
+    text: Optional[str] = None
+    role: Optional[str] = None
+    bounds: Dict[str, int] = field(default_factory=lambda: {"x": 0, "y": 0, "w": 0, "h": 0})
+    parent_id: Optional[str] = None
+    is_visible: bool = True
+    confidence: float = 0.8
+    source: str = "accessibility"  # accessibility, dom, visual, ocr
+
+
+@dataclass
+class WindowState:
+    """Per-window structural perception state."""
+    window_id: str
+    title: str
+    app_name: str
+    is_active: bool
+    elements: List[UIElement] = field(default_factory=list)
+    screenshot_path: Optional[str] = None
+    access_tree_available: bool = False
+
