@@ -146,3 +146,23 @@ class TaskGraphExecutor:
         with open(graph_file, 'w', encoding='utf-8') as f:
             json.dump(graph.to_dict(), f, indent=2)
 
+    def load_graph(self, graph_id: str) -> Optional[TaskGraph]:
+        """Load graph state from disk."""
+        graph_file = self.persistence_dir / f"{graph_id}.json"
+        if not graph_file.exists():
+            return None
+        with open(graph_file, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+        return TaskGraph.from_dict(data)
+
+    def list_saved_graphs(self) -> List[str]:
+        """List all saved graph IDs."""
+        return [f.stem for f in self.persistence_dir.glob("*.json")]
+
+    async def execute_node(self, node: TaskNode, graph: TaskGraph) -> Any:
+        """Execute a single node."""
+        with self._lock:
+            if node.id in self._running_nodes:
+                return None
+            self._running_nodes.add(node.id)
+
