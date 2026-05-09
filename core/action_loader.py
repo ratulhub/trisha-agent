@@ -69,3 +69,28 @@ class ActionRegistry:
     def names(self) -> set[str]:
         return set(self._actions.keys())
 
+    # -- called by main.py from _execute_tool --
+    def run(self, name: str, parameters: dict, ctx: dict | None = None) -> str:
+        rec = self._actions.get(name)
+        if rec is None or not rec.valid:
+            return f"Action '{name}' is not available."
+        try:
+            return _call_handler(rec.handler, parameters, ctx or {}) or "Done."
+        except Exception as e:
+            self._logger(f"Action '{name}' crashed during run(): {e}")
+            traceback.print_exc()
+            return f"Tool '{name}' failed: {e}"
+
+
+def _call_handler(fn: Callable, parameters: dict, ctx: dict) -> str:
+    """Invoke the handler passing only the context kwargs it actually declares
+    (or all of them if it has **kwargs), so each action's existing signature
+    works unchanged."""
+    sig = inspect.signature(fn)
+    has_var_kw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values())
+    kwargs = {}
+    for key in _CTX_KEYS:
+        if has_var_kw or key in sig.parameters:
+            kwargs[key] = ctx.get(key)
+    return fn(parameters=parameters, **kwargs)
+
