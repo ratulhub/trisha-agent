@@ -28,3 +28,22 @@ class ActionRecord:
     completed_at: float = 0.0
     result_summary: Optional[str] = None
 
+
+@dataclass
+class ObservationRecord:
+    action_id: str  # References ActionRecord
+    real_state_after: str  # Description of actual machine/environment state
+    verification_passed: bool = False
+    errors_detected: List[str] = field(default_factory=list)
+    observed_at: float = 0.0
+
+
+@dataclass
+class VerificationRecord:
+    subtask_id: str
+    expected_result: str
+    actual_result: str
+    verified: bool = False
+    recovery_applied: bool = False
+    verified_at: float = 0.0
+
