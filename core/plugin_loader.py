@@ -17,3 +17,20 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Optional
 
+from memory.config_manager import get_plugin_enabled, get_plugin_config
+
+_NAME_RE = re.compile(r"^[a-zA-Z_][a-zA-Z0-9_]{0,63}$")
+_DEFAULT_PARAMS = {"type": "OBJECT", "properties": {}}
+
+
+@dataclass
+class PluginRecord:
+    name: str
+    description: str = ""
+    parameters: dict = field(default_factory=lambda: dict(_DEFAULT_PARAMS))
+    run: Optional[Callable] = None
+    file: str = ""
+    valid: bool = False
+    error: str = ""
+    settings: Optional[dict] = None   # optional PLUGIN_SETTINGS schema (config fields)
+
