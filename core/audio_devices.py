@@ -29,3 +29,21 @@ import threading
 import time
 
 # The label shown for "let the OS decide", and the value stored in config for
+# it. Empty string, so an untouched install and a deliberately-default install
+# are the same thing — nothing changes for anyone who never opens the picker.
+DEFAULT_LABEL = "System default"
+DEFAULT_VALUE = ""
+
+_cache: dict[str, list[str]] | None = None
+_cache_lock = threading.Lock()
+
+# Which host API each direction settled on, so resolve() opens the same endpoint
+# the picker listed. Filled in by _query().
+_chosen_api: dict = {"input": None, "output": None}
+
+
+# ── Why the raw list is unusable, and what is filtered out ───────────────────
+#
+# `sd.query_devices()` returns one entry per (device × host API), not one per
+# device. Measured on a normal Windows machine: 41 entries for what the Windows
+# sound settings show as 4 microphones and 4 speakers. The same Realtek
