@@ -377,3 +377,24 @@ def _stream_openai(
     """
     Streaming backend for OpenAI-compatible servers (LM Studio, LocalAI, Jan…).
 
+    Parses Server-Sent Events (SSE) and accumulates streaming tool-call fragments
+    so the output format is identical to the Ollama backend.
+    """
+    url, model = get_llm_settings()
+    endpoint   = f"{url}/v1/chat/completions"
+
+    payload: dict = {
+        "model":      model,
+        "messages":   messages,
+        "stream":     True,
+        "max_tokens": 150,
+    }
+    if tools:
+        payload["tools"]       = tools
+        payload["tool_choice"] = "auto"
+
+    try:
+        with requests.post(endpoint, json=payload, timeout=timeout, stream=True) as resp:
+            resp.raise_for_status()
+            full_content = ""
+            buf          = ""
