@@ -166,3 +166,19 @@ class TaskGraphExecutor:
                 return None
             self._running_nodes.add(node.id)
 
+        try:
+            node.status = NodeStatus.RUNNING
+            node.started_at = time.time()
+            self.save_graph(graph)
+
+            # Get handler
+            handler = self.handlers.get(node.action)
+            if not handler:
+                raise ValueError(f"No handler registered for action: {node.action}")
+
+            # Execute with timeout
+            result = await asyncio.wait_for(
+                asyncio.to_thread(handler, node.parameters, graph.global_context),
+                timeout=300.0  # 5 minute default timeout
+            )
+
