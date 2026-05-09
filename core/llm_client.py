@@ -86,3 +86,28 @@ def ensure_ollama_running(timeout: int = 15) -> bool:
             )
             return False
 
+    # ── Ollama ──────────────────────────────────────────────────────────────
+    health = f"{url}/api/tags"
+
+    def _is_up() -> bool:
+        try:
+            return requests.get(health, timeout=3).status_code == 200
+        except Exception:
+            return False
+
+    if _is_up():
+        return True
+
+    print("[LLM] Ollama not running — launching 'ollama serve'…")
+    try:
+        kwargs: dict = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+        if sys.platform == "win32":
+            kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
+        subprocess.Popen(["ollama", "serve"], **kwargs)
+    except FileNotFoundError:
+        print("[LLM] 'ollama' command not found. Install Ollama from https://ollama.com")
+        return False
+    except Exception as e:
+        print(f"[LLM] Could not launch Ollama: {e}")
+        return False
+
