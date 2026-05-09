@@ -395,3 +395,27 @@ def resolve(name: str, kind: str):
             + [None]
 
         # A candidate only counts if it can be opened at the rate this side runs
+        # at. The prefix match matters because the API that carries the audio is
+        # not always the one that can spell: MME truncates names to 31 characters
+        # while DirectSound and WASAPI do not, so the name shown in the picker
+        # can be longer than the name of the endpoint it actually opens.
+        for api_filter in orders:
+            partial = None
+            for idx, dev_name in _candidates(api_filter):
+                if dev_name == wanted:
+                    if _usable(idx, kind):
+                        return idx
+                    continue
+                if partial is None and (dev_name.startswith(wanted[:24])
+                                        or wanted.startswith(dev_name[:24])):
+                    if _usable(idx, kind):
+                        partial = idx
+            if partial is not None:
+                return partial
+
+        print(f"[Audio] Saved {kind} device '{wanted}' cannot be opened at "
+              f"{_RATES.get(kind)} Hz on any host API — using system default")
+        return None
+    except Exception as e:
+        print(f"[Audio] resolve({kind}) failed: {e} — using system default")
+        return None
