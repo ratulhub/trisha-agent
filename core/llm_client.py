@@ -68,3 +68,21 @@ def ensure_ollama_running(timeout: int = 15) -> bool:
     url, _   = get_llm_settings()
     provider = get_llm_provider()
 
+    if provider == "openai":
+        # OpenAI-compatible servers (LM Studio, LocalAI, etc.) must be started
+        # by the user — we just check if they're reachable.
+        health = f"{url}/v1/models"
+        try:
+            ok = requests.get(health, timeout=5).status_code == 200
+            if ok:
+                print(f"[LLM] OpenAI-compatible server reachable at {url}")
+            else:
+                print(f"[LLM] Server at {url} returned non-200.  Is it running?")
+            return ok
+        except Exception as e:
+            print(
+                f"[LLM] Cannot reach OpenAI-compatible server at {url}.\n"
+                "      Make sure LM Studio / LocalAI / Jan is running and the server is started."
+            )
+            return False
+
