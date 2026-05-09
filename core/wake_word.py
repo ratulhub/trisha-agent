@@ -12,3 +12,22 @@ Design goals:
   • Fully local & offline — audio fed here never leaves the machine; there is no
     network call except the one-time model download the user triggers from the UI.
 
+openwakeword ships small ONNX models (a few MB each) and runs comfortably on a
+CPU. The pretrained openwakeword model used here is "hey_jarvis".
+"""
+from __future__ import annotations
+
+import queue
+import subprocess
+import sys
+import threading
+from pathlib import Path
+from typing import Callable
+
+# Pretrained openwakeword model used for local wake-word detection.
+WAKE_MODEL = "hey_jarvis"
+# Score in [0,1]; above this counts as a detection. Tunable per environment.
+DEFAULT_THRESHOLD = 0.5
+# Mic frames arrive at 16 kHz int16; this is just the detector's input rate.
+SAMPLE_RATE = 16000
+
