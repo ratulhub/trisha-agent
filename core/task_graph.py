@@ -92,3 +92,21 @@ class TaskGraph:
                 ready.append(node)
         return ready
 
+    def is_complete(self) -> bool:
+        """Check if all nodes are in a terminal state."""
+        return all(
+            node.status in (NodeStatus.COMPLETED, NodeStatus.FAILED, NodeStatus.SKIPPED)
+            for node in self.nodes.values()
+        )
+
+    def to_dict(self) -> dict:
+        return {
+            'graph_id': self.graph_id,
+            'goal': self.goal,
+            'nodes': {k: v.to_dict() for k, v in self.nodes.items()},
+            'edges': self.edges,
+            'global_context': self.global_context,
+            'created_at': self.created_at,
+            'completed_at': self.completed_at
+        }
+
