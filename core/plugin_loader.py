@@ -182,3 +182,23 @@ def discover_plugins(plugins_dir: Path, core_tool_names: set[str],
         try:
             module_name = f"plugins.{path.stem}"
             spec = importlib.util.spec_from_file_location(module_name, path)
+            if spec is None or spec.loader is None:
+                raise ImportError("could not build import spec")
+            module = importlib.util.module_from_spec(spec)
+            sys.modules[module_name] = module
+            try:
+                spec.loader.exec_module(module)
+            except Exception:
+                sys.modules.pop(module_name, None)
+                raise
+
+            rec = _validate(module, path.name)
+
+            if rec.valid and rec.name in core_tool_names:
+                rec = PluginRecord(name=rec.name, file=path.name,
+                                    error=f"Name '{rec.name}' collides with a core tool — rejected.")
+            elif rec.valid and rec.name in valid:
+                other = valid[rec.name].file
+                rec = PluginRecord(name=rec.name, file=path.name,
+                                    error=f"Name '{rec.name}' already used by plugin '{other}' — rejected.")
+
