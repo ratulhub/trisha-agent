@@ -110,3 +110,17 @@ class TaskGraph:
             'completed_at': self.completed_at
         }
 
+    @classmethod
+    def from_dict(cls, data: dict) -> TaskGraph:
+        nodes = {k: TaskNode.from_dict(v) for k, v in data['nodes'].items()}
+        graph = cls(
+            graph_id=data['graph_id'],
+            goal=data['goal'],
+            nodes=nodes,
+            edges=data['edges'],
+            global_context=data['global_context'],
+            created_at=data['created_at'],
+            completed_at=data.get('completed_at')
+        )
+        return graph
+
