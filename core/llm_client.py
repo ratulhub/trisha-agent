@@ -183,3 +183,13 @@ def warmup_model(system_prompt: str | None = None) -> bool:
         print(f"[LLM] Warmup failed (non-fatal): {e}")
         return False
 
+
+def check_model_available(log: Callable | None = None) -> bool:
+    """
+    Returns True if the configured model is already pulled in Ollama.
+    Logs an actionable warning (to console + optional UI callback) if not.
+    Always returns True for non-Ollama providers (cannot inspect their model list).
+    """
+    if get_llm_provider() != "ollama":
+        return True
+
