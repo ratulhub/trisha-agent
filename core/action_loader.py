@@ -166,3 +166,28 @@ def discover_actions(actions_dir: Path, reserved_names: set[str] | None = None,
 
             rec = _validate(module, path.name)
 
+            if rec.valid and rec.name in reserved:
+                rec = ActionRecord(name=rec.name, file=path.name,
+                                   error=f"Name '{rec.name}' collides with a reserved core tool — rejected.")
+            elif rec.valid and rec.name in valid:
+                other = valid[rec.name].file
+                rec = ActionRecord(name=rec.name, file=path.name,
+                                   error=f"Name '{rec.name}' already used by action '{other}' — rejected.")
+
+        except Exception as e:
+            rec = ActionRecord(name=path.stem, file=path.name,
+                               error=f"Failed to load: {e}")
+            traceback.print_exc()
+
+        all_records.append(rec)
+        if rec.valid:
+            valid[rec.name] = rec
+            logger(f"Action loaded: {rec.name} ({path.name})")
+        else:
+            # Only log a rejection if the file actually tried to be an action.
+            logger(f"Action rejected: {path.name} — {rec.error}")
+
+    registry = ActionRegistry(valid, logger)
+    registry._all_records = all_records
+    logger(f"Action discovery complete: {len(valid)} active.")
+    return registry
