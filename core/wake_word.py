@@ -121,3 +121,22 @@ class WakeWordDetector:
         self._model = None
         self._ready = False
 
+    def start(self) -> bool:
+        """Load the model and spawn the inference thread. Returns True on success.
+        Safe to call again — a no-op if already running. Never raises."""
+        if self._running:
+            return True
+        try:
+            from openwakeword.model import Model
+            self._model = Model(wakeword_models=[WAKE_MODEL], inference_framework="onnx")
+        except Exception as e:
+            self._logger(f"Wake word: could not load model — {e}")
+            self._model = None
+            return False
+        self._running = True
+        self._ready = True
+        self._thread = threading.Thread(target=self._loop, daemon=True, name="WakeWordThread")
+        self._thread.start()
+        self._logger("Wake word: listening for wake phrase.")
+        return True
+
