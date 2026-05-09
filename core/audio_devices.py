@@ -124,3 +124,29 @@ def _transport_works(idx: int, kind: str, api_key) -> bool:
     if api_key in _probe_results:
         return _probe_results[api_key]
 
+    ok = False
+    try:
+        import sounddevice as sd
+        rate = _RATES.get(kind, 16000)
+        secs = _PROBE_SECONDS.get(kind, 0.5)
+
+        # Each direction is probed the way main.py actually uses it. That is not
+        # a detail: DirectSound input passes a callback stream and fails a
+        # blocking read, so probing the wrong mode rejected a microphone that
+        # works perfectly in the app.
+        if kind == "output":
+            # main.py writes with stream.write() — a real sink is rate-limited
+            # by the hardware clock, a fake one swallows the buffer instantly.
+            st = sd.RawOutputStream(samplerate=rate, channels=1, dtype="int16",
+                                    blocksize=1024, device=idx)
+            st.start()
+            t0 = time.monotonic()
+            st.write(bytes(int(rate * secs) * 2))   # silence — inaudible
+            elapsed = time.monotonic() - t0
+            st.stop(); st.close()
+            ok = elapsed > secs * 0.5
+            if not ok:
+                print(f"[Audio] output: host API reports success but moves no "
+                      f"audio ({elapsed*1000:.0f} ms for {secs*1000:.0f} ms) "
+                      f"— skipping it")
+        else:
