@@ -433,3 +433,22 @@ def _stream_openai(
                     if sentence:
                         yield {"type": "sentence", "text": sentence}
 
+                # Accumulate streaming tool-call fragments
+                for tc in (delta.get("tool_calls") or []):
+                    idx = tc.get("index", 0)
+                    if idx not in tc_fragments:
+                        tc_fragments[idx] = {"id": "", "function": {"name": "", "arguments": ""}}
+                    frag = tc_fragments[idx]
+                    frag["id"] = frag["id"] or tc.get("id", "")
+                    fn = tc.get("function", {})
+                    frag["function"]["name"]      += fn.get("name") or ""
+                    frag["function"]["arguments"] += fn.get("arguments") or ""
+
+                finish = choice.get("finish_reason")
+                if finish in ("stop", "tool_calls", "length"):
+                    break
+
+            # Flush any trailing content
+            if buf.strip():
+                yield {"type": "sentence", "text": buf.strip()}
+
