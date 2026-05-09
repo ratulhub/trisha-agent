@@ -344,3 +344,25 @@ class KokoroTTSEngine:
                 break
             _play_np(arr, 24000)
 
+        synth_thread.join()
+
+        if synth_error:
+            raise synth_error[0]
+
+
+class ElevenLabsTTSEngine:
+    """ElevenLabs cloud TTS – API key required."""
+
+    def __init__(self, api_key: str, voice_id: str = "pNInz6obpgDQGcFmaJgB"):
+        self.api_key  = api_key
+        self.voice_id = voice_id
+
+    def speak(self, text: str) -> None:
+        import requests
+        headers = {
+            "xi-api-key":   self.api_key,
+            "Content-Type": "application/json",
+        }
+        payload = {
+            "text":     text,
+            "model_id": "eleven_multilingual_v2",
