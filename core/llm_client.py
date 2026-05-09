@@ -472,3 +472,24 @@ def _stream_openai(
                 "tool_calls": tool_calls,
             }
 
+    except requests.exceptions.ConnectionError:
+        raise RuntimeError(
+            f"Cannot reach OpenAI-compatible server at {url}.\n"
+            "Make sure LM Studio / LocalAI / Jan is running and the server is started."
+        )
+    except requests.exceptions.Timeout:
+        raise RuntimeError("OpenAI-compatible stream timed out.")
+    except requests.exceptions.HTTPError as e:
+        raise RuntimeError(f"OpenAI-compatible HTTP error: {e.response.status_code}")
+    except Exception as e:
+        raise RuntimeError(f"OpenAI-compatible stream failed: {e}")
+
+
+def call_llm_stream(
+    messages: list,
+    tools:    list | None = None,
+    timeout:  int = 120,
+) -> Generator[dict, None, None]:
+    """
+    Streaming chat request.  Routes to Ollama or OpenAI-compatible backend.
+
