@@ -231,3 +231,32 @@ class KokoroTTSEngine:
         self._init()   # blocking, but called from background thread
 
     @property
+    def _lang_code(self) -> str:
+        prefix = self.voice[0].lower() if self.voice else "a"
+        return _KOKORO_LANG_CODES.get(prefix, "a")
+
+    def _init(self) -> None:
+        if self._pipeline is not None:
+            return
+
+        lang = self._lang_code
+
+        # Prefer GPU — Kokoro on CUDA is ~10x faster than CPU.
+        try:
+            import torch
+            device = "cuda" if torch.cuda.is_available() else "cpu"
+            if device == "cpu":
+                import os as _os
+                n_threads = max(1, min(4, (_os.cpu_count() or 4) // 2))
+                try:
+                    torch.set_num_threads(n_threads)
+                    torch.set_num_interop_threads(2)
+                except RuntimeError:
+                    pass
+                print(
+                    f"[TTS] Kokoro on CPU — for faster speech install CUDA PyTorch:\n"
+                    "      pip install torch --index-url https://download.pytorch.org/whl/cu118"
+                )
+        except Exception:
+            device = "cpu"
+
