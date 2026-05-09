@@ -216,3 +216,21 @@ class AgentSelfObserver:
             }
             json.dump(data, f, indent=2)
 
+    def load_session(self) -> SelfObservationLog:
+        """Load persisted log for session resume."""
+        session_file = self.persistence_dir / f"session_{self.session_id}.json"
+        if not session_file.exists():
+            return self.log
+        with open(session_file, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+        # Rebuild log
+        self.log.session_id = data['session_id']
+        self.log.current_goal = data['current_goal']
+        if data['plan']:
+            self.log.plan = PlanRecord(**data['plan'])
+        self.log.actions = [ActionRecord(**a) for a in data.get('actions', [])]
+        self.log.observations = [ObservationRecord(**o) for o in data.get('observations', [])]
+        self.log.verifications = [VerificationRecord(**v) for v in data.get('verifications', [])]
+        self.log.current_subtask = data.get('current_subtask')
+        self.log.remaining_subtasks = data.get('remaining_subtasks', [])
+        return self.log
