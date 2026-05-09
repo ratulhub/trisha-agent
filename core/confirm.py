@@ -104,3 +104,19 @@ def request(key: str, title: str, detail: str, run: Callable[[], str]) -> str:
             _pending = None
         return f"Could not ask for confirmation: {e}. Nothing was done."
 
+    _log(f"SYS: Awaiting confirmation — {title}")
+    return (
+        f"[CONFIRMATION_PENDING] I have put a confirmation on screen for: {title}. "
+        f"Say ONE short sentence in the user's own language telling them you need "
+        f"them to confirm it on the HUD before you do it. Do not claim it is done."
+    )
+
+
+def resolve(accepted: bool) -> None:
+    """Called by the UI when the user presses CONFIRM or CANCEL.
+
+    Runs the stored callable on a worker thread — this is invoked from the Qt
+    thread, and shutting the machine down from inside a button handler would
+    freeze the interface on its way out."""
+    global _pending
+
