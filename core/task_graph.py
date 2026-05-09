@@ -14,3 +14,19 @@ from pathlib import Path
 from typing import Optional, List, Dict, Set, Any, Callable
 import threading
 
+
+class NodeStatus(str, Enum):
+    PENDING = "pending"
+    READY = "ready"
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"
+    SKIPPED = "skipped"
+
+
+class NodeType(str, Enum):
+    ACTION = "action"
+    CONDITION = "condition"
+    PARALLEL = "parallel"
+    SEQUENCE = "sequence"
+
