@@ -65,3 +65,22 @@ _chosen_api: dict = {"input": None, "output": None}
 # Nothing is hidden that a person could actually want: the same hardware is
 # still there, listed once, under the name their operating system uses for it.
 
+# ── Preference order, which is only a starting point ─────────────────────────
+#
+# Two earlier versions of this file were wrong in the same way: they decided
+# which host API to use by reasoning about it instead of measuring it.
+#
+#   v1 ranked APIs by how clean their device names were and picked WASAPI.
+#      WASAPI in shared mode does not resample — the hardware runs at 48 kHz,
+#      this app streams 16 kHz in and 24 kHz out, and every open failed with
+#      "Invalid sample rate". The picker looked right and did nothing.
+#
+#   v2 added a rate check and picked DirectSound, which passes that check on
+#      both sides. PortAudio's DirectSound *output* is a silent sink: the
+#      stream opens, every write returns success in ~0 ms, and nothing is ever
+#      heard. Same failure, one layer deeper.
+#
+# So this list is a preference, not a promise. Which API actually gets used is
+# decided below by _usable() (open it for real) and _transport_works() (does
+# audio actually move), per direction. On this platform that lands on
+# DirectSound for the microphone and MME for the speakers — a split that no
