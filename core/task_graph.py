@@ -273,3 +273,27 @@ def create_simple_graph(goal: str, steps: List[Dict[str, Any]]) -> TaskGraph:
         graph.add_node(node)
         prev_id = node.id
 
+    return graph
+
+
+def create_parallel_graph(goal: str, parallel_steps: List[List[Dict[str, Any]]]) -> TaskGraph:
+    """Helper to create a graph with parallel execution groups."""
+    graph_id = hashlib.md5(f"{goal}{time.time()}".encode()).hexdigest()[:16]
+    graph = TaskGraph(graph_id=graph_id, goal=goal)
+
+    prev_group_ids = []
+    for group_idx, group in enumerate(parallel_steps):
+        current_group_ids = []
+        for step_idx, step in enumerate(group):
+            node = TaskNode(
+                id=f"group_{group_idx}_step_{step_idx}",
+                type=NodeType.ACTION,
+                action=step.get('action'),
+                parameters=step.get('parameters', {}),
+                dependencies=prev_group_ids.copy()
+            )
+            graph.add_node(node)
+            current_group_ids.append(node.id)
+        prev_group_ids = current_group_ids
+
+    return graph
