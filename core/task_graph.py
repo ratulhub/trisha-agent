@@ -217,3 +217,21 @@ class TaskGraphExecutor:
         """Execute the entire task graph with intelligent parallelism."""
         self.save_graph(graph)
 
+        while not graph.is_complete():
+            ready_nodes = graph.get_ready_nodes()
+
+            if not ready_nodes:
+                # Check if we're stuck (no ready nodes but graph not complete)
+                incomplete = [n for n in graph.nodes.values()
+                            if n.status not in (NodeStatus.COMPLETED, NodeStatus.FAILED, NodeStatus.SKIPPED)]
+                if incomplete:
+                    # Deadlock or all failed - mark remaining as skipped
+                    for node in incomplete:
+                        node.status = NodeStatus.SKIPPED
+                    self.save_graph(graph)
+                break
+
+            # Execute ready nodes in parallel (up to max_parallel)
+            batch = ready_nodes[:self.max_parallel]
+            await self.execute_parallel(batch, graph)
+
