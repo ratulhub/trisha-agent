@@ -366,3 +366,17 @@ class ElevenLabsTTSEngine:
         payload = {
             "text":     text,
             "model_id": "eleven_multilingual_v2",
+            "voice_settings": {"stability": 0.5, "similarity_boost": 0.75},
+        }
+        resp = requests.post(
+            f"https://api.elevenlabs.io/v1/text-to-speech/{self.voice_id}",
+            json=payload, headers=headers, timeout=30,
+        )
+        resp.raise_for_status()
+        _play_audio_bytes(resp.content)
+
+
+# ---------------------------------------------------------------------------
+# Thread-safe player wrapper
+# ---------------------------------------------------------------------------
+
