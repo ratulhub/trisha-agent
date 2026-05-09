@@ -164,3 +164,19 @@ class ScreenPerceptionEngine:
         except Exception:
             pass
 
+        return windows, active_id
+
+    def find_element(self, screen: ScreenPerception, target_description: str,
+                     target_window_id: Optional[str] = None,
+                     confidence_threshold: float = 0.7) -> Optional[UIElement]:
+        """Semantic targeting — finds UI elements by text, role, or description."""
+        target_lower = target_description.lower()
+
+        # Search all windows or specific window
+        windows_to_search = screen.windows
+        if target_window_id:
+            windows_to_search = [w for w in windows_to_search if w.window_id == target_window_id]
+
+        best_match = None
+        best_score = 0.0
+
