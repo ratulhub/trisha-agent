@@ -80,3 +80,19 @@ def can_undo() -> bool:
     with _lock:
         return bool(_stack)
 
+
+def peek() -> str:
+    """Label of the operation that `undo_last()` would reverse, or ''."""
+    with _lock:
+        return _stack[-1].label if _stack else ""
+
+
+def history() -> list[str]:
+    """Most recent first — used by the UI panel and the `undo` tool's list mode."""
+    with _lock:
+        return [e.label for e in reversed(_stack)]
+
+
+def undo_last() -> str:
+    """Reverse the most recent reversible operation.
+
