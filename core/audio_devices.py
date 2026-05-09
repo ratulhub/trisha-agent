@@ -249,3 +249,24 @@ _PSEUDO_DEVICES = (
     "samplerate", "speexrate", "upmix", "vdownmix", "null",
 )
 
+
+def _is_pseudo(name: str) -> bool:
+    low = name.lower()
+    return any(tok in low for tok in _PSEUDO_DEVICES)
+
+
+def _query() -> dict[str, list[str]]:
+    """Return {'input': [names...], 'output': [names...]}. Never raises.
+
+    Only real, selectable devices — see the note above."""
+    out: dict[str, list[str]] = {"input": [], "output": []}
+    try:
+        import platform
+        import sounddevice as sd
+
+        devices = list(sd.query_devices())
+        try:
+            apis = [a.get("name", "") for a in sd.query_hostapis()]
+        except Exception:
+            apis = []
+
