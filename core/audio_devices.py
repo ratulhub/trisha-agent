@@ -344,3 +344,20 @@ def list_devices(kind: str, refresh: bool = False) -> list[str]:
             _cache = cached
     return list(cached.get(kind, []))
 
+
+def resolve(name: str, kind: str):
+    """Turn a saved device name into something sounddevice accepts.
+
+    Returns None for "system default" — which is also what we return when the
+    saved device is gone, because a missing headset must degrade to the built-in
+    speakers, not to a crash on startup.
+
+    Candidates are walked in the same host-API order the picker used, so a name
+    the user chose from the WASAPI list resolves to the WASAPI endpoint. Without
+    that ordering a full name would fall through to MME's truncated copy of the
+    same device — which happens to work, but means the setting quietly refers to
+    a different endpoint than the one on screen."""
+    wanted = (name or "").strip()
+    if not wanted or wanted == DEFAULT_LABEL:
+        return None
+
