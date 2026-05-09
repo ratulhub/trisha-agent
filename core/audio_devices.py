@@ -384,3 +384,14 @@ def resolve(name: str, kind: str):
                         continue
                 yield idx, (dev.get("name") or "").strip()
 
+        # The API the picker settled on for this direction comes first — the
+        # endpoint that was listed must be the endpoint that gets opened, or the
+        # setting means something different from what it says. list_devices()
+        # populates it; calling it here is a no-op once the cache is warm.
+        list_devices(kind)
+        chosen = _chosen_api.get(kind)
+        orders = ([chosen] if chosen is not None else []) \
+            + [a for a in _PREFERRED_APIS.get(platform.system(), ()) if a != chosen] \
+            + [None]
+
+        # A candidate only counts if it can be opened at the rate this side runs
