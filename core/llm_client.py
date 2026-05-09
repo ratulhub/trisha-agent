@@ -398,3 +398,21 @@ def _stream_openai(
             resp.raise_for_status()
             full_content = ""
             buf          = ""
+            # tool_call fragments: index → {"id", "function": {"name", "arguments"}}
+            tc_fragments: dict[int, dict] = {}
+
+            for raw in resp.iter_lines():
+                if not raw:
+                    continue
+                # SSE lines look like: b"data: {...}" or b"data: [DONE]"
+                line = raw.decode("utf-8", errors="replace") if isinstance(raw, bytes) else raw
+                if not line.startswith("data:"):
+                    continue
+                data = line[5:].strip()
+                if data == "[DONE]":
+                    break
+                try:
+                    chunk = json.loads(data)
+                except json.JSONDecodeError:
+                    continue
+
