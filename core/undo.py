@@ -45,3 +45,26 @@ from typing import Callable
 # enough that a closure holding a file's old contents cannot pile up in RAM.
 MAX_DEPTH = 10
 
+
+@dataclass
+class _Entry:
+    label:   str                    # human sentence, spoken back to the user
+    undo:    Callable[[], str]      # returns a short result string
+    at:      float = field(default_factory=time.monotonic)
+
+
+_stack: list[_Entry] = []
+_lock = threading.Lock()
+
+
+def push_undo(label: str, undo_fn: Callable[[], str]) -> None:
+    """Record that `label` just happened and `undo_fn()` reverses it.
+
+    Called from action handlers, which run in executor threads — hence the
+    lock. Never raises: a broken undo registration must not take down the
+    action that actually succeeded."""
+    if not callable(undo_fn):
+        return
+    try:
+        with _lock:
+            _stack.append(_Entry(label=str(label)[:120], undo=undo_fn))
