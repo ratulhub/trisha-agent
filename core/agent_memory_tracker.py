@@ -101,3 +101,27 @@ class AgentSelfObserver:
         for action in self.log.actions:
             # Find by checking if the last action is this one (simple approach)
             pass
+        # More precise: we'll update the action that has matching parameters/name
+        for action in self.log.actions:
+            if action.result_summary is None and action.result_summary != result_summary:
+                # For practical tracking we match the most recent uncompleted action
+                pass
+        # Simplified: find latest action without completed_at
+        if self.log.actions:
+            latest = max(self.log.actions, key=lambda a: a.executed_at)
+            if latest.result_summary is None:
+                latest.result_summary = result_summary
+                latest.completed_at = time.time()
+        self._persist()
+
+    def record_observation(self, action_result: str, real_state_after: str,
+                           verification_passed: bool = True,
+                           errors_detected: List[str] = None):
+        import time
+        # Find the action being observed (latest completed action)
+        action_id = "unknown"
+        if self.log.actions:
+            latest_completed = [a for a in self.log.actions if a.completed_at > 0]
+            if latest_completed:
+                action_id = f"action_{self.log.actions.index(latest_completed[-1])}"
+
