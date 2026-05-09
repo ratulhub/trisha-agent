@@ -416,3 +416,27 @@ class TTSPlayer:
             if on_done:
                 on_done()
 
+    def stop(self) -> None:
+        sd.stop()
+        with self._lock:
+            self._playing = False
+
+
+# ---------------------------------------------------------------------------
+# Factory
+# ---------------------------------------------------------------------------
+
+def create_tts_player(config: dict) -> TTSPlayer:
+    engine_name = config.get("tts_engine", "edgetts").lower()
+    if engine_name == "kokoro":
+        voice  = config.get("tts_voice", "af_heart")
+        speed  = float(config.get("tts_speed", 1.0))
+        engine = KokoroTTSEngine(voice=voice, speed=speed)
+    elif engine_name == "elevenlabs":
+        api_key  = config.get("elevenlabs_api_key", "")
+        voice_id = config.get("tts_voice", "pNInz6obpgDQGcFmaJgB")
+        engine   = ElevenLabsTTSEngine(api_key=api_key, voice_id=voice_id)
+    else:   # edgetts (default)
+        voice  = config.get("tts_voice", "en-US-GuyNeural")
+        engine = EdgeTTSEngine(voice=voice)
+    return TTSPlayer(engine)
