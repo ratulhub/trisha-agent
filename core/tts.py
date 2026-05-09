@@ -380,3 +380,26 @@ class ElevenLabsTTSEngine:
 # Thread-safe player wrapper
 # ---------------------------------------------------------------------------
 
+class TTSPlayer:
+    """
+    Wraps any *Engine. Exposes a blocking speak() method
+    meant to be called from a dedicated background thread.
+    """
+
+    def __init__(self, engine):
+        self._engine  = engine
+        self._playing = False
+        self._lock    = threading.Lock()
+
+    @property
+    def is_playing(self) -> bool:
+        return self._playing
+
+    def speak(
+        self,
+        text:     str,
+        on_start: Optional[Callable] = None,
+        on_done:  Optional[Callable] = None,
+    ) -> None:
+        """Synthesise and play text. BLOCKING – call from a dedicated thread."""
+        try:
