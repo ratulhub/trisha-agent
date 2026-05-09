@@ -256,3 +256,26 @@ def call_llm(
             resp.raise_for_status()
             choice = resp.json().get("choices", [{}])[0]
             msg    = choice.get("message", {})
+            # OpenAI tool_calls format → normalise to Ollama-style
+            raw_tc  = msg.get("tool_calls") or []
+            tc_list = [
+                {
+                    "id":       t.get("id", ""),
+                    "function": {
+                        "name":      t["function"]["name"],
+                        "arguments": (
+                            json.loads(t["function"]["arguments"])
+                            if isinstance(t["function"].get("arguments"), str)
+                            else t["function"].get("arguments", {})
+                        ),
+                    },
+                }
+                for t in raw_tc
+            ]
+            return {
+                "content":    (msg.get("content") or "").strip(),
+                "tool_calls": tc_list,
+            }
+        except Exception as e:
+            raise RuntimeError(f"OpenAI-compatible LLM call failed: {e}")
+
