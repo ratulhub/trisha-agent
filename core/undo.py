@@ -68,3 +68,15 @@ def push_undo(label: str, undo_fn: Callable[[], str]) -> None:
     try:
         with _lock:
             _stack.append(_Entry(label=str(label)[:120], undo=undo_fn))
+            # Drop the oldest rather than refusing the newest: the recent past
+            # is what people ask to undo.
+            while len(_stack) > MAX_DEPTH:
+                _stack.pop(0)
+    except Exception as e:                                  # pragma: no cover
+        print(f"[Undo] push failed: {e}")
+
+
+def can_undo() -> bool:
+    with _lock:
+        return bool(_stack)
+
