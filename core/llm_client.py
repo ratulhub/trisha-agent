@@ -368,3 +368,12 @@ def call_llm_text(
     except Exception as e:
         raise RuntimeError(f"LLM text call failed: {e}")
 
+
+def _stream_openai(
+    messages: list,
+    tools:    list | None,
+    timeout:  int,
+) -> Generator[dict, None, None]:
+    """
+    Streaming backend for OpenAI-compatible servers (LM Studio, LocalAI, Jan…).
+
