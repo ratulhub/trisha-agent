@@ -270,3 +270,26 @@ def _query() -> dict[str, list[str]]:
         except Exception:
             apis = []
 
+        preferred = _PREFERRED_APIS.get(platform.system(), ())
+
+        def _collect(api_filter, kind) -> list[tuple[int, str]]:
+            """(index, name) for named, non-pseudo devices on one side that can
+            be opened at the rate that side runs at."""
+            chan = "max_input_channels" if kind == "input" else "max_output_channels"
+            found, seen = [], set()
+            for idx, dev in enumerate(devices):
+                name = (dev.get("name") or "").strip()
+                if not name or _is_pseudo(name) or name in seen:
+                    continue
+                if dev.get(chan, 0) <= 0:
+                    continue
+                if api_filter is not None:
+                    api = apis[dev["hostapi"]].lower() if dev.get("hostapi", -1) < len(apis) else ""
+                    if api_filter not in api:
+                        continue
+                if not _usable(idx, kind):
+                    continue
+                seen.add(name)
+                found.append((idx, name))
+            return found
+
