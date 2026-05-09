@@ -84,3 +84,21 @@ _chosen_api: dict = {"input": None, "output": None}
 # decided below by _usable() (open it for real) and _transport_works() (does
 # audio actually move), per direction. On this platform that lands on
 # DirectSound for the microphone and MME for the speakers — a split that no
+# amount of reasoning would have produced.
+_PREFERRED_APIS = {
+    "Windows": ("directsound", "mme", "wasapi"),
+    # macOS has only Core Audio, so there is nothing to disambiguate.
+    "Darwin":  ("core audio",),
+    # PulseAudio/PipeWire present one clean endpoint per device; raw ALSA
+    # presents dozens of routing permutations of the same card.
+    "Linux":   ("pulse", "pipewire", "jack", "alsa"),
+}
+
+# ── "It opens" is not "it works" ─────────────────────────────────────────────
+#
+# Opening a stream successfully proves nothing. Measured, writing 2.0 s of audio:
+#
+#     device=None (MME)                    2.02 s   consumed in real time
+#     DirectSound, any output device       0.00 s   swallowed instantly
+#
+# No flag or capability field reports this. The only thing that separates a real
