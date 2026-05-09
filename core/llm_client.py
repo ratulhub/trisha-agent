@@ -505,3 +505,25 @@ def call_llm_stream(
         yield from _stream_openai(messages, tools, timeout)
         return
 
+    url, model = get_llm_settings()
+    endpoint   = f"{url}/api/chat"
+
+    payload: dict = {
+        "model":      model,
+        "messages":   messages,
+        "stream":     True,
+        "keep_alive": -1,
+        # 150 tokens ≈ 100 words ≈ 3-4 sentences — enough for any voice reply.
+        # num_gpu:99 pushes all layers to GPU; num_thread removed (Ollama auto-tunes).
+        "options":    {"num_predict": 150, "num_gpu": 99},
+    }
+    if tools:
+        payload["tools"] = tools
+
+    def _do_stream() -> Generator[dict, None, None]:
+        with requests.post(endpoint, json=payload, timeout=timeout, stream=True) as resp:
+            resp.raise_for_status()
+            full_content = ""
+            tool_calls:  list = []
+            buf          = ""
+
