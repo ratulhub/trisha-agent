@@ -47,3 +47,25 @@ class VerificationRecord:
     recovery_applied: bool = False
     verified_at: float = 0.0
 
+
+@dataclass
+class SelfObservationLog:
+    session_id: str
+    current_goal: str
+    plan: Optional[PlanRecord] = None
+    actions: List[ActionRecord] = field(default_factory=list)
+    observations: List[ObservationRecord] = field(default_factory=list)
+    verifications: List[VerificationRecord] = field(default_factory=list)
+    current_subtask: Optional[int] = None  # Index
+    remaining_subtasks: List[str] = field(default_factory=list)
+
+
+class AgentSelfObserver:
+    """Tracks agent execution with strict separation of Plan / Action / Observation / Verification."""
+
+    def __init__(self, session_id: str, persistence_path: Path = None):
+        self.session_id = session_id
+        self.persistence_dir = persistence_path or Path.home() / ".trisha" / "agent_memory"
+        self.persistence_dir.mkdir(parents=True, exist_ok=True)
+        self.log = SelfObservationLog(session_id=session_id, current_goal="")
+
