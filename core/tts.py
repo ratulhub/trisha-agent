@@ -139,3 +139,23 @@ _KOKORO_COMPAT_ERRORS = ("AlbertModel", "AutoModel", "cannot import name")
 def _import_kokoro_pipeline():
     """Import KPipeline, auto-upgrading kokoro if a version mismatch is found.
 
+    Old kokoro (<0.9) imports AlbertModel / AutoModel from transformers.
+    Newer transformers versions no longer export these at the top level,
+    causing an ImportError.  kokoro>=0.9 removed these dependencies.
+
+    When the error is detected we:
+      1. Upgrade kokoro to >=0.9 via pip (silent, background)
+      2. Flush stale kokoro entries from sys.modules
+      3. Re-import — this time it should succeed
+    """
+    import sys
+
+    def _try_import():
+        from kokoro import KPipeline  # noqa: PLC0415
+        return KPipeline
+
+    try:
+        return _try_import()
+    except Exception as first_err:
+        err_msg = str(first_err)
+        if not any(marker in err_msg for marker in _KOKORO_COMPAT_ERRORS):
