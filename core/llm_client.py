@@ -279,3 +279,15 @@ def call_llm(
         except Exception as e:
             raise RuntimeError(f"OpenAI-compatible LLM call failed: {e}")
 
+    # ── Ollama ──────────────────────────────────────────────────────────────
+    endpoint = f"{url}/api/chat"
+    payload = {
+        "model":      model,
+        "messages":   messages,
+        "stream":     False,
+        "keep_alive": -1,
+        "options":    {"num_predict": 150, "num_gpu": 99},
+    }
+    if tools:
+        payload["tools"] = tools
+
