@@ -182,3 +182,21 @@ class TaskGraphExecutor:
                 timeout=300.0  # 5 minute default timeout
             )
 
+            node.result = result
+            node.status = NodeStatus.COMPLETED
+            node.completed_at = time.time()
+
+            # Update global context with result
+            graph.global_context[f"node_{node.id}_result"] = result
+
+            return result
+
+        except Exception as e:
+            node.error = str(e)
+            node.retry_count += 1
+
+            if node.retry_count < node.max_retries:
+                node.status = NodeStatus.PENDING  # Retry
+            else:
+                node.status = NodeStatus.FAILED
+
