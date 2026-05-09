@@ -50,3 +50,21 @@ class TaskNode:
     def to_dict(self) -> dict:
         return asdict(self)
 
+    @classmethod
+    def from_dict(cls, data: dict) -> TaskNode:
+        data['type'] = NodeType(data['type'])
+        data['status'] = NodeStatus(data['status'])
+        return cls(**data)
+
+
+@dataclass
+class TaskGraph:
+    """Dynamic execution graph with parallel execution and persistence."""
+    graph_id: str
+    goal: str
+    nodes: Dict[str, TaskNode] = field(default_factory=dict)
+    edges: Dict[str, List[str]] = field(default_factory=dict)  # node_id -> [dependent_node_ids]
+    global_context: Dict[str, Any] = field(default_factory=dict)
+    created_at: float = field(default_factory=time.time)
+    completed_at: Optional[float] = None
+
