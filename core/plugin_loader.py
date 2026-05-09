@@ -142,3 +142,19 @@ def _validate(module, filename: str) -> PluginRecord:
         return PluginRecord(name=name, file=filename,
                              error="PLUGIN['description'] missing or empty.")
 
+    parameters = plugin_meta.get("parameters", _DEFAULT_PARAMS)
+    if not isinstance(parameters, dict) or parameters.get("type") != "OBJECT":
+        return PluginRecord(name=name, file=filename,
+                             error="PLUGIN['parameters'] must be a dict with \"type\": \"OBJECT\".")
+
+    run_fn = getattr(module, "run", None)
+    if not callable(run_fn):
+        return PluginRecord(name=name, file=filename,
+                             error="Missing callable run(parameters, ...) function.")
+
+    # Optional, self-describing settings schema (rendered by the settings UI).
+    # A malformed schema is ignored, never fatal — the plugin still loads.
+    settings = getattr(module, "PLUGIN_SETTINGS", None)
+    if not (isinstance(settings, dict) and isinstance(settings.get("fields"), list)):
+        settings = None
+
