@@ -69,3 +69,17 @@ class AgentSelfObserver:
         self.persistence_dir.mkdir(parents=True, exist_ok=True)
         self.log = SelfObservationLog(session_id=session_id, current_goal="")
 
+    def start_plan(self, goal: str, subtasks: List[str], strategy: str = "standard"):
+        import time
+        self.log.current_goal = goal
+        self.log.plan = PlanRecord(
+            goal=goal,
+            decomposed_subtasks=subtasks,
+            selected_strategy=strategy,
+            preconditions_checked=True,
+            created_at=time.time()
+        )
+        self.log.remaining_subtasks = list(subtasks)
+        self.log.current_subtask = 0 if subtasks else None
+        self._persist()
+
