@@ -96,3 +96,26 @@ def history() -> list[str]:
 def undo_last() -> str:
     """Reverse the most recent reversible operation.
 
+    The entry is popped *before* running so a failing undo cannot be retried
+    forever against a world that has already moved on (the file the user is
+    trying to restore may have been deleted by something else since)."""
+    with _lock:
+        entry = _stack.pop() if _stack else None
+
+    if entry is None:
+        return ("There is nothing to undo. I only track things I changed myself — "
+                "files I moved or wrote, and settings I adjusted.")
+
+    try:
+        detail = entry.undo() or ""
+    except Exception as e:
+        return f"Could not undo '{entry.label}': {e}"
+
+    return f"Undone: {entry.label}." + (f" {detail}" if detail else "")
+
+
+def clear() -> None:
+    """Forget the stack. Called when the app shuts down so closures holding old
+    file contents do not outlive the session."""
+    with _lock:
+        _stack.clear()
