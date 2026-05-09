@@ -94,3 +94,11 @@ def install_and_download(logger: Callable[[str], None] = print) -> tuple[bool, s
         except Exception as e:
             return False, f"model download failed: {e}"
 
+        if not is_ready():
+            return False, "installed, but the wake model could not be loaded."
+        logger("Wake word: ready.")
+        return True, "Wake word installed and ready."
+    except Exception as e:
+        return False, f"setup error: {e}"
+
+
