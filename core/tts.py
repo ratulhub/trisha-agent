@@ -159,3 +159,24 @@ def _import_kokoro_pipeline():
     except Exception as first_err:
         err_msg = str(first_err)
         if not any(marker in err_msg for marker in _KOKORO_COMPAT_ERRORS):
+            # Unrelated error (kokoro not installed, etc.)
+            raise RuntimeError(
+                f"Kokoro import failed: {first_err}\n"
+                "Run: pip install kokoro>=0.9 soundfile"
+            ) from first_err
+
+        # ── Version mismatch: upgrade kokoro silently and retry ──────────
+        print("[TTS] Kokoro/transformers version mismatch detected — upgrading kokoro…")
+        import subprocess
+        result = subprocess.run(
+            [sys.executable, "-m", "pip", "install", "kokoro>=0.9",
+             "--upgrade", "--quiet", "--disable-pip-version-check"],
+            capture_output=True,
+        )
+        if result.returncode != 0:
+            stderr = result.stderr.decode(errors="replace").strip()
+            raise RuntimeError(
+                f"Kokoro auto-upgrade failed: {stderr[:200]}\n"
+                "Run manually: pip install kokoro>=0.9 soundfile"
+            ) from first_err
+
