@@ -47,3 +47,21 @@ _chosen_api: dict = {"input": None, "output": None}
 # `sd.query_devices()` returns one entry per (device × host API), not one per
 # device. Measured on a normal Windows machine: 41 entries for what the Windows
 # sound settings show as 4 microphones and 4 speakers. The same Realtek
+# microphone appears four times — once each under MME, DirectSound, WASAPI and
+# WDM-KS — and none of the four is labelled to say which is which.
+#
+# Handing that to a person is not a choice, it is a quiz. So the list is reduced
+# the way the operating system's own settings panel does it:
+#
+#   1. ONE host API per direction — chosen by measurement, not by reasoning.
+#      See the preference note below.
+#   2. No pseudo-devices. "Microsoft Sound Mapper", "Primary Sound Driver",
+#      ALSA's "default"/"sysdefault"/"dmix" are aliases for "whatever the OS
+#      picks" — which is precisely the "System default" entry already at the top
+#      of the list. Offering them again as if they were hardware is noise.
+#   3. No zero-channel or unnamed entries (WASAPI reports one of each).
+#   4. Deduplicated by name.
+#
+# Nothing is hidden that a person could actually want: the same hardware is
+# still there, listed once, under the name their operating system uses for it.
+
