@@ -180,3 +180,18 @@ def _import_kokoro_pipeline():
                 "Run manually: pip install kokoro>=0.9 soundfile"
             ) from first_err
 
+        # Flush any stale kokoro submodules from the import cache
+        stale = [k for k in sys.modules if k == "kokoro" or k.startswith("kokoro.")]
+        for key in stale:
+            del sys.modules[key]
+
+        print("[TTS] Kokoro upgraded — retrying import…")
+        try:
+            return _try_import()
+        except Exception as retry_err:
+            raise RuntimeError(
+                f"Kokoro still broken after upgrade: {retry_err}\n"
+                "Run manually: pip install --upgrade kokoro transformers"
+            ) from retry_err
+
+
