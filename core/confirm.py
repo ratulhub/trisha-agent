@@ -136,3 +136,26 @@ def resolve(accepted: bool) -> None:
         _log(f"SYS: Confirmation expired — {p.title}")
         return
 
+    if not accepted:
+        _log(f"SYS: Cancelled — {p.title}")
+        return
+
+    def _worker():
+        try:
+            result = p.run() or "Done."
+            _log(f"SYS: Confirmed — {p.title}. {result}")
+        except Exception as e:
+            _log(f"ERR: {p.title} failed — {e}")
+
+    threading.Thread(target=_worker, daemon=True,
+                     name=f"confirm-{p.key}").start()
+
+
+def pending_title() -> str:
+    """'' when nothing is waiting. Lets an action avoid stacking two banners."""
+    with _lock:
+        if _pending is None:
+            return ""
+        if time.monotonic() - _pending.at > TIMEOUT_SECONDS:
+            return ""
+        return _pending.title
