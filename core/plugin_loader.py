@@ -123,3 +123,22 @@ def _call_run(run_fn, parameters, player, session_memory):
         kwargs["session_memory"] = session_memory
     return run_fn(parameters, **kwargs)
 
+
+def _validate(module, filename: str) -> PluginRecord:
+    """Returns a PluginRecord; .valid=False + .error set on any problem. Never raises."""
+    plugin_meta = getattr(module, "PLUGIN", None)
+    if not isinstance(plugin_meta, dict):
+        return PluginRecord(name=Path(filename).stem, file=filename,
+                             error="Missing PLUGIN dict constant.")
+
+    name = plugin_meta.get("name")
+    if not isinstance(name, str) or not _NAME_RE.match(name):
+        return PluginRecord(name=str(name or Path(filename).stem), file=filename,
+                             error="PLUGIN['name'] missing or not a valid identifier "
+                                   "(letters/digits/underscore, must start with letter/underscore).")
+
+    description = plugin_meta.get("description")
+    if not isinstance(description, str) or not description.strip():
+        return PluginRecord(name=name, file=filename,
+                             error="PLUGIN['description'] missing or empty.")
+
