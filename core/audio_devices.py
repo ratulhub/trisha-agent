@@ -181,3 +181,15 @@ def _display_name(name: str, devices) -> str:
     on the endpoint called 'Realtek HD Audio 2nd output (Re'."""
     if len(name) < 30:
         return name
+    best = name
+    for dev in devices:
+        other = (dev.get("name") or "").strip()
+        if len(other) > len(best) and other.startswith(name):
+            best = other
+    return best
+
+# The rates the app opens its streams at. Defaults match main.py; main.py calls
+# configure() at startup with its own constants so the two can never drift apart
+# and silently reintroduce the bug above.
+_RATES = {"input": 16000, "output": 24000}
+
