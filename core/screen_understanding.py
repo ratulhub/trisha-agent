@@ -204,3 +204,16 @@ class ScreenPerceptionEngine:
                     "login": ["button", "login", "sign in", "authenticate"],
                 }
                 for keyword, keywords in semantic_map.items():
+                    if keyword in target_lower:
+                        for kw in keywords:
+                            if element.text and kw in element.text.lower():
+                                score += 0.5
+                            if element.role and kw in str(element.role).lower():
+                                score += 0.5
+
+                if score > best_score and score >= confidence_threshold:
+                    best_score = score
+                    best_match = element
+
+        return best_match
+
