@@ -193,3 +193,27 @@ def check_model_available(log: Callable | None = None) -> bool:
     if get_llm_provider() != "ollama":
         return True
 
+    url, model = get_llm_settings()
+    try:
+        resp = requests.get(f"{url}/api/tags", timeout=5)
+        resp.raise_for_status()
+        pulled = [m.get("name", "") for m in resp.json().get("models", [])]
+        model_base = model.split(":")[0]
+        found = any(
+            m == model or m == model_base or m.startswith(model_base + ":")
+            for m in pulled
+        )
+        if not found:
+            available = ", ".join(pulled) if pulled else "none"
+            warn = (
+                f"WRN: Model '{model}' is not pulled in Ollama.\n"
+                f"     Available: {available}\n"
+                f"     Fix: ollama pull {model}"
+            )
+            print(warn)
+            if log:
+                log(f"WRN: '{model}' not found — run: ollama pull {model}")
+        return found
+    except Exception:
+        return True   # Ollama might still be starting up; non-blocking
+
