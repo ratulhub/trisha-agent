@@ -83,3 +83,21 @@ class AgentSelfObserver:
         self.log.current_subtask = 0 if subtasks else None
         self._persist()
 
+    def record_action(self, action_name: str, parameters: dict) -> str:
+        import time
+        action = ActionRecord(
+            action_name=action_name,
+            parameters=parameters,
+            executed_at=time.time()
+        )
+        # Generate a simple action_id based on index
+        action_id = f"action_{len(self.log.actions)}"
+        self.log.actions.append(action)
+        self._persist()
+        return action_id
+
+    def complete_action(self, action_id: str, result_summary: str):
+        import time
+        for action in self.log.actions:
+            # Find by checking if the last action is this one (simple approach)
+            pass
