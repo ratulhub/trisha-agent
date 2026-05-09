@@ -541,3 +541,28 @@ def call_llm_stream(
                 full_content += delta
                 buf          += delta
 
+                # Yield complete sentences as they accumulate
+                while True:
+                    m = _SENT_END.search(buf)
+                    if not m:
+                        break
+                    sentence = buf[: m.start() + 1].strip()
+                    buf      = buf[m.end() :]
+                    if sentence:
+                        yield {"type": "sentence", "text": sentence}
+
+                tc = msg.get("tool_calls")
+                if tc:
+                    tool_calls.extend(tc)
+
+                if chunk.get("done"):
+                    if buf.strip():
+                        yield {"type": "sentence", "text": buf.strip()}
+
+                    yield {
+                        "type":       "done",
+                        "content":    full_content.strip(),
+                        "tool_calls": tool_calls,
+                    }
+                    return
+
