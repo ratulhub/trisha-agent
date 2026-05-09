@@ -309,3 +309,21 @@ def call_llm(
                 data = resp.json()
                 msg  = data.get("message", {})
                 return {
+                    "content":    (msg.get("content") or "").strip(),
+                    "tool_calls": msg.get("tool_calls") or [],
+                }
+            except Exception:
+                pass
+        raise RuntimeError(
+            f"Cannot connect to Ollama at {url}. "
+            "Make sure Ollama is installed and run: ollama serve"
+        )
+    except requests.exceptions.Timeout:
+        raise RuntimeError("Ollama request timed out after 120 s.")
+    except requests.exceptions.HTTPError as e:
+        print(f"[LLM] HTTPError: {e.response.status_code} — {e.response.text[:200]}")
+        raise RuntimeError(f"Ollama HTTP error: {e.response.status_code}")
+    except Exception as e:
+        print(f"[LLM] Unexpected error: {type(e).__name__}: {e}")
+        raise RuntimeError(f"LLM call failed: {e}")
+
