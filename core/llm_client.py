@@ -51,3 +51,20 @@ def get_llm_provider() -> str:
     raw = _load_config().get("llm_provider", "ollama").strip().lower()
     return "openai" if raw in ("openai", "lmstudio", "localai", "jan", "llamacpp") else "ollama"
 
+
+def _load_config() -> dict:
+    try:
+        return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def ensure_ollama_running(timeout: int = 15) -> bool:
+    """
+    For Ollama: ping /api/tags; auto-launch 'ollama serve' if not running.
+    For OpenAI-compatible providers: just ping /v1/models (server must be started manually).
+    Returns True if the LLM server is reachable.
+    """
+    url, _   = get_llm_settings()
+    provider = get_llm_provider()
+
