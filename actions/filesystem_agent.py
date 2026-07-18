@@ -75,3 +75,45 @@ def search_everything_router(query: str, root_dir: str = None) -> str:
     if cwd not in search_dirs:
         search_dirs.append(cwd)
 
+    fs_matches: List[FileNode] = []
+    for sdir in search_dirs:
+        try:
+            matched_nodes = provider.filesystem.search_by_name(sdir, f"*{query}*", recursive=True)
+            for node in matched_nodes:
+                if node.path not in [m.path for m in fs_matches]:
+                    fs_matches.append(node)
+        except Exception:
+            continue
+
+    if fs_matches:
+        results_blocks.append("### Filesystem Matches:")
+        results_blocks.append(format_nodes(fs_matches, max_results=30) + "\n")
+
+    if len(results_blocks) == 1:
+        return f"No matches found across any system source for query '{query}'."
+
+    return "\n".join(results_blocks)
+
+def filesystem_agent(parameters: dict = None, player=None) -> str:
+    """
+    Autonomous tool to perform file searches, archive management,
+    search everything router, and file read/write/delete operations across the computer.
+    """
+    params = parameters or {}
+    action = params.get("action", "").lower().strip()
+
+    if not action:
+        return "Error: 'action' parameter is required."
+
+    provider = get_computer_provider()
+
+    if player:
+        player.write_log(f"[Filesystem] {action}")
+
+    # ── Section 56: Search Everything ──────────────────────────────────────────
+    if action in ("search_everything", "global_search"):
+        query = params.get("text_query") or params.get("pattern") or params.get("query") or ""
+        if not query:
+            return "Error: 'query' parameter is required for search_everything."
+        return search_everything_router(query, root_dir=params.get("directory"))
+
