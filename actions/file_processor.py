@@ -626,3 +626,43 @@ def _process_video(path: Path, action: str, params: dict, speak=None) -> str:
         except Exception as e:
             return f"Extract audio failed: {e}"
 
+    if action == "trim":
+        start = params.get("start", "00:00:00")
+        end   = params.get("end",   "")
+        if not _ffmpeg_available():
+            return "ffmpeg not found."
+        out = _output_path(path, f"trim", path.suffix)
+        try:
+            cmd = ["ffmpeg", "-i", str(path), "-ss", str(start)]
+            if end:
+                cmd += ["-to", str(end)]
+            cmd += ["-c", "copy", str(out), "-y"]
+            subprocess.run(cmd, capture_output=True, timeout=600)
+            return f"Trimmed video saved: {out.name}"
+        except Exception as e:
+            return f"Trim failed: {e}"
+
+    if action == "extract_frame":
+        timestamp = params.get("timestamp", "00:00:01")
+        if not _ffmpeg_available():
+            return "ffmpeg not found."
+        out = _output_path(path, f"frame_{timestamp.replace(':', '')}", ".jpg")
+        try:
+            subprocess.run(
+                ["ffmpeg", "-i", str(path), "-ss", timestamp,
+                 "-vframes", "1", str(out), "-y"],
+                capture_output=True, timeout=30
+            )
+            return f"Frame extracted at {timestamp}. Saved: {out.name}"
+        except Exception as e:
+            return f"Extract frame failed: {e}"
+
+    if action == "compress":
+        crf = int(params.get("quality", 28))  
+        if not _ffmpeg_available():
+            return "ffmpeg not found."
+        out = _output_path(path, f"compressed_crf{crf}", ".mp4")
+        try:
+            subprocess.run(
+                ["ffmpeg", "-i", str(path),
+                 "-c:v", "libx264", "-crf", str(crf),
