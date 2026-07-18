@@ -329,3 +329,44 @@ def _process_data(path: Path, file_type: str, action: str,
     except Exception as e:
         return f"Could not read file: {e}"
 
+    if action == "info":
+        return (f"Rows: {len(df)}, Columns: {len(df.columns)}\n"
+                f"Columns: {', '.join(df.columns.tolist())}\n"
+                f"Size: {_file_size_str(path)}")
+
+    if action == "stats":
+        try:
+            desc = df.describe(include="all").to_string()
+            return f"Statistics:\n{desc[:2000]}"
+        except Exception as e:
+            return f"Stats failed: {e}"
+
+    if action == "analyze":
+        preview = df.head(50).to_string()
+        prompt  = (f"Analyze this dataset. Columns: {list(df.columns)}\n"
+                   f"Rows: {len(df)}\nPreview:\n{preview}\n\n"
+                   f"Give insights, patterns, and notable findings.")
+        try:
+            model    = _gemini_client()
+            response = model.generate_content(prompt)
+            return response.text.strip()
+        except Exception as e:
+            return f"AI analysis failed: {e}"
+
+    if action in ("convert", "to_csv", "to_excel", "to_json"):
+        fmt = {"to_csv": "csv", "to_excel": "xlsx", "to_json": "json",
+               "convert": params.get("format", "csv")}.get(action, "csv")
+        try:
+            if fmt == "csv":
+                out = _output_path(path, "converted", ".csv")
+                df.to_csv(out, index=False, encoding="utf-8")
+            elif fmt == "xlsx":
+                out = _output_path(path, "converted", ".xlsx")
+                df.to_excel(out, index=False)
+            elif fmt == "json":
+                out = _output_path(path, "converted", ".json")
+                df.to_json(out, orient="records", force_ascii=False, indent=2)
+            return f"Converted to {fmt.upper()}. Saved: {out.name}"
+        except Exception as e:
+            return f"Convert failed: {e}"
+
