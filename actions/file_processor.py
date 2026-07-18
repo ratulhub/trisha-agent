@@ -540,3 +540,42 @@ def _process_audio(path: Path, action: str, params: dict, speak=None) -> str:
             response = model.generate_content([
                 "Transcribe all speech in this audio file accurately.",
                 {"mime_type": mime, "data": content}
+            ])
+            result = response.text.strip()
+            if params.get("save", True):
+                out = _output_path(path, "transcript", ".txt")
+                out.write_text(result, encoding="utf-8")
+                return f"Transcription saved: {out.name}\n\nPreview: {result[:300]}"
+            return result
+        except Exception as e:
+            return f"Transcription failed: {e}"
+
+    if action == "convert":
+        fmt = params.get("format", "mp3").lstrip(".")
+        try:
+            from pydub import AudioSegment
+            audio = AudioSegment.from_file(path)
+            out   = _output_path(path, "converted", f".{fmt}")
+            audio.export(out, format=fmt)
+            return f"Converted to {fmt.upper()}. Saved: {out.name}"
+        except ImportError:
+            return "pydub not installed. Run: pip install pydub"
+        except Exception as e:
+            return f"Convert failed: {e}"
+
+    if action == "trim":
+        start = float(params.get("start", 0))
+        end   = float(params.get("end",   0))
+        try:
+            from pydub import AudioSegment
+            audio   = AudioSegment.from_file(path)
+            end_ms  = int(end * 1000)   if end   else len(audio)
+            trimmed = audio[int(start * 1000):end_ms]
+            out     = _output_path(path, f"trim_{int(start)}s_{int(end)}s")
+            trimmed.export(out, format=path.suffix.lstrip("."))
+            return f"Trimmed audio ({int(start)}s–{int(end)}s). Saved: {out.name}"
+        except ImportError:
+            return "pydub not installed."
+        except Exception as e:
+            return f"Trim failed: {e}"
+
