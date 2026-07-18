@@ -938,3 +938,41 @@ def _clean_html_to_sections(html: str, query: str = "", max_chars: int = 4000) -
     if not html or not html.strip():
         return "No content available."
 
+    soup = BeautifulSoup(html, "html.parser")
+    title = soup.title.get_text(strip=True) if soup.title else "Untitled Page"
+
+    # Extract tables before removing tags
+    tables_text = []
+    for table in soup.find_all("table"):
+        rows = []
+        for tr in table.find_all("tr"):
+            cells = [td.get_text(" ", strip=True) for td in tr.find_all(["th", "td"])]
+            if any(cells):
+                rows.append(" | ".join(cells))
+        if rows:
+            table_md = "\n".join(rows)
+            tables_text.append(table_md)
+        table.decompose()
+
+    # Remove noise elements
+    for tag in soup(["script", "style", "noscript", "svg", "header", "footer", "nav", "aside", "form"]):
+        tag.decompose()
+
+    query_words = set(re.findall(r"\b[a-zA-Z0-9_]{3,}\b", (query or "").lower()))
+    high_value_keywords = {
+        "admission", "requirements", "eligibility", "tuition", "fee", "fees",
+        "waiver", "scholarship", "credit", "semester", "cost", "deadline",
+        "department", "cse", "curriculum", "syllabus", "bachelor", "undergraduate"
+    }
+
+    blocks = []
+    for el in soup.find_all(["h1", "h2", "h3", "h4", "p", "li", "div"]):
+        txt = el.get_text(" ", strip=True)
+        is_heading = el.name in ("h1", "h2", "h3", "h4")
+        if is_heading and len(txt) < 4:
+            continue
+        if not is_heading and len(txt) < 15:
+            continue
+        if any(txt == b["text"] for b in blocks[-5:]):
+            continue
+
