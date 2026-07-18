@@ -169,3 +169,43 @@ class AgentTaskController:
         self._log(f"Starting task: {self.ctx.goal}")
         self.ctx.state = TaskStateEnum.PLANNING
 
+        # 1. Plan Generation
+        self._generate_plan()
+        if not self.ctx.plan:
+            self.ctx.state = TaskStateEnum.FAILED
+            return f"Failed to generate a plan for: {self.ctx.goal}"
+
+        self.ctx.state = TaskStateEnum.RUNNING
+
+        # 2. Execution Loop
+        while self.ctx.current_step_index < len(self.ctx.plan):
+            if len(self.ctx.observations) >= self.ctx.max_steps:
+                self._log("Step limit reached; proceeding to verification and synthesis.")
+                break
+
+            step = self.ctx.plan[self.ctx.current_step_index]
+            step.status = StepStatusEnum.RUNNING
+            self._log(f"Step {step.index + 1}/{len(self.ctx.plan)}: {step.action} ({step.rationale})")
+
+            # Execute Step
+            obs = self._execute_step(step)
+            step.observation = obs
+            self.ctx.observations.append(f"Step {step.index + 1} ({step.action}):\n{obs}")
+
+            # 3. Step Verification
+            success = self._verify_step(step, obs)
+
+            if success:
+                step.status = StepStatusEnum.DONE
+                self._extract_evidence(step, obs)
+                self.ctx.current_step_index += 1
+            else:
+                self.ctx.state = TaskStateEnum.RECOVERING
+                self._log(f"Step {step.index + 1} incomplete or failed. Attempting recovery...")
+                recovered = self._recover_step(step)
+                if not recovered:
+                    step.status = StepStatusEnum.FAILED
+                    # Continue with next step or break if critical
+                    self.ctx.current_step_index += 1
+                self.ctx.state = TaskStateEnum.RUNNING
+
