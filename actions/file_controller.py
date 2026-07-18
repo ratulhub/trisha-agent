@@ -629,3 +629,39 @@ def get_file_info(path: str, name: str = "") -> str:
         }
         return "\n".join(f"  {k}: {v}" for k, v in info.items())
 
+    except Exception as e:
+        return f"Could not get file info: {e}"
+
+def file_controller(
+    parameters: dict = None,
+    response=None,
+    player=None,
+    session_memory=None,
+) -> str:
+    params = parameters or {}
+    action = params.get("action", "").lower().strip()
+    path   = params.get("path", "desktop")
+    name   = params.get("name", "")
+
+    if player:
+        player.write_log(f"[file] {action} {name or path}")
+
+    try:
+        if action == "list":
+            return list_files(path)
+
+        elif action == "create_file":
+            return create_file(path, name=name, content=params.get("content", ""))
+
+        elif action == "create_folder":
+            return create_folder(path, name=name)
+
+        elif action == "delete":
+            return delete_file(path, name=name)
+
+        elif action == "move":
+            return move_file(path, name=name, destination=params.get("destination", ""))
+
+        elif action == "copy":
+            return copy_file(path, name=name, destination=params.get("destination", ""))
+
