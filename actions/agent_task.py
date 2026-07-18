@@ -646,3 +646,45 @@ class AgentTaskController:
                 self._extract_evidence(step, step.observation)
                 return True
 
+        # Strategy 2: If web_search returned sparse data, broaden search query
+        elif step.action == "web_search":
+            self._log("Fallback: Broadening web_search query...")
+            from actions.web_search import web_search
+            alt_query = self.ctx.goal.replace("requirements", "").replace("fees", "").strip()
+            fallback_args = {"query": alt_query, "mode": "search"}
+            obs = web_search(parameters=fallback_args, player=self.player)
+            if self._verify_step(step, obs):
+                step.observation = _sanitize_untrusted_content(obs)
+                self._extract_evidence(step, step.observation)
+                return True
+
+        return False
+
+    # ── Evidence Collection ───────────────────────────────────────────────────
+
+    def _extract_evidence(self, step: TaskStep, observation: str):
+        """Extracts facts and key sources from observations."""
+        lines = observation.split("\n")
+        sources = re.findall(r"https?://[^\s\)\'\"\]]+", observation)
+
+        primary_source = sources[0] if sources else step.arguments.get("url", "")
+
+        for line in lines:
+            line_str = line.strip()
+            # Capture bullet points, numbered items, and table rows
+            if line_str.startswith(("•", "-", "*", "1.", "2.", "3.", "4.", "5.")) or "|" in line_str:
+                if len(line_str) > 15:
+                    self.ctx.evidence.append(EvidenceItem(
+                        fact=line_str,
+                        source=primary_source,
+                        confidence=0.95 if primary_source else 0.85,
+                    ))
+
+    # ── Evidence Synthesis ────────────────────────────────────────────────────
+
+    def _synthesize_result(self) -> str:
+        """Synthesizes observations and evidence into a clear, complete final response."""
+        all_content = "\n\n".join(self.ctx.observations)
+        if not all_content.strip():
+            return f"I researched '{self.ctx.goal}', but could not retrieve sufficient factual details from available sources."
+
