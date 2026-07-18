@@ -296,3 +296,50 @@ class AgentTaskController:
             ))
             return steps
 
+        # 3. Process Supervision
+        if any(w in low for w in ("kill process", "terminate process", "stop process")):
+            target = re.sub(r"(kill process|terminate process|stop process)[:\s]*", "", goal, flags=re.IGNORECASE).strip()
+            steps.append(TaskStep(
+                index=0,
+                action="terminal_agent",
+                arguments={"action": "kill_process", "pid": target},
+                rationale=f"Terminate process: {target}",
+            ))
+            return steps
+        elif any(w in low for w in ("running process", "list process", "task manager", "inspect process")):
+            steps.append(TaskStep(
+                index=0,
+                action="terminal_agent",
+                arguments={"action": "list_processes"},
+                rationale="List active running operating system processes",
+            ))
+            return steps
+
+        # 4. Window & Desktop Management
+        if any(w in low for w in ("open windows", "list window", "active window", "foreground window")):
+            steps.append(TaskStep(
+                index=0,
+                action="computer_control",
+                arguments={"action": "list_windows"},
+                rationale="Enumerate active desktop windows",
+            ))
+            return steps
+        elif any(w in low for w in ("focus window", "switch to", "bring to front")):
+            target = re.sub(r"(focus window|switch to|bring to front)[:\s]*", "", goal, flags=re.IGNORECASE).strip()
+            steps.append(TaskStep(
+                index=0,
+                action="computer_control",
+                arguments={"action": "focus_window", "title": target},
+                rationale=f"Focus window: {target}",
+            ))
+            return steps
+        elif any(w in low for w in ("close window", "exit window")):
+            target = re.sub(r"(close window|exit window)[:\s]*", "", goal, flags=re.IGNORECASE).strip()
+            steps.append(TaskStep(
+                index=0,
+                action="computer_control",
+                arguments={"action": "close_window", "title": target},
+                rationale=f"Close window: {target}",
+            ))
+            return steps
+
