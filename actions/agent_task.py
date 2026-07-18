@@ -380,3 +380,48 @@ class AgentTaskController:
             ))
             return steps
 
+        # 7. System & Application Discovery
+        if any(w in low for w in ("installed app", "list apps", "software installed", "applications")):
+            steps.append(TaskStep(
+                index=0,
+                action="system_discovery",
+                arguments={"action": "list_applications"},
+                rationale="Discover installed computer applications",
+            ))
+            return steps
+        elif any(w in low for w in ("system info", "hardware specs", "system specs", "os version")):
+            steps.append(TaskStep(
+                index=0,
+                action="system_discovery",
+                arguments={"action": "system_info"},
+                rationale="Inspect operating system and hardware specifications",
+            ))
+            return steps
+
+        # 8. Multi-Step Project & Code Discovery
+        if any(w in low for w in ("project", "python project", "git repo", "repository")):
+            steps.append(TaskStep(
+                index=0,
+                action="filesystem_agent",
+                arguments={"action": "find_file", "directory": ".", "pattern": "*.py"},
+                rationale="Locate project source files in the workspace",
+            ))
+            steps.append(TaskStep(
+                index=1,
+                action="terminal_agent",
+                arguments={"action": "run_command", "command": "git status"},
+                rationale="Inspect repository status and working branch",
+            ))
+            return steps
+
+        # 9. Multi-Source Search Across Computer
+        if any(w in low for w in ("search everywhere", "search everything", "search my computer", "find across")):
+            clean_q = re.sub(r"(search everywhere|search everything|search my computer|find across)[:\s]*", "", goal, flags=re.IGNORECASE).strip()
+            steps.append(TaskStep(
+                index=0,
+                action="filesystem_agent",
+                arguments={"action": "search_everything", "query": clean_q or "file"},
+                rationale=f"Global search across filesystem, apps, and clipboard for: {clean_q}",
+            ))
+            return steps
+
