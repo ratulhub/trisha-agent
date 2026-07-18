@@ -288,3 +288,44 @@ TOOL = {
                 "description": "List of source paths to compress into an archive."
             },
             "destination": {
+                "type": "STRING",
+                "description": "Destination archive path (for compress) or target directory (for extract)."
+            },
+            "content": {
+                "type": "STRING",
+                "description": "Content to write for write_file."
+            },
+            "pattern": {
+                "type": "STRING",
+                "description": "Glob pattern for find_file (e.g. '*.py')."
+            },
+            "recursive": {
+                "type": "BOOLEAN",
+                "description": "Whether to search subdirectories (default true)."
+            },
+            "text_query": {
+                "type": "STRING",
+                "description": "Text to search for inside files for search_content or query for search_everything."
+            },
+            "extensions": {
+                "type": "ARRAY",
+                "items": {"type": "STRING"},
+                "description": "List of extensions to filter (e.g. ['py', 'txt'])."
+            },
+            "min_size": {
+                "type": "INTEGER",
+                "description": "Minimum file size in bytes for search_metadata."
+            },
+            "max_size": {
+                "type": "INTEGER",
+                "description": "Maximum file size in bytes for search_metadata."
+            },
+            "overwrite": {
+                "type": "BOOLEAN",
+                "description": "Whether to overwrite existing files in write_file (default true)."
+            }
+        },
+        "required": ["action"]
+    },
+    "handler": filesystem_agent,
+}
