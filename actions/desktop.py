@@ -466,3 +466,51 @@ def desktop_control(
             if player:
                 player.write_log("[Desktop] Generating action...")
 
+            code = _ask_gemini_for_desktop_action(actual_task)
+            return _execute_generated_code(code, player=player)
+
+        else:
+            if action:
+                code = _ask_gemini_for_desktop_action(action)
+                return _execute_generated_code(code, player=player)
+            return "No action or task specified."
+
+    except Exception as e:
+        print(f"[Desktop] Error: {e}")
+        return f"Desktop control error: {e}"
+
+
+# ── Tool declaration (auto-discovered by core/action_loader.py) ──────────────
+TOOL = {
+    "name": "desktop_control",
+    "description": "Controls the desktop: wallpaper, organize, clean, list, stats.",
+    "parameters": {
+        "type": "OBJECT",
+        "properties": {
+            "action": {
+                "type": "STRING",
+                "description": "wallpaper | wallpaper_url | organize | clean | list | stats | task"
+            },
+            "path": {
+                "type": "STRING",
+                "description": "Image path for wallpaper"
+            },
+            "url": {
+                "type": "STRING",
+                "description": "Image URL for wallpaper_url"
+            },
+            "mode": {
+                "type": "STRING",
+                "description": "by_type or by_date for organize"
+            },
+            "task": {
+                "type": "STRING",
+                "description": "Natural language desktop task"
+            }
+        },
+        "required": [
+            "action"
+        ]
+    },
+    "handler": desktop_control,
+}
