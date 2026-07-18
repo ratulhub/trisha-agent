@@ -790,3 +790,53 @@ def computer_settings(
     if not _PYAUTOGUI:
         return "pyautogui is not installed. Run: pip install pyautogui"
 
+    params      = parameters or {}
+    raw_action  = params.get("action", "").strip()
+    description = params.get("description", "").strip()
+    value       = params.get("value", None)
+
+    if not raw_action and description:
+        detected   = _detect_action(description)
+        raw_action = detected.get("action", "")
+        if value is None:
+            value = detected.get("value")
+
+    action = raw_action.lower().strip().replace(" ", "_").replace("-", "_")
+
+    if not action:
+        return _suggest(description or raw_action)
+
+    print(f"[Settings] Action: {action}  Value: {value}  OS: {_OS}")
+    if player:
+        player.write_log(f"[Settings] {action}")
+
+    # ── The gate ─────────────────────────────────────────────────────────────
+    # A human presses a button, or this does not happen. The model can no longer
+    # write its own permission slip, and the action itself is handed to the UI
+    # rather than performed here — so returning early is not "declining", it is
+    # "parked until someone says yes".
+    if action in _IRREVERSIBLE:
+        title, detail = _IRREVERSIBLE[action]
+        func = ACTION_MAP.get(action)
+        if func is None:
+            return f"Unknown action: '{raw_action}'."
+        if confirm.pending_title():
+            return ("There is already a confirmation waiting on screen. "
+                    "Ask the user to answer that one first.")
+        return confirm.request(
+            key=action, title=title, detail=detail,
+            run=lambda f=func, a=action: (f(), f"{a} done.")[1],
+        )
+
+    if action == "volume_set":
+        try:
+            target = int(value if value is not None else 50)
+            before = volume_get()
+            volume_set(target)
+            if before is not None:
+                push_undo(f"volume {before}% → {target}%",
+                          lambda b=before: (volume_set(b), f"Back to {b}%.")[1])
+            return f"Volume set to {target}%."
+        except Exception as e:
+            return f"Could not set volume: {e}"
+
