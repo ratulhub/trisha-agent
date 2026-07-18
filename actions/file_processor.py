@@ -874,3 +874,45 @@ TOOL = {
             "quality": {
                 "type": "INTEGER",
                 "description": "Quality 1-100 for image/video compress"
+            },
+            "start": {
+                "type": "STRING",
+                "description": "Start time for trim: seconds or HH:MM:SS"
+            },
+            "end": {
+                "type": "STRING",
+                "description": "End time for trim: seconds or HH:MM:SS"
+            },
+            "timestamp": {
+                "type": "STRING",
+                "description": "Timestamp for video frame extraction HH:MM:SS"
+            },
+            "column": {
+                "type": "STRING",
+                "description": "Column name for CSV filter/sort"
+            },
+            "value": {
+                "type": "STRING",
+                "description": "Filter value for CSV filter"
+            },
+            "condition": {
+                "type": "STRING",
+                "description": "Filter condition: equals|contains|gt|lt"
+            },
+            "ascending": {
+                "type": "BOOLEAN",
+                "description": "Sort order for CSV sort (default: true)"
+            },
+            "save": {
+                "type": "BOOLEAN",
+                "description": "Save result to file (default: true)"
+            },
+            "destination": {
+                "type": "STRING",
+                "description": "Output folder for archive extract"
+            }
+        },
+        "required": []
+    },
+    "handler": file_processor,
+}
