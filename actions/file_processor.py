@@ -787,3 +787,43 @@ def file_processor(parameters: dict, player=None, speak=None) -> str:
     if not path.is_file():
         return f"Path is not a file: {file_path_str}"
 
+    file_type   = _detect_type(path)
+    action      = (parameters.get("action") or "").lower().strip()
+    instruction = parameters.get("instruction", "")
+    params      = {**parameters, "instruction": instruction}
+
+    log_msg = f"[FileProcessor] {file_type.upper()} | {path.name} | action={action or 'auto'}"
+    print(log_msg)
+    if player:
+        player.write_log(log_msg)
+
+    if file_type == "unknown":
+        try:
+            content = path.read_text(encoding="utf-8", errors="ignore")[:10000]
+            model   = _gemini_client()
+            prompt  = f"File: {path.name}\nContent preview:\n{content}\n\nTask: {action or instruction or 'Describe what this file contains and what can be done with it.'}"
+            response = model.generate_content(prompt)
+            return response.text.strip()
+        except Exception as e:
+            return f"Unknown file type ({path.suffix}). Could not process: {e}"
+
+    dispatch = {
+        "image":   _process_image,
+        "pdf":     _process_pdf,
+        "docx":    lambda p, a, pm, s: _process_text_doc(p, "docx", a, pm, s),
+        "text":    lambda p, a, pm, s: _process_text_doc(p, "text", a, pm, s),
+        "csv":     lambda p, a, pm, s: _process_data(p, "csv",   a, pm, s),
+        "excel":   lambda p, a, pm, s: _process_data(p, "excel", a, pm, s),
+        "json":    _process_json,
+        "xml":     lambda p, a, pm, s: _process_json(p, a, pm, s),  
+        "code":    _process_code,
+        "audio":   _process_audio,
+        "video":   _process_video,
+        "archive": _process_archive,
+        "pptx":    _process_pptx,
+    }
+
+    handler = dispatch.get(file_type)
+    if not handler:
+        return f"Unsupported file type: {file_type}"
+
