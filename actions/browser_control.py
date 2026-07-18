@@ -725,3 +725,45 @@ class _BrowserSession:
         except Exception as e:
             return f"Could not get page text: {e}"
 
+    async def extract_info(self, query: str = "", max_chars: int = 4000) -> str:
+        page = await self._get_page()
+        try:
+            html = await page.content()
+            return _clean_html_to_sections(html, query=query, max_chars=max_chars)
+        except Exception as e:
+            return f"Could not extract info: {e}"
+
+    async def get_url(self) -> str:
+        page = await self._get_page()
+        return page.url
+
+    async def fill_form(self, fields: dict) -> str:
+        page    = await self._get_page()
+        results = []
+        for selector, value in fields.items():
+            try:
+                el = page.locator(selector).first
+                await el.clear()
+                await el.type(str(value), delay=40)
+                results.append(f"✓ {selector}")
+            except Exception as e:
+                results.append(f"✗ {selector}: {e}")
+        return "Form filled: " + ", ".join(results)
+
+    async def smart_click(self, description: str) -> str:
+        page = await self._get_page()
+        for role in ("button", "link", "searchbox", "textbox", "menuitem", "tab"):
+            try:
+                loc = page.get_by_role(role, name=description)
+                if await loc.count() > 0:
+                    await loc.first.click(timeout=5_000)
+                    return f"Clicked ({role}): '{description}'"
+            except Exception:
+                pass
+        for attempt in (
+            lambda: page.get_by_text(description, exact=False).first.click(timeout=5_000),
+            lambda: page.get_by_placeholder(description, exact=False).first.click(timeout=5_000),
+            lambda: page.locator(
+                f'[alt*="{description}" i],[title*="{description}" i],'
+                f'[aria-label*="{description}" i]'
+            ).first.click(timeout=5_000),
