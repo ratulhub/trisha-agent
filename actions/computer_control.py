@@ -605,3 +605,45 @@ def computer_control(
                 print(f"[ComputerControl] Warning: No '{field}' in memory, using random: {value}")
             return value
 
+        return f"Unknown action: '{action}'"
+
+    except Exception as e:
+        print(f"[ComputerControl] Error {action}: {e}")
+        return f"computer_control '{action}' failed: {e}"
+
+
+# ── Tool declaration (auto-discovered by core/action_loader.py) ──────────────
+TOOL = {
+    "name": "computer_control",
+    "description": "Direct computer control: list/focus/close windows, type text, hotkeys, mouse clicks, clipboard read/write, screenshots.",
+    "parameters": {
+        "type": "OBJECT",
+        "properties": {
+            "action": {
+                "type": "STRING",
+                "description": "list_windows | get_active_window | focus_window | close_window | type | smart_type | click | double_click | right_click | hotkey | press | scroll | move | copy | paste | set_clipboard | screenshot | wait | clear_field | screen_find | screen_click | random_data | user_data"
+            },
+            "window_id": {
+                "type": "STRING",
+                "description": "Window handle ID or title substring for focus_window / close_window"
+            },
+            "title": {
+                "type": "STRING",
+                "description": "Window title substring for focus_window / close_window"
+            },
+            "text": {
+                "type": "STRING",
+                "description": "Text to type or paste"
+            },
+            "x": {
+                "type": "INTEGER",
+                "description": "X coordinate"
+            },
+            "y": {
+                "type": "INTEGER",
+                "description": "Y coordinate"
+            },
+            "keys": {
+                "type": "STRING",
+                "description": "Key combination e.g. 'ctrl+c'"
+            },
