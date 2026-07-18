@@ -495,3 +495,51 @@ def open_file_explorer():
                 return
         subprocess.Popen(["xdg-open", str(Path.home())])
 
+def sleep_display():
+    if _OS == "Windows":
+        try:
+            import ctypes
+            ctypes.windll.user32.SendMessageW(0xFFFF, 0x0112, 0xF170, 2)
+        except Exception as e:
+            print(f"[Settings] sleep_display failed: {e}")
+    elif _OS == "Darwin":
+        subprocess.run(["pmset", "displaysleepnow"], capture_output=True)
+    else:
+        subprocess.run(["xset", "dpms", "force", "off"], capture_output=True)
+
+def open_run():
+    if _OS == "Windows":
+        pyautogui.hotkey("win", "r")
+
+def dark_mode():
+    if _OS == "Darwin":
+        subprocess.run(["osascript", "-e",
+            'tell app "System Events" to tell appearance preferences '
+            'to set dark mode to not dark mode'],
+            capture_output=True)
+    elif _OS == "Windows":
+        try:
+            import winreg
+            key_path = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize"
+            key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, key_path, 0, winreg.KEY_ALL_ACCESS)
+            current, _ = winreg.QueryValueEx(key, "AppsUseLightTheme")
+            winreg.SetValueEx(key, "AppsUseLightTheme", 0, winreg.REG_DWORD, 1 - current)
+            winreg.SetValueEx(key, "SystemUsesLightTheme", 0, winreg.REG_DWORD, 1 - current)
+            winreg.CloseKey(key)
+        except Exception as e:
+            print(f"[Settings] dark_mode registry failed: {e}")
+    else:
+        try:
+            result = subprocess.run(
+                ["gsettings", "get", "org.gnome.desktop.interface", "color-scheme"],
+                capture_output=True, text=True
+            )
+            current = result.stdout.strip()
+            new_scheme = "'default'" if "dark" in current else "'prefer-dark'"
+            subprocess.run(
+                ["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", new_scheme],
+                capture_output=True
+            )
+        except Exception as e:
+            print(f"[Settings] dark_mode Linux failed: {e}")
+
