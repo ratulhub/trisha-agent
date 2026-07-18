@@ -495,3 +495,48 @@ def _process_code(path: Path, action: str, params: dict, speak=None) -> str:
     else:
         prompt = prompt_map[action]
 
+    try:
+        model    = _gemini_client()
+        response = model.generate_content(prompt)
+        result   = response.text.strip()
+
+        if action in ("fix", "optimize", "document") and params.get("save", True):
+            out = _output_path(path, action)
+            code_match = re.search(r"```(?:\w+)?\n(.*?)```", result, re.DOTALL)
+            code_to_save = code_match.group(1) if code_match else result
+            out.write_text(code_to_save, encoding="utf-8")
+            return f"{result[:400]}...\n\nSaved: {out.name}"
+        return result
+    except Exception as e:
+        return f"AI processing failed: {e}"
+
+def _process_audio(path: Path, action: str, params: dict, speak=None) -> str:
+    action = action or "transcribe"
+
+    if action == "info":
+        try:
+            from pydub import AudioSegment
+            audio    = AudioSegment.from_file(path)
+            duration = len(audio) / 1000
+            mins, secs = divmod(int(duration), 60)
+            return (f"Audio: {mins}m {secs}s, "
+                    f"{audio.channels} ch, "
+                    f"{audio.frame_rate}Hz, "
+                    f"{_file_size_str(path)}")
+        except ImportError:
+            return f"Audio file: {_file_size_str(path)} (install pydub for more info)"
+        except Exception as e:
+            return f"Info failed: {e}"
+
+    if action == "transcribe":
+        try:
+            model   = _gemini_client()
+            content = path.read_bytes()
+            mime    = {
+                "mp3": "audio/mp3", "wav": "audio/wav",
+                "ogg": "audio/ogg", "m4a": "audio/mp4",
+                "aac": "audio/aac", "flac": "audio/flac",
+            }.get(path.suffix.lstrip(".").lower(), "audio/mpeg")
+            response = model.generate_content([
+                "Transcribe all speech in this audio file accurately.",
+                {"mime_type": mime, "data": content}
