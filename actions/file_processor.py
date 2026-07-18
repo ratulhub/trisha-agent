@@ -579,3 +579,50 @@ def _process_audio(path: Path, action: str, params: dict, speak=None) -> str:
         except Exception as e:
             return f"Trim failed: {e}"
 
+    return f"Unknown audio action: '{action}'. Try: transcribe, info, convert, trim"
+
+def _process_video(path: Path, action: str, params: dict, speak=None) -> str:
+    action = action or "info"
+
+
+    def _ffmpeg_available() -> bool:
+        try:
+            subprocess.run(["ffmpeg", "-version"], capture_output=True, timeout=3)
+            return True
+        except Exception:
+            return False
+
+    if action == "info":
+        try:
+            result = subprocess.run(
+                ["ffprobe", "-v", "quiet", "-print_format", "json",
+                 "-show_format", "-show_streams", str(path)],
+                capture_output=True, text=True, timeout=10
+            )
+            data     = json.loads(result.stdout)
+            fmt      = data.get("format", {})
+            duration = float(fmt.get("duration", 0))
+            mins, secs = divmod(int(duration), 60)
+            size     = _file_size_str(path)
+            streams  = data.get("streams", [])
+            video_s  = next((s for s in streams if s["codec_type"] == "video"), {})
+            w        = video_s.get("width", "?")
+            h        = video_s.get("height", "?")
+            fps      = video_s.get("r_frame_rate", "?")
+            return f"Video: {mins}m {secs}s, {w}x{h}, {fps} fps, {size}"
+        except Exception:
+            return f"Video file: {_file_size_str(path)}"
+
+    if action == "extract_audio":
+        if not _ffmpeg_available():
+            return "ffmpeg not found. Install ffmpeg to extract audio."
+        out = _output_path(path, "audio", ".mp3")
+        try:
+            subprocess.run(
+                ["ffmpeg", "-i", str(path), "-q:a", "0", "-map", "a", str(out), "-y"],
+                capture_output=True, timeout=300
+            )
+            return f"Audio extracted. Saved: {out.name}"
+        except Exception as e:
+            return f"Extract audio failed: {e}"
+
