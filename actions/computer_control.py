@@ -212,3 +212,50 @@ def _scroll(direction: str = "down", amount: int = 3) -> str:
     pyautogui.scroll(clicks) if vertical else pyautogui.hscroll(clicks)
     return f"Scrolled {direction} ×{amount}"
 
+
+def _move(x: int, y: int, duration: float = 0.3) -> str:
+    _require_pyautogui()
+    pyautogui.moveTo(x, y, duration=duration)
+    return f"Mouse → ({x}, {y})"
+
+
+def _drag(x1: int, y1: int, x2: int, y2: int, duration: float = 0.5) -> str:
+    _require_pyautogui()
+    pyautogui.moveTo(x1, y1, duration=0.2)
+    pyautogui.dragTo(x2, y2, duration=duration, button="left")
+    return f"Dragged ({x1},{y1}) → ({x2},{y2})"
+
+
+def _clipboard_get() -> str:
+    if _PROVIDER_AVAILABLE:
+        try:
+            return get_computer_provider().get_clipboard()
+        except Exception:
+            pass
+    if _PYPERCLIP:
+        return pyperclip.paste()
+    _hotkey("ctrl", "c")
+    time.sleep(0.2)
+    return "(copied — pyperclip unavailable for read)"
+
+
+def _clipboard_paste(text: str) -> str:
+    if _PROVIDER_AVAILABLE:
+        try:
+            if get_computer_provider().set_clipboard(text):
+                time.sleep(0.1)
+                _require_pyautogui()
+                paste_key = "command" if _get_os() == "mac" else "ctrl"
+                pyautogui.hotkey(paste_key, "v")
+                return f"Pasted: {text[:60]}{'…' if len(text) > 60 else ''}"
+        except Exception:
+            pass
+    if _PYPERCLIP:
+        pyperclip.copy(text)
+        time.sleep(0.1)
+        _require_pyautogui()
+        paste_key = "command" if _get_os() == "mac" else "ctrl"
+        pyautogui.hotkey(paste_key, "v")
+        return f"Pasted: {text[:60]}{'…' if len(text) > 60 else ''}"
+    return "Clipboard not available"
+
