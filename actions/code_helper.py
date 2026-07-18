@@ -455,3 +455,48 @@ def _screen_debug_action(description, file_path, player, speak=None) -> str:
         if err:
             print(f"[Code] ⚠️ Could not read file: {err}")
 
+    try:
+        from google import genai
+        from google.genai import types
+
+        client = genai.Client(api_key=_get_api_key())
+
+        image_bytes  = screenshot_path.read_bytes()
+        image_base64 = _image_to_base64(screenshot_path)
+
+        user_question = description or "What error or problem do you see on the screen? How can it be fixed?"
+
+        context = ""
+        if file_content:
+            context = f"\n\nAdditionally, here is the related file content:\n```\n{file_content[:4000]}\n```"
+
+        analysis_prompt = f"""You are an expert programmer and debugger analyzing a screenshot.
+
+User's question: {user_question}{context}
+
+Please:
+1. Identify any errors, exceptions, or problems visible on the screen
+2. Explain what is causing the problem in simple terms
+3. Provide a concrete fix or solution
+4. If there's code visible, show the corrected version
+
+Be specific and actionable. If you see an error message, quote it exactly."""
+
+        contents = [
+            types.Part.from_bytes(data=image_bytes, mime_type="image/png"),
+            analysis_prompt,
+        ]
+
+        response = client.models.generate_content(
+            model="models/gemini-3.5-flash-lite",
+            contents=contents,
+        )
+
+        analysis = response.text.strip()
+        print(f"[Code] ✅ Screen analysis complete")
+
+        try:
+            screenshot_path.unlink()
+        except Exception:
+            pass
+
