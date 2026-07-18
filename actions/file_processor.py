@@ -162,3 +162,44 @@ def _process_image(path: Path, action: str, params: dict, speak=None) -> str:
         except Exception as e:
             return f"Compress failed: {e}"
 
+    if action == "info":
+        try:
+            img = Image.open(path)
+            return (f"Image info: {img.format}, {img.size[0]}x{img.size[1]}px, "
+                    f"mode: {img.mode}, size: {_file_size_str(path)}")
+        except Exception as e:
+            return f"Info failed: {e}"
+
+    return _process_image(path, "describe", {"instruction": f"{action}: {params}"})
+
+def _process_pdf(path: Path, action: str, params: dict, speak=None) -> str:
+    action = action or "summarize"
+
+    def _extract_pdf_text(max_chars=50000) -> str:
+        text = ""
+        try:
+            import pdfplumber
+            with pdfplumber.open(path) as pdf:
+                for page in pdf.pages:
+                    text += (page.extract_text() or "") + "\n"
+        except ImportError:
+            try:
+                import PyPDF2
+                with open(path, "rb") as f:
+                    reader = PyPDF2.PdfReader(f)
+                    for page in reader.pages:
+                        text += page.extract_text() + "\n"
+            except ImportError:
+                return ""
+        return text[:max_chars]
+
+    if action in ("summarize", "extract_text", "translate_hint", "analyze", "reformat"):
+        text = _extract_pdf_text()
+        if not text.strip():
+            return "Could not extract text from PDF (may be scanned/image-based)."
+
+        if action == "extract_text":
+            out = _output_path(path, "text", ".txt")
+            out.write_text(text, encoding="utf-8")
+            return f"Text extracted ({len(text)} chars). Saved: {out.name}"
+
