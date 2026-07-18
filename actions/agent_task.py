@@ -343,3 +343,40 @@ class AgentTaskController:
             ))
             return steps
 
+        # 5. Archive & Compression
+        if any(w in low for w in ("zip ", "compress ", "archive ")):
+            steps.append(TaskStep(
+                index=0,
+                action="filesystem_agent",
+                arguments={"action": "compress", "sources": ["."], "destination": "archive.zip"},
+                rationale="Compress files into archive",
+            ))
+            return steps
+        elif any(w in low for w in ("unzip", "extract archive")):
+            steps.append(TaskStep(
+                index=0,
+                action="filesystem_agent",
+                arguments={"action": "extract", "archive_path": "archive.zip", "destination": "./extracted"},
+                rationale="Extract files from archive",
+            ))
+            return steps
+
+        # 6. Filesystem Search & Duplicate Detection
+        if any(w in low for w in ("find duplicate", "duplicate files")):
+            steps.append(TaskStep(
+                index=0,
+                action="filesystem_agent",
+                arguments={"action": "find_duplicates", "directory": "."},
+                rationale="Detect duplicate files in directory",
+            ))
+            return steps
+        elif any(w in low for w in ("find file", "search file", "search for file")):
+            pattern = re.sub(r".*(find file|search file|search for file)[:\s]*", "", goal, flags=re.IGNORECASE).strip()
+            steps.append(TaskStep(
+                index=0,
+                action="filesystem_agent",
+                arguments={"action": "find_file", "directory": ".", "pattern": pattern or "*"},
+                rationale=f"Search filesystem for: {pattern or '*'}",
+            ))
+            return steps
+
