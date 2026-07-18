@@ -127,3 +127,42 @@ def _random_data(data_type: str) -> str:
         )
         return "".join(random.sample(raw, len(raw)))
 
+    if dt == "phone":
+        return f"+1{random.randint(200,999)}{random.randint(1_000_000, 9_999_999)}"
+
+    if dt == "birthday":
+        y = random.randint(1980, 2000)
+        m = random.randint(1, 12)
+        d = random.randint(1, 28)
+        return f"{m:02d}/{d:02d}/{y}"
+
+    if dt == "address":
+        num    = random.randint(100, 9999)
+        street = random.choice(["Main St", "Oak Ave", "Park Blvd", "Elm St", "Cedar Ln"])
+        return f"{num} {street}"
+
+    if dt == "zip_code":
+        return str(random.randint(10000, 99999))
+
+    if dt == "city":
+        return random.choice(["New York", "Los Angeles", "Chicago", "Houston", "Phoenix"])
+
+    return f"random_{data_type}_{random.randint(1000, 9999)}"
+
+def _user_profile() -> dict:
+    """Read identity fields from long-term memory."""
+    try:
+        if _MEMORY_PATH.exists():
+            data     = json.loads(_MEMORY_PATH.read_text(encoding="utf-8"))
+            identity = data.get("identity", {})
+            return {k: v.get("value", "") for k, v in identity.items()}
+    except Exception:
+        pass
+    return {}
+
+def _type(text: str, interval: float = 0.03) -> str:
+    _require_pyautogui()
+    time.sleep(0.3)
+    pyautogui.typewrite(text, interval=interval)
+    return f"Typed: {text[:60]}{'…' if len(text) > 60 else ''}"
+
