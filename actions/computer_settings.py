@@ -159,3 +159,51 @@ def brightness_set(value: int) -> None:
         subprocess.run(["brightnessctl", "set", f"{value}%"], capture_output=True)
 
 
+def volume_set(value: int):
+    value = max(0, min(100, int(value)))
+    if _OS == "Windows":
+        try:
+            import math
+            from ctypes import cast, POINTER
+            from comtypes import CLSCTX_ALL
+            from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
+            devices   = AudioUtilities.GetSpeakers()
+            interface = devices.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
+            vol       = cast(interface, POINTER(IAudioEndpointVolume))
+            vol_db    = -65.25 if value == 0 else max(-65.25, 20 * math.log10(value / 100))
+            vol.SetMasterVolumeLevel(vol_db, None)
+            return
+        except Exception as e:
+            print(f"[Settings] pycaw failed, using keypress fallback: {e}")
+            pyautogui.press("volumemute")
+            pyautogui.press("volumemute")
+    elif _OS == "Darwin":
+        subprocess.run(["osascript", "-e", f"set volume output volume {value}"],
+            capture_output=True)
+        return
+    else:
+        subprocess.run(["pactl", "set-sink-volume", "@DEFAULT_SINK@", f"{value}%"],
+            capture_output=True)
+        return
+
+def brightness_up():
+    if _OS == "Darwin":
+        subprocess.run(["osascript", "-e",
+            'tell application "System Events" to key code 144'],
+            capture_output=True)
+    elif _OS == "Linux":
+        if subprocess.run(["which", "brightnessctl"],
+                capture_output=True).returncode == 0:
+            subprocess.run(["brightnessctl", "set", "+10%"], capture_output=True)
+        else:
+            subprocess.run(
+                'xrandr --output $(xrandr | grep " connected" | head -1 | cut -d " " -f1)'
+                ' --brightness $(python3 -c "import subprocess; '
+                'b=float(subprocess.check_output([\"xrandr\",\"--verbose\"]).decode()'
+                '.split(\"Brightness:\")[1].split()[0]); print(min(1.0,b+0.1))")',
+                shell=True, capture_output=True
+            )
+    else:
+        try:
+            subprocess.run(
+                ["powershell", "-Command",
