@@ -119,3 +119,47 @@ def _get_downloads() -> Path:
             return Path(xdg)
     return Path.home() / "Downloads"
 
+def _get_documents() -> Path:
+    if _OS == "Linux":
+        xdg = os.environ.get("XDG_DOCUMENTS_DIR", "")
+        if xdg and Path(xdg).exists():
+            return Path(xdg)
+    return Path.home() / "Documents"
+
+def _get_pictures() -> Path:
+    if _OS == "Linux":
+        xdg = os.environ.get("XDG_PICTURES_DIR", "")
+        if xdg and Path(xdg).exists():
+            return Path(xdg)
+    return Path.home() / "Pictures"
+
+def _get_music() -> Path:
+    if _OS == "Linux":
+        xdg = os.environ.get("XDG_MUSIC_DIR", "")
+        if xdg and Path(xdg).exists():
+            return Path(xdg)
+    return Path.home() / "Music"
+
+def _get_videos() -> Path:
+    if _OS == "Linux":
+        xdg = os.environ.get("XDG_VIDEOS_DIR", "")
+        if xdg and Path(xdg).exists():
+            return Path(xdg)
+    return Path.home() / "Videos"
+
+
+def _resolve_path(raw: str) -> Path:
+    shortcuts: dict[str, Path] = {
+        "desktop":   _get_desktop(),
+        "downloads": _get_downloads(),
+        "documents": _get_documents(),
+        "pictures":  _get_pictures(),
+        "music":     _get_music(),
+        "videos":    _get_videos(),
+        "home":      Path.home(),
+    }
+    lower = raw.strip().lower()
+    if lower in shortcuts:
+        return shortcuts[lower]
+    return Path(raw).expanduser()
+
