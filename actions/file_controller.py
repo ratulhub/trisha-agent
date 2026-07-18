@@ -163,3 +163,42 @@ def _resolve_path(raw: str) -> Path:
         return shortcuts[lower]
     return Path(raw).expanduser()
 
+def _format_size(b: int) -> str:
+    for unit in ["B", "KB", "MB", "GB", "TB"]:
+        if b < 1024:
+            return f"{b:.1f} {unit}"
+        b /= 1024
+    return f"{b:.1f} TB"
+
+def _safe_trash(target: Path) -> str:
+
+    if not _SEND2TRASH:
+        return (
+            "send2trash is not installed. "
+            "Run: pip install send2trash — "
+            "Permanent deletion is disabled for safety."
+        )
+    send2trash.send2trash(str(target))
+    return f"Moved to Trash: {target.name}"
+
+
+def list_files(path: str = "desktop", show_hidden: bool = False) -> str:
+    try:
+        target = _resolve_path(path)
+        if not _is_safe_path(target):
+            return f"Access denied: {target}"
+        if not target.exists():
+            return f"Path not found: {target}"
+        if not target.is_dir():
+            return f"Not a directory: {target}"
+
+        items = []
+        for item in sorted(target.iterdir()):
+            if not show_hidden and item.name.startswith("."):
+                continue
+            if item.is_dir():
+                items.append(f"📁 {item.name}/")
+            else:
+                size = _format_size(item.stat().st_size)
+                items.append(f"📄 {item.name} ({size})")
+
