@@ -422,3 +422,45 @@ def _open_native(url: str, browser_name: Optional[str]) -> str:
                 print(f"[Browser] Native launch failed for {name}: {e}")
         print(f"[Browser] '{name}' not found — falling back to default browser.")
 
+    if not url:
+        return "Could not find a browser to open."
+
+    # Default browser via the OS — exactly like the user clicking a link.
+    try:
+        if _OS == "Windows":
+            os.startfile(url)                       # ShellExecute → default browser
+        elif _OS == "Darwin":
+            subprocess.run(["open", url], check=True, timeout=10)
+        else:
+            subprocess.Popen(
+                ["xdg-open", url],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+        return f"Opened in your default browser: {url}"
+    except Exception:
+        try:
+            if webbrowser.open(url):
+                return f"Opened in your default browser: {url}"
+        except Exception:
+            pass
+        return f"Could not open a browser for: {url}"
+
+
+class _BrowserSession:
+    """
+    A full session for one browser instance.
+    All browsers open on the real profile via launch_persistent_context.
+    """
+
+    def __init__(self, browser_name: str):
+        self.browser_name = browser_name
+        self._spec        = _resolve_browser(browser_name)
+
+        self._loop:    asyncio.AbstractEventLoop | None = None
+        self._thread:  threading.Thread | None          = None
+        self._ready    = threading.Event()
+
+        self._pw:      Playwright     | None = None
+        self._context: BrowserContext | None = None
+        self._page:    Page           | None = None
+
