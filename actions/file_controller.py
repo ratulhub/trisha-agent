@@ -289,3 +289,44 @@ def move_file(path: str, name: str = "", destination: str = "") -> str:
         src    = (base / name) if name else base
         dst    = _resolve_path(destination) if destination else None
 
+        if not src.exists():
+            return f"Source not found: {src.name}"
+        if dst is None:
+            return "No destination specified."
+        if not _is_safe_path(src):
+            return f"Access denied (source): {src}"
+        if not _is_safe_path(dst):
+            return f"Access denied (destination): {dst}"
+
+        if dst.is_dir():
+            dst = dst / src.name
+
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        origin = src.resolve()
+        shutil.move(str(src), str(dst))
+        push_undo(f"moved {origin.name} to {dst.parent.name}/",
+                  _undo_move(origin, dst.resolve()))
+        return f"Moved: {src.name} → {dst.parent.name}/"
+
+    except Exception as e:
+        return f"Could not move: {e}"
+
+
+def copy_file(path: str, name: str = "", destination: str = "") -> str:
+    try:
+        base = _resolve_path(path)
+        src  = (base / name) if name else base
+        dst  = _resolve_path(destination) if destination else None
+
+        if not src.exists():
+            return f"Source not found: {src.name}"
+        if dst is None:
+            return "No destination specified."
+        if not _is_safe_path(src):
+            return f"Access denied (source): {src}"
+        if not _is_safe_path(dst):
+            return f"Access denied (destination): {dst}"
+
+        if dst.is_dir():
+            dst = dst / src.name
+
