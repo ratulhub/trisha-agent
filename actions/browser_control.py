@@ -464,3 +464,47 @@ class _BrowserSession:
         self._context: BrowserContext | None = None
         self._page:    Page           | None = None
 
+    def start(self):
+        if self._thread and self._thread.is_alive():
+            return
+        self._thread = threading.Thread(
+            target=self._run_loop,
+            daemon=True,
+            name=f"BrowserThread-{self.browser_name}",
+        )
+        self._thread.start()
+        self._ready.wait(timeout=20)
+
+    def _run_loop(self):
+        self._loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(self._loop)
+        self._loop.run_until_complete(self._async_init())
+        self._ready.set()
+        self._loop.run_forever()
+
+    async def _async_init(self):
+        self._pw = await async_playwright().start()
+
+    def run(self, coro, timeout: int = 60) -> str:
+        if not self._loop:
+            raise RuntimeError(f"Session for '{self.browser_name}' not started.")
+        future = asyncio.run_coroutine_threadsafe(coro, self._loop)
+        return future.result(timeout=timeout)
+
+    def close(self):
+        if self._loop:
+            asyncio.run_coroutine_threadsafe(self._async_close(), self._loop).result(10)
+
+    async def _async_close(self):
+        if self._context:
+            try:
+                await self._context.close()
+            except Exception:
+                pass
+        if self._pw:
+            try:
+                await self._pw.stop()
+            except Exception:
+                pass
+        self._context = self._page = None
+
