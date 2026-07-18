@@ -709,3 +709,39 @@ _ALIASES = {
     "full_screen":     ("fullscreen", "maximise screen"),
     "show_desktop":    ("minimise everything", "go to desktop"),
     "lock_screen":     ("lock", "lock the pc", "lock computer"),
+    "sleep_display":   ("screen off", "turn off the screen", "display off"),
+    "dark_mode":       ("night mode", "light mode", "toggle theme"),
+    "toggle_wifi":     ("wifi", "wi-fi", "internet off", "internet on"),
+    "task_manager":    ("processes", "task list"),
+    "screenshot":      ("capture screen", "take a screenshot", "snip"),
+    "refresh_page":    ("refresh", "reload page"),
+    "new_tab":         ("open a tab", "open new tab"),
+    "shutdown":        ("power off", "turn off the computer", "switch off the pc"),
+    "restart":         ("reboot", "restart the pc"),
+}
+
+_VALUE_ACTIONS = {"volume_set", "type_text", "press_key", "reload_n",
+                  "scroll_up", "scroll_down"}
+
+
+def _normalise(text: str) -> str:
+    return (text or "").strip().lower().replace("-", "_").replace(" ", "_")
+
+
+def _detect_action(description: str) -> dict:
+    """Resolve a free-text description to an action name, locally.
+
+    Returns {"action": name, "value": ...}; `action` is "" when nothing matched,
+    which the caller turns into a message naming real candidates — one round
+    trip, and only in the case that used to cost one anyway."""
+    raw  = (description or "").strip()
+    norm = _normalise(raw)
+    if not norm:
+        return {"action": "", "value": None}
+
+    known = set(ACTION_MAP) | _VALUE_ACTIONS
+
+    # 1. Already an action name.
+    if norm in known:
+        return {"action": norm, "value": None}
+
