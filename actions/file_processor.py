@@ -75,3 +75,51 @@ def _file_size_str(path: Path) -> str:
     if size < 1024**3:     return f"{size/1024**2:.1f} MB"
     return f"{size/1024**3:.1f} GB"
 
+def _output_path(src: Path, suffix: str, new_ext: str = None) -> Path:
+    ext  = new_ext or src.suffix
+    name = f"{src.stem}_{suffix}{ext}"
+    return src.parent / name
+
+def _process_image(path: Path, action: str, params: dict, speak=None) -> str:
+    try:
+        from PIL import Image
+    except ImportError:
+        return "Pillow is not installed. Run: pip install Pillow"
+
+    action = action or "describe"
+
+    if action in ("describe", "ocr", "analyze", "read", "extract_text"):
+        try:
+            model  = _gemini_client()
+            img    = Image.open(path)
+            prompt = {
+                "describe": "Describe this image in detail.",
+                "ocr":      "Extract all text visible in this image. Return only the text, formatted clearly.",
+                "analyze":  "Analyze this image thoroughly: objects, colors, composition, any text, context.",
+                "read":     "Read all text in this image, preserving structure and formatting.",
+                "extract_text": "Extract all text from this image.",
+            }.get(action, "Describe this image.")
+
+            if params.get("instruction"):
+                prompt = params["instruction"]
+
+            response = model.generate_content([prompt, img])
+            result   = response.text.strip()
+
+            if len(result) > 500 and params.get("save", True):
+                out = _output_path(path, "result", ".txt")
+                out.write_text(result, encoding="utf-8")
+                return f"{result[:300]}...\n\nFull result saved to: {out}"
+            return result
+        except Exception as e:
+            return f"AI image analysis failed: {e}"
+
+    if action == "resize":
+        width  = int(params.get("width",  0))
+        height = int(params.get("height", 0))
+        scale  = float(params.get("scale", 0))
+        try:
+            img = Image.open(path)
+            w, h = img.size
+            if scale:
+                new_size = (int(w * scale), int(h * scale))
