@@ -474,3 +474,42 @@ def computer_control(
       screenshot    — capture screen (safe path only)
       wait          — sleep N seconds
       clear_field   — select-all + delete
+      list_windows  — list open desktop application windows
+      active_window — get currently active / focused window
+      focus_window  — bring window to foreground by title or ID
+      close_window  — gracefully close a window by title or ID
+      screen_find   — AI element finder (returns x,y)
+      screen_click  — AI element finder + click
+      random_data   — generate fake form data
+      user_data     — pull real data from memory
+    """
+    params = parameters or {}
+    action = params.get("action", "").lower().strip()
+
+    if not action:
+        return "No action specified for computer_control."
+
+    if player:
+        player.write_log(f"[Computer] {action}")
+
+    print(f"[ComputerControl] > {action}  {params}")
+
+    try:
+
+        if action in ("list_windows", "windows"):
+            return _list_windows(bool(params.get("include_hidden", False)))
+
+        if action in ("get_active_window", "active_window"):
+            return _get_active_window()
+
+        if action == "close_window":
+            target = params.get("window_id") or params.get("id") or params.get("title", "")
+            return _close_window(str(target))
+
+        if action == "focus_window":
+            target = params.get("window_id") or params.get("id") or params.get("title", "")
+            return _focus_window(str(target))
+
+        if action in ("type", "type_text"):
+            return _type(params.get("text", ""))
+
