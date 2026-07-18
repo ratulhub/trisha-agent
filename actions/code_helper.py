@@ -78,3 +78,48 @@ def _save_file(path: Path, content: str) -> str:
     except Exception as e:
         return f"Could not save: {e}"
 
+
+def _preview(code: str, lines: int = 10) -> str:
+    all_lines = code.splitlines()
+    preview   = "\n".join(all_lines[:lines])
+    suffix    = f"\n... ({len(all_lines) - lines} more lines)" if len(all_lines) > lines else ""
+    return preview + suffix
+
+
+def _has_error(output: str) -> bool:
+    error_signals = ["error", "exception", "traceback", "syntaxerror",
+                     "nameerror", "typeerror", "stderr", "failed", "crash"]
+    return any(s in output.lower() for s in error_signals)
+
+
+def _take_screenshot() -> Path | None:
+    try:
+        import pyautogui
+        screenshot_path = Path.home() / "Desktop" / f"trisha_debug_{int(time.time())}.png"
+        screenshot = pyautogui.screenshot()
+        screenshot.save(str(screenshot_path))
+        print(f"[Code] 📸 Screenshot: {screenshot_path}")
+        return screenshot_path
+    except Exception as e:
+        print(f"[Code] ⚠️ Screenshot failed: {e}")
+        return None
+
+
+def _image_to_base64(path: Path) -> str:
+    import base64
+    return base64.b64encode(path.read_bytes()).decode("utf-8")
+
+
+_VALID_INTENTS = {"write", "edit", "explain", "run", "build", "screen_debug", "optimize"}
+
+
+def _detect_intent(description: str, file_path: str, code: str) -> str:
+    """
+    Language-independent intent detection — NO fixed keyword list.
+    Whatever language the user speaks, the description is classified by
+    Gemini. If the API is unreachable, it falls back to language-agnostic
+    structural hints (does the file exist on disk, was code provided).
+    """
+    desc        = (description or "").strip()
+    file_exists = bool(file_path) and Path(file_path).exists()
+
