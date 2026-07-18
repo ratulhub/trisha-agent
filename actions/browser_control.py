@@ -120,3 +120,55 @@ def _real_profile_dir(browser: str) -> str:
 def _firefox_profile_dir() -> Optional[str]:
     home = Path.home()
 
+    if _OS == "Windows":
+        base = Path(os.environ.get("APPDATA", "")) / "Mozilla" / "Firefox"
+    elif _OS == "Darwin":
+        base = home / "Library" / "Application Support" / "Firefox"
+    else:
+        base = home / ".mozilla" / "firefox"
+
+    ini = base / "profiles.ini"
+    if not ini.exists():
+        return None
+
+    current: dict[str, str] = {}
+    default_path: Optional[str] = None
+
+    for line in ini.read_text(encoding="utf-8", errors="ignore").splitlines():
+        line = line.strip()
+        if line.startswith("["):
+            p = current.get("Path", "")
+            if p and current.get("Default") == "1":
+                is_rel = current.get("IsRelative", "1") == "1"
+                default_path = str(base / p) if is_rel else p
+            current = {}
+        elif "=" in line:
+            k, _, v = line.partition("=")
+            current[k.strip()] = v.strip()
+
+    p = current.get("Path", "")
+    if p and current.get("Default") == "1":
+        is_rel = current.get("IsRelative", "1") == "1"
+        default_path = str(base / p) if is_rel else p
+
+    if default_path and Path(default_path).exists():
+        print(f"[Browser] Firefox real profile: {default_path}")
+        return default_path
+    return None
+
+def _find_opera_windows() -> Optional[str]:
+    local  = os.environ.get("LOCALAPPDATA", "")
+    prog   = os.environ.get("PROGRAMFILES", "")
+    prog86 = os.environ.get("PROGRAMFILES(X86)", "")
+
+    candidates = [
+        Path(local)  / "Programs" / "Opera"    / "opera.exe",
+        Path(local)  / "Programs" / "Opera GX" / "opera.exe",
+        Path(prog)   / "Opera"    / "opera.exe",
+        Path(prog86) / "Opera"    / "opera.exe",
+    ]
+    for p in candidates:
+        if p.exists():
+            print(f"[Browser] Opera found at: {p}")
+            return str(p)
+
