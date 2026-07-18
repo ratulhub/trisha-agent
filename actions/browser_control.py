@@ -848,3 +848,49 @@ class _BrowserSession:
         except Exception as e:
             return f"Reload error: {e}"
 
+    async def close_browser(self) -> str:
+        await self._async_close()
+        return f"{self.browser_name} closed."
+
+class _SessionRegistry:
+    """Manages all active browser sessions."""
+
+    def __init__(self):
+        self._sessions:        dict[str, _BrowserSession] = {}
+        self._active_browser:  str                        = ""
+        self._lock             = threading.Lock()
+        self._last_native_url: str                        = ""
+
+    def has(self, browser_name: str | None = None) -> bool:
+        """Is there an active automation session for this browser (or any)?"""
+        with self._lock:
+            if not browser_name:
+                return bool(self._sessions)
+            name = _ALIASES.get(browser_name.lower().strip(), browser_name.lower().strip())
+            return name in self._sessions
+
+    def note_native_url(self, url: str) -> None:
+        self._last_native_url = url
+
+    def pop_native_url(self) -> str:
+        """Returns the last natively-opened URL once (consumed to avoid repeats)."""
+        url, self._last_native_url = self._last_native_url, ""
+        return url
+
+    def _get_or_create(self, browser_name: str) -> _BrowserSession:
+        with self._lock:
+            if browser_name not in self._sessions:
+                sess = _BrowserSession(browser_name)
+                sess.start()
+                self._sessions[browser_name] = sess
+                print(f"[Registry] New session: {browser_name}")
+            return self._sessions[browser_name]
+
+    def get(self, browser_name: str | None = None) -> _BrowserSession:
+        if not browser_name:
+            browser_name = self._active_browser or _detect_default_browser()
+        browser_name = _ALIASES.get(browser_name.lower().strip(), browser_name.lower().strip())
+        sess = self._get_or_create(browser_name)
+        self._active_browser = browser_name
+        return sess
+
