@@ -86,3 +86,38 @@ class TaskStateEnum(str, enum.Enum):
     FAILED = "FAILED"
     CANCELLED = "CANCELLED"
 
+
+class StepStatusEnum(str, enum.Enum):
+    PENDING = "PENDING"
+    RUNNING = "RUNNING"
+    DONE = "DONE"
+    FAILED = "FAILED"
+    SKIPPED = "SKIPPED"
+
+
+@dataclass
+class EvidenceItem:
+    fact: str
+    source: str = ""
+    confidence: float = 1.0
+    timestamp: float = field(default_factory=time.time)
+
+    def to_dict(self) -> dict:
+        return {
+            "fact": self.fact,
+            "source": self.source,
+            "confidence": self.confidence,
+            "timestamp": self.timestamp,
+        }
+
+
+@dataclass
+class TaskStep:
+    index: int
+    action: str
+    arguments: dict = field(default_factory=dict)
+    rationale: str = ""
+    status: StepStatusEnum = StepStatusEnum.PENDING
+    observation: str = ""
+    retries: int = 0
+
