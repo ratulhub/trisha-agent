@@ -330,3 +330,43 @@ def copy_file(path: str, name: str = "", destination: str = "") -> str:
         if dst.is_dir():
             dst = dst / src.name
 
+        dst.parent.mkdir(parents=True, exist_ok=True)
+
+        if src.is_dir():
+            shutil.copytree(str(src), str(dst))
+        else:
+            shutil.copy2(str(src), str(dst))
+
+        # The undo for a copy is deleting the copy — never the original.
+        _copy = dst.resolve()
+        def _undo_copy():
+            if not _copy.exists():
+                return f"The copy '{_copy.name}' is already gone."
+            if _copy.is_dir():
+                shutil.rmtree(_copy)
+            else:
+                _copy.unlink()
+            return f"Removed the copy in {_copy.parent.name}/."
+        push_undo(f"copied {src.name} to {dst.parent.name}/", _undo_copy)
+
+        return f"Copied: {src.name} → {dst.parent.name}/"
+
+    except Exception as e:
+        return f"Could not copy: {e}"
+
+
+def rename_file(path: str, name: str = "", new_name: str = "") -> str:
+    try:
+        base     = _resolve_path(path)
+        target   = (base / name) if name else base
+        if not _is_safe_path(target):
+            return f"Access denied: {target}"
+        if not target.exists():
+            return f"Not found: {target.name}"
+        if not new_name:
+            return "No new name provided."
+
+        new_path = target.parent / new_name
+        if new_path.exists():
+            return f"A file named '{new_name}' already exists here."
+
