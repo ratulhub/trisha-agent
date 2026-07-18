@@ -412,3 +412,48 @@ def cut():
     if _OS == "Darwin": pyautogui.hotkey("command", "x")
     else:               pyautogui.hotkey("ctrl", "x")
 
+def undo():
+    if _OS == "Darwin": pyautogui.hotkey("command", "z")
+    else:               pyautogui.hotkey("ctrl", "z")
+
+def redo():
+    if _OS == "Darwin": pyautogui.hotkey("command", "shift", "z")
+    else:               pyautogui.hotkey("ctrl", "y")
+
+def select_all():
+    if _OS == "Darwin": pyautogui.hotkey("command", "a")
+    else:               pyautogui.hotkey("ctrl", "a")
+
+def save_file():
+    if _OS == "Darwin": pyautogui.hotkey("command", "s")
+    else:               pyautogui.hotkey("ctrl", "s")
+
+def press_enter():   pyautogui.press("enter")
+def press_escape():  pyautogui.press("escape")
+def press_key(key: str): pyautogui.press(key)
+
+def type_text(text: str, press_enter_after: bool = False):
+    if not text:
+        return
+    if _PYPERCLIP:
+        pyperclip.copy(str(text))
+        time.sleep(0.15)
+        paste()
+    else:
+        pyautogui.write(str(text), interval=0.03)
+    if press_enter_after:
+        time.sleep(0.1)
+        pyautogui.press("enter")
+
+def take_screenshot():
+    if _OS == "Windows":
+        pyautogui.hotkey("win", "shift", "s")
+    elif _OS == "Darwin":
+        pyautogui.hotkey("command", "shift", "3")
+    else:
+        for cmd in [["scrot"], ["gnome-screenshot"], ["import", "-window", "root", "screenshot.png"]]:
+            if subprocess.run(["which", cmd[0]], capture_output=True).returncode == 0:
+                subprocess.Popen(cmd)
+                return
+        pyautogui.hotkey("ctrl", "print_screen")
+
