@@ -203,3 +203,47 @@ def _process_pdf(path: Path, action: str, params: dict, speak=None) -> str:
             out.write_text(text, encoding="utf-8")
             return f"Text extracted ({len(text)} chars). Saved: {out.name}"
 
+        prompt_map = {
+            "summarize":      f"Summarize this PDF document concisely:\n\n{text}",
+            "analyze":        f"Analyze this document thoroughly:\n\n{text}",
+            "translate_hint": f"What language is this document in and what does it say? Summarize:\n\n{text}",
+            "reformat":       f"Reformat this text cleanly with proper structure:\n\n{text}",
+        }
+        try:
+            model    = _gemini_client()
+            response = model.generate_content(prompt_map.get(action, f"Analyze:\n\n{text}"))
+            result   = response.text.strip()
+            if len(result) > 600 and params.get("save", True):
+                out = _output_path(path, action, ".txt")
+                out.write_text(result, encoding="utf-8")
+                return f"{result[:400]}...\n\nFull result saved: {out.name}"
+            return result
+        except Exception as e:
+            return f"AI analysis failed: {e}"
+
+    if action == "info":
+        try:
+            import pdfplumber
+            with pdfplumber.open(path) as pdf:
+                pages = len(pdf.pages)
+            return f"PDF: {pages} pages, size: {_file_size_str(path)}"
+        except Exception:
+            return f"PDF size: {_file_size_str(path)}"
+
+    if action == "to_word":
+        text = _extract_pdf_text()
+        if not text:
+            return "Could not extract text to convert."
+        try:
+            from docx import Document
+            doc  = Document()
+            doc.add_heading(path.stem, 0)
+            for para in text.split("\n\n"):
+                if para.strip():
+                    doc.add_paragraph(para.strip())
+            out = _output_path(path, "converted", ".docx")
+            doc.save(out)
+            return f"Converted to Word document. Saved: {out.name}"
+        except ImportError:
+            return "python-docx not installed. Run: pip install python-docx"
+
