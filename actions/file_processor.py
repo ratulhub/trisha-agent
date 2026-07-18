@@ -452,3 +452,46 @@ def _process_json(path: Path, action: str, params: dict, speak=None) -> str:
 
     return _process_json(path, "analyze", {"instruction": action})
 
+def _process_code(path: Path, action: str, params: dict, speak=None) -> str:
+    action  = action or "explain"
+    content = path.read_text(encoding="utf-8", errors="ignore")
+    ext     = path.suffix.lstrip(".")
+
+    if action == "run":
+        if ext == "py":
+            try:
+                result = subprocess.run(
+                    ["python", str(path)],
+                    capture_output=True, text=True, timeout=30
+                )
+                out = result.stdout or result.stderr
+                return f"Output:\n{out[:2000]}" if out else "No output."
+            except subprocess.TimeoutExpired:
+                return "Execution timed out (30s)."
+            except Exception as e:
+                return f"Run failed: {e}"
+        return f"Direct execution not supported for .{ext} files."
+
+    if action == "info":
+        lines = content.count("\n")
+        words = len(content.split())
+        return f"Code file: {lines} lines, {words} words, {_file_size_str(path)}"
+
+    prompt_map = {
+        "explain":   f"Explain this {ext} code clearly:\n\n```{ext}\n{content[:30000]}\n```",
+        "review":    f"Review this {ext} code for bugs, issues, and improvements:\n\n```{ext}\n{content[:30000]}\n```",
+        "fix":       f"Fix any bugs in this {ext} code and return the corrected version:\n\n```{ext}\n{content[:30000]}\n```",
+        "optimize":  f"Optimize this {ext} code for performance and readability:\n\n```{ext}\n{content[:30000]}\n```",
+        "document":  f"Add proper documentation/comments to this {ext} code:\n\n```{ext}\n{content[:30000]}\n```",
+        "summarize": f"Summarize what this {ext} code does:\n\n```{ext}\n{content[:30000]}\n```",
+        "test":      f"Write unit tests for this {ext} code:\n\n```{ext}\n{content[:30000]}\n```",
+    }
+
+    instruction = params.get("instruction", "")
+    if action not in prompt_map:
+        prompt = f"{action}\n\n```{ext}\n{content[:30000]}\n```"
+        if instruction:
+            prompt = f"{instruction}\n\n```{ext}\n{content[:30000]}\n```"
+    else:
+        prompt = prompt_map[action]
+
