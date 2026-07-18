@@ -129,3 +129,46 @@ Allowed modules ONLY:
 - time.sleep
 {os_specific}
 
+Hard rules:
+- NO file deletion (no unlink, no rmtree, no remove)
+- NO subprocess calls
+- NO exec() or eval() inside the code
+- NO import statements (modules are pre-injected)
+- NO file write operations except explicitly requested
+- If task cannot be done safely with these tools, output exactly: UNSAFE
+
+Output ONLY the Python code. No explanation, no markdown, no backticks.
+
+Task: {task}"""
+
+    try:
+        response = _client.models.generate_content(model="models/gemini-3.5-flash-lite", contents=prompt)
+        code = response.text.strip()
+        if code.startswith("```"):
+            lines = code.split("\n")
+            code  = "\n".join(lines[1:-1]).strip()
+        return code
+    except Exception as e:
+        return f"ERROR: {e}"
+
+def set_wallpaper(image_path: str) -> str:
+    path = Path(image_path).expanduser().resolve()
+    if not path.exists():
+        return f"Image not found: {image_path}"
+    if path.suffix.lower() not in {".jpg", ".jpeg", ".png", ".bmp", ".webp"}:
+        return f"Unsupported format: {path.suffix}. Use jpg, png, bmp or webp."
+
+    try:
+        if _OS == "Windows":
+            import ctypes
+            if path.suffix.lower() in {".webp", ".png"}:
+                try:
+                    from PIL import Image
+                    bmp_path = Path(tempfile.mktemp(suffix=".bmp"))
+                    Image.open(path).convert("RGB").save(bmp_path, "BMP")
+                    path = bmp_path
+                except ImportError:
+                    pass 
+            ctypes.windll.user32.SystemParametersInfoW(20, 0, str(path), 3)
+            return f"Wallpaper set: {path.name}"
+
