@@ -297,3 +297,46 @@ def _resolve_browser(name: str) -> dict | None:
             "firefox": ["Firefox.app"],
             "opera":   ["Opera.app", "Opera GX.app"],
             "brave":   ["Brave Browser.app"],
+            "vivaldi": ["Vivaldi.app"],
+        }
+        for app in app_names.get(name, []):
+            app_dir = Path("/Applications") / app / "Contents" / "MacOS"
+            if app_dir.exists():
+                found_bins = list(app_dir.iterdir())
+                if found_bins:
+                    exe = str(found_bins[0])
+                    break
+
+    if not exe and _OS == "Windows" and not channel:
+        exe = _find_exe_windows(name)
+
+    return {"engine": engine, "exe": exe, "channel": channel}
+
+
+def _detect_default_browser() -> str:
+    try:
+        if _OS == "Windows":
+            import winreg
+            k = winreg.OpenKey(
+                winreg.HKEY_CURRENT_USER,
+                r"Software\Microsoft\Windows\Shell\Associations"
+                r"\UrlAssociations\http\UserChoice",
+            )
+            prog_id = winreg.QueryValueEx(k, "ProgId")[0].lower()
+            winreg.CloseKey(k)
+            for kw in ("edge", "firefox", "opera", "brave", "vivaldi", "chrome"):
+                if kw in prog_id:
+                    return kw
+        elif _OS == "Darwin":
+            out = subprocess.run(
+                ["defaults", "read",
+                 "com.apple.LaunchServices/com.apple.launchservices.secure",
+                 "LSHandlers"],
+                capture_output=True, text=True, timeout=5,
+            ).stdout.lower()
+            for kw in ("firefox", "opera", "brave", "vivaldi", "safari", "chrome", "edge"):
+                if kw in out:
+                    return kw
+        elif _OS == "Linux":
+            out = subprocess.run(
+                ["xdg-settings", "get", "default-web-browser"],
