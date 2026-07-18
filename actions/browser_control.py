@@ -508,3 +508,52 @@ class _BrowserSession:
                 pass
         self._context = self._page = None
 
+    async def _adopt_page(self) -> Page:
+        """
+        launch_persistent_context already opens a starting tab.
+        Instead of opening a new blank tab (about:blank), it adopts that tab —
+        so the user never sees an extra blank tab.
+        """
+        await asyncio.sleep(0.3)
+        pages = self._context.pages
+        return pages[0] if pages else await self._context.new_page()
+
+    async def _launch(self):
+        """
+        Launches the browser with the real user profile.
+        Does nothing if the context is already open.
+        """
+        if self._context is not None:
+            return
+
+        if self._spec is None:
+            raise RuntimeError(
+                f"'{self.browser_name}' bu platformda ({_OS}) desteklenmiyor."
+            )
+
+        engine_name = self._spec["engine"]
+        exe         = self._spec["exe"]
+        channel     = self._spec["channel"]
+        engine_obj  = getattr(self._pw, engine_name)
+
+        if engine_name == "firefox":
+            profile = _firefox_profile_dir() or str(
+                Path.home() / ".trisha_profiles" / "firefox"
+            )
+            kwargs: dict = {
+                "headless":    False,
+                "slow_mo":     0,
+                "viewport":    None,
+                "no_viewport": True,
+                "timeout":     25_000,
+            }
+            if exe:
+                kwargs["executable_path"] = exe
+            try:
+                self._context = await engine_obj.launch_persistent_context(profile, **kwargs)
+            except Exception as e:
+                print(f"[Browser] Firefox real profile failed ({e}), using TRISHA profile")
+                trisha = str(Path.home() / ".trisha_profiles" / "firefox_trisha")
+                Path(trisha).mkdir(parents=True, exist_ok=True)
+                self._context = await engine_obj.launch_persistent_context(trisha, **kwargs)
+
