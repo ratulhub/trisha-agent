@@ -370,3 +370,55 @@ def rename_file(path: str, name: str = "", new_name: str = "") -> str:
         if new_path.exists():
             return f"A file named '{new_name}' already exists here."
 
+        old_path = target.resolve()
+        target.rename(new_path)
+        push_undo(f"renamed {old_path.name} to {new_name}",
+                  _undo_move(old_path, new_path.resolve()))
+        return f"Renamed: {target.name} → {new_name}"
+
+    except Exception as e:
+        return f"Could not rename: {e}"
+
+
+def read_file(path: str, name: str = "", max_chars: int = 4000) -> str:
+    try:
+        base   = _resolve_path(path)
+        target = (base / name) if name else base
+        if not _is_safe_path(target):
+            return f"Access denied: {target}"
+        if not target.exists():
+            return f"File not found: {target.name}"
+        if not target.is_file():
+            return f"Not a file: {target.name}"
+
+        content = target.read_text(encoding="utf-8", errors="ignore")
+        if len(content) > max_chars:
+            content = content[:max_chars] + f"\n\n[Truncated — {len(content)} total chars]"
+        return content
+
+    except Exception as e:
+        return f"Could not read file: {e}"
+
+
+def write_file(path: str, name: str = "", content: str = "",
+               append: bool = False) -> str:
+    try:
+        base   = _resolve_path(path)
+        target = (base / name) if name else base
+        if not _is_safe_path(target):
+            return f"Access denied: {target}"
+        target.parent.mkdir(parents=True, exist_ok=True)
+
+        # Snapshot before writing. None means "did not exist", which is a
+        # different undo (delete it) from "existed and had this in it".
+        previous: str | None = None
+        undoable = True
+        if target.exists():
+            try:
+                if target.stat().st_size > _UNDO_CONTENT_LIMIT:
+                    undoable = False       # too large to hold in memory
+                else:
+                    previous = target.read_text(encoding="utf-8", errors="ignore")
+            except Exception:
+                undoable = False           # binary, locked, unreadable
+
