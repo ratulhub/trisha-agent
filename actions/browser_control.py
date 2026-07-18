@@ -688,3 +688,40 @@ class _BrowserSession:
         except Exception as e:
             return f"Click error: {e}"
 
+    async def type_text(self, selector: str = None, text: str = "",
+                        clear_first: bool = True) -> str:
+        page = await self._get_page()
+        try:
+            el = page.locator(selector).first if selector else page.locator(":focus")
+            if clear_first:
+                await el.clear()
+            await el.type(text, delay=50)
+            return "Text typed."
+        except Exception as e:
+            return f"Type error: {e}"
+
+    async def scroll(self, direction: str = "down", amount: int = 500) -> str:
+        page = await self._get_page()
+        try:
+            y = amount if direction == "down" else -amount
+            await page.mouse.wheel(0, y)
+            return f"Scrolled {direction}."
+        except Exception as e:
+            return f"Scroll error: {e}"
+
+    async def press(self, key: str) -> str:
+        page = await self._get_page()
+        try:
+            await page.keyboard.press(key)
+            return f"Pressed: {key}"
+        except Exception as e:
+            return f"Key error: {e}"
+
+    async def get_text(self) -> str:
+        page = await self._get_page()
+        try:
+            text = await page.inner_text("body")
+            return text[:4_000]
+        except Exception as e:
+            return f"Could not get page text: {e}"
+
