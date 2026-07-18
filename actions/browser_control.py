@@ -1200,3 +1200,45 @@ def browser_control(
             return result
         return "Please specify a 'url' to extract information from."
 
+    if action == "research_site":
+        url = params.get("url", "").strip()
+        topic = (params.get("topic") or params.get("query", "")).strip()
+        max_depth = int(params.get("max_depth", 2))
+        max_pages = int(params.get("max_pages", 5))
+        if not url:
+            return "Please provide a 'url' for research_site."
+        active_sess = _registry.get(browser) if _registry.has(browser) else None
+        result = research_site_crawl(
+            url=url,
+            topic=topic,
+            max_depth=max_depth,
+            max_pages=max_pages,
+            browser_sess=active_sess,
+        )
+        _log(player, result)
+        return result
+
+    # ── Navigation is ALWAYS native ──────────────────────────────────────────
+    # go_to / search / new_tab open the site in the user's own browser —
+    # their own profile, logged-in accounts and start page; exactly as if the
+    # user had opened it themselves. A controlled window with about:blank never
+    # opens here. The only exception: if an automation flow is already running,
+    # navigation continues in that window (so multi-step tasks aren't split).
+    if action in ("go_to", "search", "new_tab"):
+        if _registry.has(browser):
+            sess = _registry.get(browser)
+            try:
+                if action == "search":
+                    result = sess.run(sess.search(params.get("query", ""),
+                                                  params.get("engine", "google")))
+                elif action == "new_tab":
+                    result = sess.run(sess.new_tab(params.get("url", "")))
+                else:
+                    result = sess.run(sess.go_to(params.get("url", "")))
+            except concurrent.futures.TimeoutError:
+                result = f"Browser action '{action}' timed out (60s)."
+            except Exception as e:
+                result = f"Browser error ({action}): {e}"
+            _log(player, result)
+            return result
+
