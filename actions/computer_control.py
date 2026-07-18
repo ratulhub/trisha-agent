@@ -259,3 +259,45 @@ def _clipboard_paste(text: str) -> str:
         return f"Pasted: {text[:60]}{'…' if len(text) > 60 else ''}"
     return "Clipboard not available"
 
+
+def _screenshot(save_path: str | None = None) -> str:
+    _require_pyautogui()
+    path = _safe_screenshot_path(save_path)
+    img  = pyautogui.screenshot()
+    img.save(str(path))
+    return f"Screenshot saved: {path}"
+
+
+def _clear_field() -> str:
+    _require_pyautogui()
+    select_key = "command" if _get_os() == "mac" else "ctrl"
+    pyautogui.hotkey(select_key, "a")
+    time.sleep(0.1)
+    pyautogui.press("delete")
+    return "Field cleared"
+
+def _list_windows(include_hidden: bool = False) -> str:
+    if not _PROVIDER_AVAILABLE:
+        return "Provider not available for list_windows."
+    try:
+        provider = get_computer_provider()
+        windows = provider.list_windows()
+        if not windows:
+            return "No open windows found."
+        lines = [f"Open Windows ({len(windows)}):"]
+        for w in windows:
+            state_val = w.state.value if hasattr(w.state, 'value') else str(w.state)
+            active_marker = " *ACTIVE*" if w.is_active else ""
+            app_info = f" ({w.app_name})" if w.app_name else ""
+            lines.append(f"- ID: {w.id} | Title: \"{w.title}\"{app_info} [{state_val}]{active_marker}")
+        return "\n".join(lines)
+    except Exception as e:
+        return f"list_windows failed: {e}"
+
+def _get_active_window() -> str:
+    if not _PROVIDER_AVAILABLE:
+        return "Provider not available for get_active_window."
+    try:
+        provider = get_computer_provider()
+        win = provider.get_active_window()
+        if not win:
