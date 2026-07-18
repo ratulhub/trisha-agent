@@ -158,3 +158,47 @@ def filesystem_agent(parameters: dict = None, player=None) -> str:
             if not duplicates:
                 return "No duplicates found."
 
+            lines = [f"Found {len(duplicates)} groups of duplicate files:"]
+            for i, group in enumerate(duplicates[:20]):
+                lines.append(f"\nGroup {i+1} ({group[0].size_bytes} bytes each):")
+                for node in group:
+                    lines.append(f"  - `{node.path}`")
+            if len(duplicates) > 20:
+                lines.append(f"\n... and {len(duplicates) - 20} more groups.")
+            return "\n".join(lines)
+
+    # ── Archive Operations ────────────────────────────────────────────────────
+    elif action in ("compress_archive", "compress", "zip"):
+        sources = params.get("sources") or params.get("source") or params.get("files") or []
+        if isinstance(sources, str):
+            sources = [s.strip() for s in sources.split(",") if s.strip()]
+        dest = params.get("destination") or params.get("dest_archive") or params.get("archive_path") or ""
+        fmt = params.get("format", "zip")
+
+        if not sources or not dest:
+            return "Error: 'sources' and 'destination' are required for compress_archive."
+
+        try:
+            created = fs.compress_archive(sources, dest, format=fmt)
+            return f"Successfully created archive: {created}"
+        except Exception as e:
+            return f"Error compressing archive: {e}"
+
+    elif action in ("extract_archive", "extract", "unzip"):
+        arch_path = params.get("archive_path") or params.get("source") or ""
+        dest_dir = params.get("destination") or params.get("dest_dir") or params.get("directory") or ""
+
+        if not arch_path or not dest_dir:
+            return "Error: 'archive_path' and 'destination' are required for extract_archive."
+
+        try:
+            extracted_to = fs.extract_archive(arch_path, dest_dir)
+            return f"Successfully extracted archive to: {extracted_to}"
+        except Exception as e:
+            return f"Error extracting archive: {e}"
+
+    elif action in ("inspect_archive", "view_archive", "list_archive"):
+        arch_path = params.get("archive_path") or params.get("source") or ""
+        if not arch_path:
+            return "Error: 'archive_path' is required for inspect_archive."
+
