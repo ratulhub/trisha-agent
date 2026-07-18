@@ -1060,3 +1060,46 @@ def research_site_crawl(
     collected_evidence = []
     links_queue = [(start_url, 0, 100)]
 
+    while links_queue and len(visited) < max_pages:
+        links_queue.sort(key=lambda x: x[2], reverse=True)
+        curr_url, depth, score = links_queue.pop(0)
+
+        if curr_url in visited:
+            continue
+        visited.add(curr_url)
+
+        final_url, html = "", ""
+        if browser_sess and curr_url == start_url:
+            try:
+                final_url = browser_sess.run(browser_sess.get_url())
+                if not final_url or "about:blank" in final_url:
+                    browser_sess.run(browser_sess.go_to(curr_url))
+                html = browser_sess.run(browser_sess._page.content())
+                final_url = curr_url
+            except Exception:
+                pass
+
+        if not html:
+            final_url, html = _fetch_page_text(curr_url)
+
+        if not html:
+            continue
+
+        extracted = _clean_html_to_sections(html, query=topic, max_chars=2500)
+        collected_evidence.append({
+            "url": final_url or curr_url,
+            "depth": depth,
+            "score": score,
+            "content": extracted,
+        })
+
+        if depth < max_depth:
+            soup = BeautifulSoup(html, "html.parser")
+            for a in soup.find_all("a", href=True):
+                href = a["href"].strip()
+                if not href or href.startswith(("#", "javascript:", "mailto:", "tel:")):
+                    continue
+                full_link = urllib.parse.urljoin(curr_url, href)
+                parsed_link = urllib.parse.urlparse(full_link)
+                link_domain = parsed_link.netloc.lower()
+
