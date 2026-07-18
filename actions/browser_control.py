@@ -340,3 +340,48 @@ def _detect_default_browser() -> str:
         elif _OS == "Linux":
             out = subprocess.run(
                 ["xdg-settings", "get", "default-web-browser"],
+                capture_output=True, text=True, timeout=5,
+            ).stdout.lower()
+            for kw in ("firefox", "opera", "brave", "vivaldi", "chrome", "edge"):
+                if kw in out:
+                    return kw
+    except Exception:
+        pass
+    return "chrome"
+
+
+_SEARCH_ENGINES: dict[str, str] = {
+    "google":     "https://www.google.com/search?q=",
+    "bing":       "https://www.bing.com/search?q=",
+    "duckduckgo": "https://duckduckgo.com/?q=",
+    "yandex":     "https://yandex.com/search/?text=",
+}
+
+_MAC_APP_NAMES: dict[str, str] = {
+    "chrome":  "Google Chrome",
+    "edge":    "Microsoft Edge",
+    "firefox": "Firefox",
+    "opera":   "Opera",
+    "operagx": "Opera GX",
+    "brave":   "Brave Browser",
+    "vivaldi": "Vivaldi",
+    "safari":  "Safari",
+}
+
+# Windows registry lookup names for browsers whose spec has no explicit binary
+_WIN_EXE_HINTS: dict[str, str] = {"chrome": "chrome", "edge": "msedge"}
+
+
+def _open_native(url: str, browser_name: Optional[str]) -> str:
+    """
+    Opens the user's REAL browser normally — with their own profile,
+    logged-in accounts and extensions. No automation attaches, so an
+    about:blank tab or a blank profile NEVER shows up.
+    If url is empty the browser starts with no URL (its own start page /
+    session restore) — exactly as if the user had opened it themselves.
+    Works on all three of Windows / macOS / Linux.
+    """
+    url = _normalize_url(url) if url and url.strip() else ""
+    if url == "about:blank":
+        url = ""
+
