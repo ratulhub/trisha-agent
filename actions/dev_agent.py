@@ -589,3 +589,46 @@ def dev_agent(
     project_name = p.get("project_name", "").strip()
     timeout      = int(p.get("timeout", 30))
 
+    if not description:
+        return "Please describe the project you want me to build, sir."
+
+    return _build_project(
+        description  = description,
+        language     = language,
+        project_name = project_name,
+        timeout      = timeout,
+        speak        = speak,
+        player       = player,
+    )
+
+
+# ── Tool declaration (auto-discovered by core/action_loader.py) ──────────────
+TOOL = {
+    "name": "dev_agent",
+    "description": "Builds complete multi-file projects from scratch: plans, writes files, installs deps, opens VSCode, runs and fixes errors.",
+    "parameters": {
+        "type": "OBJECT",
+        "properties": {
+            "description": {
+                "type": "STRING",
+                "description": "What the project should do"
+            },
+            "language": {
+                "type": "STRING",
+                "description": "Programming language (default: python)"
+            },
+            "project_name": {
+                "type": "STRING",
+                "description": "Optional project folder name"
+            },
+            "timeout": {
+                "type": "INTEGER",
+                "description": "Run timeout in seconds (default: 30)"
+            }
+        },
+        "required": [
+            "description"
+        ]
+    },
+    "handler": dev_agent,
+}
