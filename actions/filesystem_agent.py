@@ -117,3 +117,44 @@ def filesystem_agent(parameters: dict = None, player=None) -> str:
             return "Error: 'query' parameter is required for search_everything."
         return search_everything_router(query, root_dir=params.get("directory"))
 
+    try:
+        fs = provider.filesystem
+    except (NotImplementedError, AttributeError):
+        return "Error: Filesystem operations are not fully supported on this OS yet."
+
+    # ── Search Actions ────────────────────────────────────────────────────────
+    if action in ("find_file", "search_metadata", "search_content", "find_duplicates"):
+        directory = params.get("directory", "")
+        if not directory:
+            return f"Error: 'directory' is required for '{action}' action."
+        if not os.path.isdir(directory):
+            return f"Error: Directory '{directory}' does not exist or is inaccessible."
+
+        if action == "find_file":
+            pattern = params.get("pattern", "*")
+            recursive = params.get("recursive", True)
+            results = fs.search_by_name(directory, pattern, recursive)
+            return format_nodes(results)
+
+        elif action == "search_metadata":
+            results = fs.search_by_metadata(
+                directory,
+                min_size=params.get("min_size"),
+                max_size=params.get("max_size"),
+                modified_after=params.get("modified_after"),
+                modified_before=params.get("modified_before")
+            )
+            return format_nodes(results)
+
+        elif action == "search_content":
+            text_query = params.get("text_query")
+            if not text_query:
+                return "Error: 'text_query' is required for search_content action."
+            results = fs.search_content(directory, text_query, params.get("extensions"))
+            return format_nodes(results)
+
+        elif action == "find_duplicates":
+            duplicates = fs.find_duplicates(directory, params.get("extensions"))
+            if not duplicates:
+                return "No duplicates found."
+
