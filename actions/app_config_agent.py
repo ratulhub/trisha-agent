@@ -88,3 +88,51 @@ def app_config_agent(parameters: dict = None, player=None) -> str:
     key = params.get("key")
     value = params.get("value")
 
+    if not app:
+        return "Error: Application name required (vscode, cursor)."
+
+    # Safely cast string value to intrinsic type if applicable
+    if isinstance(value, str):
+        if value.lower() == 'true':
+            value = True
+        elif value.lower() == 'false':
+            value = False
+        elif value.isdigit():
+            value = int(value)
+        else:
+            try:
+                # floats
+                value = float(value)
+            except ValueError:
+                pass
+
+    if app in ("vscode", "code"):
+        return configure_vscode(key, value)
+    elif app in ("cursor"):
+        return configure_cursor(key, value)
+    else:
+        return f"Unsupported application for automated configuration: {app}"
+
+TOOL = {
+    "name": "app_config_agent",
+    "description": "Configure local application settings automatically (e.g. VS Code, Cursor). Changes preferences like themes, fonts, browser download paths, etc.",
+    "parameters": {
+        "type": "OBJECT",
+        "properties": {
+            "application": {
+                "type": "STRING",
+                "description": "The application to configure: vscode, cursor"
+            },
+            "key": {
+                "type": "STRING",
+                "description": "The settings key to change (e.g., 'workbench.colorTheme')"
+            },
+            "value": {
+                "type": "STRING",
+                "description": "The new value to set it to (e.g., 'Default Dark+', 'true')"
+            }
+        },
+        "required": ["application", "key", "value"]
+    },
+    "handler": app_config_agent,
+}
