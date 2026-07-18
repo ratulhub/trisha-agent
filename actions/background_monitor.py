@@ -114,3 +114,46 @@ def check_all() -> list[str]:
     alerts  = []
     changed = False
 
+    for slug, data in monitors.items():
+        if data.get("last_check") == today:
+            continue                     # already checked today
+
+        topic = data.get("topic", slug)
+        try:
+            results = _ddg_news(topic, max_results=5)
+            if not results:
+                monitors[slug]["last_check"] = today
+                changed = True
+                continue
+
+            top   = results[0]
+            title = top.get("title", "").strip()
+            if not title:
+                continue
+
+            h = _title_hash(title)
+            monitors[slug]["last_check"] = today
+            changed = True
+
+            if h == data.get("last_hash"):
+                continue                 # same headline as last check — no alert
+
+            monitors[slug]["last_hash"] = h
+
+            snippet = top.get("snippet", "")[:150]
+            source  = top.get("source", "")
+            parts   = [f"[MONITOR_ALERT] {topic}", f"Headline: {title}"]
+            if snippet:
+                parts.append(snippet)
+            if source:
+                parts.append(f"Source: {source}")
+            alerts.append("\n".join(parts))
+            print(f"[Monitor] 🔔 New headline for '{topic}': {title[:60]}")
+
+        except Exception as e:
+            print(f"[Monitor] ⚠️ Check failed for '{topic}': {e}")
+
+    if changed:
+        _save(monitors)
+
+    return alerts
