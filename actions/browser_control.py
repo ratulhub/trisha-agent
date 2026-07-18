@@ -637,3 +637,54 @@ class _BrowserSession:
             await asyncio.sleep(0.2)
         return self._page
 
+    async def go_to(self, url: str) -> str:
+
+        url      = _normalize_url(url)
+        page     = await self._get_page()
+        prev_url = page.url
+
+        async def _do_goto(p: Page) -> str:
+            """Attempt navigation and return the resulting URL (may still be blank)."""
+            try:
+                await p.goto(url, wait_until="domcontentloaded", timeout=30_000)
+                await asyncio.sleep(0.3)
+            except PlaywrightTimeout:
+                pass   # page may have partially loaded — check URL below
+            except Exception as e:
+                print(f"[Browser] goto exception (non-fatal): {e}")
+            return p.url
+
+        result_url = await _do_goto(page)
+
+        if result_url in ("about:blank", "", None, prev_url) and prev_url in ("about:blank", "", None):
+            print(f"[Browser] Still blank after goto — retrying on new tab: {url}")
+            try:
+                new_page   = await self._context.new_page()
+                self._page = new_page
+                result_url = await _do_goto(new_page)
+            except Exception as e:
+                print(f"[Browser] New-tab retry failed: {e}")
+
+        if result_url and result_url not in ("about:blank", "", None):
+            return f"Opened: {result_url}"
+        return f"Could not open: {url}"
+
+    async def search(self, query: str, engine: str = "google") -> str:
+        base = _SEARCH_ENGINES.get(engine.lower(), _SEARCH_ENGINES["google"])
+        return await self.go_to(base + query.replace(" ", "+"))
+
+    async def click(self, selector: str = None, text: str = None) -> str:
+        page = await self._get_page()
+        try:
+            if text:
+                await page.get_by_text(text, exact=False).first.click(timeout=8_000)
+                return f"Clicked text: '{text}'"
+            if selector:
+                await page.click(selector, timeout=8_000)
+                return f"Clicked selector: {selector}"
+            return "No selector or text provided."
+        except PlaywrightTimeout:
+            return "Element not found (timeout)."
+        except Exception as e:
+            return f"Click error: {e}"
+
