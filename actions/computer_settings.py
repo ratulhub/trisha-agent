@@ -582,3 +582,46 @@ def restart_computer():
     else:
         subprocess.run(["systemctl", "reboot"], capture_output=True)
 
+def shutdown_computer():
+    if _OS == "Windows":
+        subprocess.run(["shutdown", "/s", "/t", "10"], capture_output=True)
+    elif _OS == "Darwin":
+        subprocess.run(["osascript", "-e",
+            'tell application "System Events" to shut down'],
+            capture_output=True)
+    else:
+        subprocess.run(["systemctl", "poweroff"], capture_output=True)
+
+ACTION_MAP: dict[str, callable] = {
+    "volume_up":           volume_up,
+    "volume_down":         volume_down,
+    "mute":                volume_mute,
+    "unmute":              volume_mute,
+    "toggle_mute":         volume_mute,
+    "brightness_up":       brightness_up,
+    "brightness_down":     brightness_down,
+    "sleep_display":       sleep_display,
+    "screen_off":          sleep_display,
+    "pause_video":         pause_video,
+    "play_pause":          pause_video,
+    "close_app":           close_app,
+    "close_window":        close_window,
+    "full_screen":         full_screen,
+    "fullscreen":          full_screen,
+    "minimize":            minimize_window,
+    "maximize":            maximize_window,
+    "snap_left":           snap_left,
+    "snap_right":          snap_right,
+    "switch_window":       switch_window,
+    "show_desktop":        show_desktop,
+    "task_manager":        open_task_manager,
+    "focus_search":        focus_search,
+    "refresh_page":        refresh_page,
+    "reload":              refresh_page,
+    "close_tab":           close_tab,
+    "new_tab":             new_tab,
+    "next_tab":            next_tab,
+    "prev_tab":            prev_tab,
+    "go_back":             go_back,
+    "go_forward":          go_forward,
+    "zoom_in":             zoom_in,
