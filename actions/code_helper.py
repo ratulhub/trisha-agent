@@ -123,3 +123,43 @@ def _detect_intent(description: str, file_path: str, code: str) -> str:
     desc        = (description or "").strip()
     file_exists = bool(file_path) and Path(file_path).exists()
 
+    if desc:
+        try:
+            ctx = []
+            if file_path:
+                ctx.append(f"a file path is provided (exists on disk: {file_exists})")
+            if code:
+                ctx.append("an inline code snippet is provided")
+            prompt = (
+                "Classify a coding assistant request into exactly ONE intent word.\n"
+                "The request may be written in ANY language.\n\n"
+                f"Request: {desc}\n"
+                + (f"Context: {'; '.join(ctx)}\n" if ctx else "")
+                + "\nIntents:\n"
+                "  write        = create new code from scratch\n"
+                "  edit         = modify an existing file\n"
+                "  explain      = describe what given code/file does\n"
+                "  run          = execute an existing file\n"
+                "  build        = write code, run it, and iterate until it works\n"
+                "  screen_debug = analyze an error currently visible on the user's screen\n"
+                "  optimize     = refactor / clean up / speed up existing code\n\n"
+                "Reply with ONLY the intent word, nothing else."
+            )
+            ans = _get_gemini().generate_content(prompt).text.strip().lower()
+            ans = ans.strip("`'\". \n")
+            if ans in _VALID_INTENTS:
+                return ans
+        except Exception as e:
+            print(f"[Code] Intent classification failed ({e}) — structural fallback")
+
+    # Structural fallback — not tied to any language
+    if file_exists:
+        return "edit" if desc else "explain"
+    if code:
+        return "explain"
+    return "write"
+
+def _write(description: str, language: str, output_path: str, player=None) -> tuple[str, Path]:
+    lang  = language or "python"
+    model = _get_gemini()
+
