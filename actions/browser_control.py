@@ -805,3 +805,46 @@ class _BrowserSession:
             return await self.go_to(url)
         return "New tab opened."
 
+    async def close_tab(self) -> str:
+        page = self._page
+        if page and not page.is_closed():
+            ctx   = page.context
+            await page.close()
+            pages = ctx.pages
+            self._page = pages[-1] if pages else None
+            return "Tab closed."
+        return "No active tab to close."
+
+    async def screenshot(self, path: str = None) -> str:
+        page = await self._get_page()
+        try:
+            save_path = path or str(Path.home() / "Desktop" / "trisha_screenshot.png")
+            await page.screenshot(path=save_path, full_page=False)
+            return f"Screenshot saved: {save_path}"
+        except Exception as e:
+            return f"Screenshot error: {e}"
+
+    async def back(self) -> str:
+        page = await self._get_page()
+        try:
+            await page.go_back(timeout=10_000)
+            return f"Navigated back: {page.url}"
+        except Exception as e:
+            return f"Back error: {e}"
+
+    async def forward(self) -> str:
+        page = await self._get_page()
+        try:
+            await page.go_forward(timeout=10_000)
+            return f"Navigated forward: {page.url}"
+        except Exception as e:
+            return f"Forward error: {e}"
+
+    async def reload(self) -> str:
+        page = await self._get_page()
+        try:
+            await page.reload(timeout=15_000)
+            return f"Page reloaded: {page.url}"
+        except Exception as e:
+            return f"Reload error: {e}"
+
