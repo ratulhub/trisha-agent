@@ -430,3 +430,39 @@ def desktop_control(
     action = params.get("action", "").lower().strip()
     task   = params.get("task", "").strip()
 
+    if player:
+        player.write_log(f"[desktop] {action or task[:40]}")
+
+    try:
+        if action == "wallpaper":
+            path = params.get("path", "")
+            return set_wallpaper(path) if path else "No image path provided."
+
+        elif action == "wallpaper_url":
+            url = params.get("url", "")
+            return set_wallpaper_from_url(url) if url else "No URL provided."
+
+        elif action == "current_wallpaper":
+            return get_current_wallpaper()
+
+        elif action == "organize":
+            return organize_desktop(params.get("mode", "by_type"))
+
+        elif action == "clean":
+            return clean_desktop()
+
+        elif action == "list":
+            return list_desktop()
+
+        elif action == "stats":
+            return get_desktop_stats()
+
+        elif action == "task" or task:
+            actual_task = task or params.get("description", "")
+            if not actual_task:
+                return "Please describe what you want to do on the desktop."
+
+            print(f"[Desktop] Asking Gemini: {actual_task}")
+            if player:
+                player.write_log("[Desktop] Generating action...")
+
