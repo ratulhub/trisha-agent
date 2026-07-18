@@ -82,3 +82,40 @@ def _restore_from_trash(original: Path) -> str:
                 if str(bin_folder.GetDetailsOf(item, 1)).strip().lower() == \
                         str(original.parent).strip().lower():
                     if str(item.Name).strip().lower() == original.name.strip().lower():
+                        item.InvokeVerb("UNDELETE")
+                        return f"'{original.name}' restored from the Recycle Bin."
+        except Exception as e:
+            print(f"[file] Recycle Bin restore failed: {e}")
+    return (f"'{original.name}' is in the Recycle Bin — I could not pull it back "
+            f"automatically, but it is there and can be restored by hand.")
+
+
+_SAFE_ROOTS: list[Path] = [
+    Path.home(),
+]
+
+def _is_safe_path(target: Path) -> bool:
+    """Is the given path inside _SAFE_ROOTS? If not, reject the operation."""
+    try:
+        resolved = target.resolve()
+        return any(
+            resolved == root.resolve() or resolved.is_relative_to(root.resolve())
+            for root in _SAFE_ROOTS
+        )
+    except Exception:
+        return False
+
+def _get_desktop() -> Path:
+    if _OS == "Linux":
+        xdg = os.environ.get("XDG_DESKTOP_DIR", "")
+        if xdg and Path(xdg).exists():
+            return Path(xdg)
+    return Path.home() / "Desktop"
+
+def _get_downloads() -> Path:
+    if _OS == "Linux":
+        xdg = os.environ.get("XDG_DOWNLOAD_DIR", "")
+        if xdg and Path(xdg).exists():
+            return Path(xdg)
+    return Path.home() / "Downloads"
+
