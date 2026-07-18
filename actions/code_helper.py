@@ -415,3 +415,43 @@ Optimized code:"""
     except Exception as e:
         return f"Could not optimize code: {e}"
 
+    # Kaydet
+    if file_path:
+        save_path = Path(file_path)
+    else:
+        save_path = _resolve_save_path(output_path, lang)
+
+    status = _save_file(save_path, optimized)
+    print(f"[Code] ✅ Optimized: {save_path}")
+
+    original_lines  = len(code.splitlines())
+    optimized_lines = len(optimized.splitlines())
+    diff = original_lines - optimized_lines
+
+    return (
+        f"Code optimized. {status}\n"
+        f"Lines: {original_lines} → {optimized_lines} "
+        f"({'−' if diff > 0 else '+'}{abs(diff)} lines)\n\n"
+        f"Preview:\n{_preview(optimized)}"
+    )
+
+
+def _screen_debug_action(description, file_path, player, speak=None) -> str:
+
+    if player:
+        player.write_log("[Code] Taking screenshot for analysis...")
+
+    print("[Code] 📸 Capturing screen for debug...")
+
+
+    screenshot_path = _take_screenshot()
+    if not screenshot_path:
+        return "Could not take screenshot, sir. Please make sure PyAutoGUI is installed."
+
+
+    file_content = ""
+    if file_path:
+        file_content, err = _read_file(file_path)
+        if err:
+            print(f"[Code] ⚠️ Could not read file: {err}")
+
