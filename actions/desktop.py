@@ -211,3 +211,42 @@ for (var i = 0; i < allDesktops.length; i++) {{
                     capture_output=True
                 )
 
+            elif "xfce" in desktop_env:
+                subprocess.run([
+                    "xfconf-query", "-c", "xfce4-desktop",
+                    "-p", "/backdrop/screen0/monitor0/workspace0/last-image",
+                    "-s", str(path)
+                ], capture_output=True)
+
+            else:
+                result = subprocess.run(
+                    ["feh", "--bg-scale", str(path)],
+                    capture_output=True
+                )
+                if result.returncode != 0:
+                    return (
+                        f"Could not set wallpaper automatically on {desktop_env}. "
+                        f"Try manually or install 'feh'."
+                    )
+
+            return f"Wallpaper set: {path.name}"
+
+    except Exception as e:
+        return f"Could not set wallpaper: {e}"
+
+
+def set_wallpaper_from_url(url: str) -> str:
+    try:
+        import urllib.request
+        suffix = Path(url.split("?")[0]).suffix or ".jpg"
+        tmp    = Path(tempfile.mktemp(suffix=suffix))
+        urllib.request.urlretrieve(url, str(tmp))
+        result = set_wallpaper(str(tmp))
+        try:
+            tmp.unlink()
+        except Exception:
+            pass
+        return result
+    except Exception as e:
+        return f"Could not download wallpaper: {e}"
+
