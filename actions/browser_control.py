@@ -1146,3 +1146,57 @@ def research_site_crawl(
     return "\n".join(output_sections)
 
 
+_registry = _SessionRegistry()
+
+def browser_control(
+    parameters:    dict = None,
+    response=None,
+    player=None,
+    session_memory=None,
+) -> str:
+    params  = parameters or {}
+    action  = params.get("action", "").lower().strip()
+    browser = params.get("browser", "").lower().strip() or None
+    result  = "Unknown action."
+
+    if action == "switch":
+        target = browser or params.get("target", "").lower().strip()
+        result = _registry.switch(target) if target else "Please specify a browser."
+        _log(player, result)
+        return result
+
+    if action == "list_browsers":
+        result = _registry.list_sessions()
+        _log(player, result)
+        return result
+
+    if action == "close_all":
+        result = _registry.close_all()
+        _log(player, result)
+        return result
+
+    if action == "close":
+        target = browser or _registry._active_browser
+        result = _registry.close_one(target) if target else "No browser specified."
+        _log(player, result)
+        return result
+
+    # ── High-level Autonomous Research & Structured Extraction ───────────────
+    if action == "extract_info":
+        url = params.get("url", "").strip()
+        query = params.get("query", "").strip()
+        max_chars = int(params.get("max_chars", 4000))
+        if url:
+            result = extract_info_page(query=query, url=url, max_chars=max_chars)
+            _log(player, result)
+            return result
+        if _registry.has(browser):
+            sess = _registry.get(browser)
+            try:
+                result = sess.run(sess.extract_info(query=query, max_chars=max_chars))
+            except Exception as e:
+                result = f"Failed to extract info from active browser: {e}"
+            _log(player, result)
+            return result
+        return "Please specify a 'url' to extract information from."
+
