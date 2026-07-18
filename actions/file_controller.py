@@ -422,3 +422,41 @@ def write_file(path: str, name: str = "", content: str = "",
             except Exception:
                 undoable = False           # binary, locked, unreadable
 
+        mode = "a" if append else "w"
+        with open(target, mode, encoding="utf-8") as f:
+            f.write(content)
+
+        action = "Appended to" if append else "Written to"
+        if undoable:
+            push_undo(f"wrote to {target.name}", _undo_write(target, previous))
+            return f"{action}: {target.name}"
+        return (f"{action}: {target.name}. "
+                f"(Too large to keep a copy of the old contents, so this one "
+                f"cannot be undone.)")
+    except Exception as e:
+        return f"Could not write file: {e}"
+
+
+def find_files(name: str = "", extension: str = "",
+               path: str = "home", max_results: int = 20) -> str:
+    try:
+        search_path = _resolve_path(path)
+        if not _is_safe_path(search_path):
+            return f"Access denied: {search_path}"
+        if not search_path.exists():
+            return f"Search path not found: {path}"
+
+        results    = []
+        dir_count  = 0
+        max_dirs   = 500  # performance + safety limit
+
+        for item in search_path.rglob("*"):
+            if item.is_dir():
+                dir_count += 1
+                if dir_count > max_dirs:
+                    break
+                continue
+            if not item.is_file():
+                continue
+            if extension and item.suffix.lower() != extension.lower():
+                continue
