@@ -541,3 +541,45 @@ def organize_desktop() -> str:
     moved, skipped = [], []
     journal: list[tuple[Path, Path]] = []   # (where it was, where it went)
 
+    try:
+        for item in desktop.iterdir():
+            # Leave folders, hidden files and organize-folders untouched
+            if item.is_dir() or item.name.startswith("."):
+                continue
+            if item.name in {k for k in type_map}:
+                continue
+
+            ext        = item.suffix.lower()
+            target_dir = desktop / "Others"
+            for folder, exts in type_map.items():
+                if ext in exts:
+                    target_dir = desktop / folder
+                    break
+
+            target_dir.mkdir(exist_ok=True)
+            new_path = target_dir / item.name
+
+            if new_path.exists():
+                skipped.append(item.name)
+                continue
+
+            origin = item.resolve()
+            shutil.move(str(item), str(new_path))
+            journal.append((origin, new_path.resolve()))
+            moved.append(f"{item.name} → {target_dir.name}/")
+
+        # One command, dozens of moves — so one undo that reverses all of them.
+        # Without this, "organize my desktop" is the single least reversible
+        # thing the assistant can do to a person's files, and it was completely
+        # ungated.
+        if journal:
+            def _undo_organize(entries=tuple(journal)):
+                restored = 0
+                for origin, moved_to in entries:
+                    try:
+                        if moved_to.exists():
+                            origin.parent.mkdir(parents=True, exist_ok=True)
+                            shutil.move(str(moved_to), str(origin))
+                            restored += 1
+                    except Exception as e:
+                        print(f"[file] undo organize: {moved_to.name}: {e}")
