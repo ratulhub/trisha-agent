@@ -1019,3 +1019,44 @@ def _fetch_page_text(url: str, timeout: int = 10) -> tuple[str, str]:
     except Exception:
         return url, ""
 
+
+def extract_info_page(query: str = "", url: str | None = None, html: str | None = None, max_chars: int = 4000) -> str:
+    """Extracts structured, scored info from a URL or raw HTML string."""
+    if not html and url:
+        _, html = _fetch_page_text(_normalize_url(url))
+    if not html:
+        return f"Could not extract info: No HTML content found for URL {url}."
+    return _clean_html_to_sections(html, query=query, max_chars=max_chars)
+
+
+def research_site_crawl(
+    url: str,
+    topic: str = "",
+    max_depth: int = 2,
+    max_pages: int = 5,
+    browser_sess=None,
+) -> str:
+    """
+    Multi-stage bounded crawler:
+    1. Fetches start URL (Depth 0).
+    2. Extracts and scores candidate links using topic keywords.
+    3. Crawls top-scoring links (Depth 1 and 2), extracting structured information.
+    4. Aggregates findings with source attribution.
+    """
+    start_url = _normalize_url(url)
+    parsed_start = urllib.parse.urlparse(start_url)
+    base_domain = parsed_start.netloc.lower()
+    if base_domain.startswith("www."):
+        base_domain = base_domain[4:]
+
+    topic_words = set(re.findall(r"\b[a-zA-Z0-9_]{3,}\b", (topic or "").lower()))
+    priority_terms = {
+        "admission", "apply", "requirements", "eligibility", "tuition", "fee", "fees",
+        "waiver", "scholarship", "credit", "cost", "department", "cse", "computer",
+        "syllabus", "curriculum", "undergraduate", "programs", "academics", "contact"
+    }
+
+    visited = set()
+    collected_evidence = []
+    links_queue = [(start_url, 0, 100)]
+
