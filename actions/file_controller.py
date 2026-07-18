@@ -244,3 +244,48 @@ def create_folder(path: str, name: str = "") -> str:
         already = target.exists()
         target.mkdir(parents=True, exist_ok=True)
         # Only offer to undo a folder we actually made. "mkdir -p" on something
+        # that was already there is not a change, and undoing it would delete a
+        # directory the user has had for years.
+        if not already:
+            push_undo(f"created folder {target.name}", _undo_create(target))
+        return f"Folder created: {target.name}"
+    except Exception as e:
+        return f"Could not create folder: {e}"
+
+
+def delete_file(path: str, name: str = "") -> str:
+    try:
+        base   = _resolve_path(path)
+        target = (base / name) if name else base
+        if not _is_safe_path(target):
+            return f"Access denied: {target}"
+        if not target.exists():
+            return f"Not found: {target.name}"
+
+        # Safe-directory check — protect critical user folders
+        protected = {
+            _get_desktop(), _get_downloads(), _get_documents(),
+            _get_pictures(), _get_music(), _get_videos(), Path.home()
+        }
+        if target.resolve() in {p.resolve() for p in protected}:
+            return f"Protected directory, cannot delete: {target.name}"
+
+        original = target.resolve()
+        result   = _safe_trash(target)
+        if result.startswith("Moved to Trash"):
+            push_undo(f"deleted {original.name}",
+                      lambda p=original: _restore_from_trash(p))
+        return result
+
+    except PermissionError:
+        return f"Permission denied: {path}"
+    except Exception as e:
+        return f"Could not delete: {e}"
+
+
+def move_file(path: str, name: str = "", destination: str = "") -> str:
+    try:
+        base   = _resolve_path(path)
+        src    = (base / name) if name else base
+        dst    = _resolve_path(destination) if destination else None
+
