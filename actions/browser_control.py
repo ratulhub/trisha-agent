@@ -1242,3 +1242,35 @@ def browser_control(
             _log(player, result)
             return result
 
+        if action == "search":
+            base    = _SEARCH_ENGINES.get(params.get("engine", "google").lower(),
+                                          _SEARCH_ENGINES["google"])
+            nav_url = base + params.get("query", "").replace(" ", "+")
+        else:
+            nav_url = params.get("url", "").strip()
+
+        result = _open_native(nav_url, browser)
+        if result.startswith("Opened") and nav_url:
+            _registry.note_native_url(_normalize_url(nav_url))
+        _log(player, result)
+        return result
+
+    # ── Interactive actions (click/type/read…) ───────────────────────────────
+    # These require a physically controllable browser; the automation window
+    # only opens here, and as soon as it opens it goes to the user's last
+    # navigated page — it doesn't sit on a blank page.
+    try:
+        sess = _registry.get(browser)
+    except Exception as e:
+        result = f"Could not start browser session: {e}"
+        _log(player, result)
+        return result
+
+    try:
+        last = _registry.pop_native_url()
+        if last:
+            try:
+                sess.run(sess.go_to(last))
+            except Exception as e:
+                print(f"[Browser] Could not resume last page ({last}): {e}")
+
