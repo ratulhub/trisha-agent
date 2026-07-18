@@ -123,3 +123,42 @@ def _process_image(path: Path, action: str, params: dict, speak=None) -> str:
             w, h = img.size
             if scale:
                 new_size = (int(w * scale), int(h * scale))
+            elif width and height:
+                new_size = (width, height)
+            elif width:
+                new_size = (width, int(h * width / w))
+            elif height:
+                new_size = (int(w * height / h), height)
+            else:
+                return "Please specify width, height, or scale."
+            out = _output_path(path, f"resized_{new_size[0]}x{new_size[1]}")
+            img.resize(new_size, Image.LANCZOS).save(out)
+            return f"Resized from {w}x{h} to {new_size[0]}x{new_size[1]}. Saved: {out.name}"
+        except Exception as e:
+            return f"Resize failed: {e}"
+
+    if action == "convert":
+        fmt = params.get("format", "png").lower().strip(".")
+        fmt_map = {"jpg": "JPEG", "jpeg": "JPEG", "png": "PNG",
+                   "webp": "WEBP", "bmp": "BMP", "tiff": "TIFF"}
+        pil_fmt = fmt_map.get(fmt, fmt.upper())
+        try:
+            img = Image.open(path).convert("RGB") if fmt == "jpg" else Image.open(path)
+            out = _output_path(path, "converted", f".{fmt}")
+            img.save(out, pil_fmt)
+            return f"Converted to {fmt.upper()}. Saved: {out.name}"
+        except Exception as e:
+            return f"Convert failed: {e}"
+
+    if action == "compress":
+        quality = int(params.get("quality", 70))
+        try:
+            img = Image.open(path).convert("RGB")
+            out = _output_path(path, f"compressed_q{quality}", ".jpg")
+            img.save(out, "JPEG", quality=quality, optimize=True)
+            before = _file_size_str(path)
+            after  = _file_size_str(out)
+            return f"Compressed: {before} → {after}. Saved: {out.name}"
+        except Exception as e:
+            return f"Compress failed: {e}"
+
