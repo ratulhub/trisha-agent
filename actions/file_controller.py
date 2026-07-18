@@ -202,3 +202,45 @@ def list_files(path: str = "desktop", show_hidden: bool = False) -> str:
                 size = _format_size(item.stat().st_size)
                 items.append(f"📄 {item.name} ({size})")
 
+        if not items:
+            return f"Directory is empty: {target.name}/"
+
+        return f"Contents of {target.name}/ ({len(items)} items):\n" + "\n".join(items)
+
+    except PermissionError:
+        return f"Permission denied: {path}"
+    except Exception as e:
+        return f"Error listing files: {e}"
+
+
+def create_file(path: str, name: str = "", content: str = "") -> str:
+    try:
+        base   = _resolve_path(path)
+        target = (base / name) if name else base
+        if not _is_safe_path(target):
+            return f"Access denied: {target}"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        existed = target.exists()
+        previous = None
+        if existed:
+            try:
+                previous = target.read_text(encoding="utf-8", errors="ignore")
+            except Exception:
+                previous = None
+        target.write_text(content, encoding="utf-8")
+        push_undo(f"created {target.name}",
+                  _undo_write(target, previous) if existed else _undo_create(target))
+        return f"File created: {target.name}"
+    except Exception as e:
+        return f"Could not create file: {e}"
+
+
+def create_folder(path: str, name: str = "") -> str:
+    try:
+        base   = _resolve_path(path)
+        target = (base / name) if name else base
+        if not _is_safe_path(target):
+            return f"Access denied: {target}"
+        already = target.exists()
+        target.mkdir(parents=True, exist_ok=True)
+        # Only offer to undo a folder we actually made. "mkdir -p" on something
