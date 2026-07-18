@@ -583,3 +583,49 @@ def organize_desktop() -> str:
                             restored += 1
                     except Exception as e:
                         print(f"[file] undo organize: {moved_to.name}: {e}")
+                # Clear away the folders we created, but only while they are
+                # empty — anything the user put in since stays.
+                for folder in {m.parent for _o, m in entries}:
+                    try:
+                        if folder.exists() and folder.is_dir() and not any(folder.iterdir()):
+                            folder.rmdir()
+                    except Exception:
+                        pass
+                return f"{restored} file(s) put back on the desktop."
+            push_undo(f"organized the desktop ({len(journal)} files)", _undo_organize)
+
+        result = f"Desktop organized: {len(moved)} files moved."
+        if moved:
+            preview = moved[:8]
+            result += "\n" + "\n".join(preview)
+            if len(moved) > 8:
+                result += f"\n... and {len(moved) - 8} more."
+        if skipped:
+            result += f"\n{len(skipped)} file(s) skipped (name conflict)."
+        return result
+
+    except Exception as e:
+        return f"Could not organize desktop: {e}"
+
+
+def get_file_info(path: str, name: str = "") -> str:
+    try:
+        base   = _resolve_path(path)
+        target = (base / name) if name else base
+        if not _is_safe_path(target):
+            return f"Access denied: {target}"
+        if not target.exists():
+            return f"Not found: {target.name}"
+
+        stat = target.stat()
+        info = {
+            "Name":      target.name,
+            "Type":      "Folder" if target.is_dir() else "File",
+            "Size":      _format_size(stat.st_size),
+            "Location":  str(target.parent),
+            "Created":   datetime.fromtimestamp(stat.st_ctime).strftime("%Y-%m-%d %H:%M"),
+            "Modified":  datetime.fromtimestamp(stat.st_mtime).strftime("%Y-%m-%d %H:%M"),
+            "Extension": target.suffix or "—",
+        }
+        return "\n".join(f"  {k}: {v}" for k, v in info.items())
+
