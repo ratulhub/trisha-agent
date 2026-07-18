@@ -172,3 +172,42 @@ def set_wallpaper(image_path: str) -> str:
             ctypes.windll.user32.SystemParametersInfoW(20, 0, str(path), 3)
             return f"Wallpaper set: {path.name}"
 
+        elif _OS == "Darwin":
+            script = (
+                f'tell application "System Events" to tell every desktop to '
+                f'set picture to POSIX file "{path}"'
+            )
+            subprocess.run(["osascript", "-e", script], capture_output=True)
+            return f"Wallpaper set: {path.name}"
+
+        else:
+            desktop_env = os.environ.get("XDG_CURRENT_DESKTOP", "").lower()
+            uri = f"file://{path}"
+
+            if "gnome" in desktop_env or "unity" in desktop_env:
+                subprocess.run([
+                    "gsettings", "set", "org.gnome.desktop.background",
+                    "picture-uri", uri
+                ], capture_output=True)
+                subprocess.run([
+                    "gsettings", "set", "org.gnome.desktop.background",
+                    "picture-uri-dark", uri
+                ], capture_output=True)
+
+            elif "kde" in desktop_env:
+                # KDE Plasma
+                script = f"""
+var allDesktops = desktops();
+for (var i = 0; i < allDesktops.length; i++) {{
+    d = allDesktops[i];
+    d.wallpaperPlugin = "org.kde.image";
+    d.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
+    d.writeConfig("Image", "file://{path}");
+}}
+"""
+                subprocess.run(
+                    ["qdbus", "org.kde.plasmashell", "/PlasmaShell",
+                     "org.kde.PlasmaShell.evaluateScript", script],
+                    capture_output=True
+                )
+
