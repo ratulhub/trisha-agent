@@ -513,3 +513,44 @@ def computer_control(
         if action in ("type", "type_text"):
             return _type(params.get("text", ""))
 
+        if action == "smart_type":
+            return _smart_type(
+                params.get("text", ""),
+                clear_first=params.get("clear_first", True),
+            )
+
+        if action in ("click", "left_click"):
+            return _click(params.get("x"), params.get("y"), "left", 1)
+
+        if action == "double_click":
+            return _click(params.get("x"), params.get("y"), "left", 2)
+
+        if action == "right_click":
+            return _click(params.get("x"), params.get("y"), "right", 1)
+
+        if action == "move":
+            return _move(int(params.get("x", 0)), int(params.get("y", 0)))
+
+        if action == "drag":
+            return _drag(
+                int(params.get("x1", 0)), int(params.get("y1", 0)),
+                int(params.get("x2", 0)), int(params.get("y2", 0)),
+            )
+
+        if action == "hotkey":
+            raw  = params.get("keys", "")
+            keys = [k.strip() for k in raw.split("+")] if isinstance(raw, str) else raw
+            return _hotkey(*keys)
+
+        if action in ("press", "press_key"):
+            return _press(params.get("key", "enter"))
+
+        if action == "scroll":
+            return _scroll(
+                direction=params.get("direction", "down"),
+                amount=int(params.get("amount", 3)),
+            )
+
+        if action in ("copy", "get_clipboard"):
+            return _clipboard_get()
+
