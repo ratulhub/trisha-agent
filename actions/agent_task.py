@@ -263,3 +263,36 @@ class AgentTaskController:
             except Exception as e:
                 self._log(f"Plan JSON parse notice ({e}); switching to deterministic heuristic planner.")
 
+        # Fallback to heuristic planner
+        if not plan_steps:
+            plan_steps = heuristic_steps
+
+        self.ctx.plan = plan_steps
+        self._log(f"Plan generated with {len(plan_steps)} steps.")
+
+    def _raw_heuristic_plan(self, goal: str) -> list[TaskStep]:
+        """Deterministic plan generation based on goal semantics."""
+        low = goal.lower().strip()
+        steps = []
+
+        # 1. Terminal / Shell Commands
+        if any(w in low for w in ("run command", "execute command", "in terminal", "run script", "git ", "npm ", "python -m", "pip install")):
+            clean_cmd = re.sub(r"(run command|execute command|in terminal|run script)[:\s]*", "", goal, flags=re.IGNORECASE).strip()
+            steps.append(TaskStep(
+                index=0,
+                action="terminal_agent",
+                arguments={"action": "run_command", "command": clean_cmd or goal},
+                rationale=f"Execute command: {clean_cmd or goal}",
+            ))
+            return steps
+
+        # 2. Network & Listening Ports
+        if any(w in low for w in ("listening port", "open port", "check port", "network info", "network connection", "ip address")):
+            steps.append(TaskStep(
+                index=0,
+                action="terminal_agent",
+                arguments={"action": "network_info"},
+                rationale="Inspect network interfaces and active listening ports",
+            ))
+            return steps
+
