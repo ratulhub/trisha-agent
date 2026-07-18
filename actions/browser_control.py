@@ -894,3 +894,47 @@ class _SessionRegistry:
         self._active_browser = browser_name
         return sess
 
+    def switch(self, browser_name: str) -> str:
+        browser_name = _ALIASES.get(browser_name.lower().strip(), browser_name.lower().strip())
+        self._get_or_create(browser_name)
+        self._active_browser = browser_name
+        return f"Active browser → {browser_name}"
+
+    def close_one(self, browser_name: str) -> str:
+        with self._lock:
+            sess = self._sessions.pop(browser_name, None)
+        if sess:
+            sess.close()
+            if self._active_browser == browser_name:
+                self._active_browser = ""
+            return f"{browser_name} closed."
+        return f"No active session for: {browser_name}"
+
+    def close_all(self) -> str:
+        with self._lock:
+            names    = list(self._sessions.keys())
+            sessions = list(self._sessions.values())
+            self._sessions.clear()
+            self._active_browser = ""
+        for s in sessions:
+            try:
+                s.close()
+            except Exception:
+                pass
+        return "All browsers closed: " + (", ".join(names) if names else "none")
+
+    def list_sessions(self) -> str:
+        with self._lock:
+            if not self._sessions:
+                return "No active browser sessions."
+            lines = []
+            for name in self._sessions:
+                marker = " ◀ active" if name == self._active_browser else ""
+def _clean_html_to_sections(html: str, query: str = "", max_chars: int = 4000) -> str:
+    """
+    Cleans raw HTML, extracts structured tables, headers, and paragraphs,
+    scores sections against the query, and returns high-relevance structured text.
+    """
+    if not html or not html.strip():
+        return "No content available."
+
