@@ -1365,3 +1365,46 @@ TOOL = {
                 "type": "STRING",
                 "description": "Search engine: google | bing | duckduckgo | yandex (default: google)"
             },
+            "selector": {
+                "type": "STRING",
+                "description": "CSS selector for click/type"
+            },
+            "text": {
+                "type": "STRING",
+                "description": "Text to click or type"
+            },
+            "description": {
+                "type": "STRING",
+                "description": "Element description for smart_click/smart_type"
+            },
+            "direction": {
+                "type": "STRING",
+                "description": "up | down for scroll"
+            },
+            "amount": {
+                "type": "INTEGER",
+                "description": "Scroll amount in pixels (default: 500)"
+            },
+            "key": {
+                "type": "STRING",
+                "description": "Key name for press action (e.g. Enter, Escape, F5)"
+            },
+            "path": {
+                "type": "STRING",
+                "description": "Save path for screenshot"
+            },
+            "incognito": {
+                "type": "BOOLEAN",
+                "description": "Open in private/incognito mode"
+            },
+            "clear_first": {
+                "type": "BOOLEAN",
+                "description": "Clear field before typing (default: true)"
+            }
+        },
+        "required": [
+            "action"
+        ]
+    },
+    "handler": browser_control,
+}
