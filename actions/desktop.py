@@ -79,3 +79,53 @@ def _build_sandbox() -> dict:
 
     return sandbox
 
+
+def _execute_generated_code(code: str, player=None) -> str:
+    if not code or code.strip() == "UNSAFE":
+        return "This action cannot be performed safely."
+
+    # Kod temizleme
+    if code.startswith("```"):
+        lines = code.split("\n")
+        code  = "\n".join(lines[1:-1]).strip()
+
+    sandbox      = _build_sandbox()
+    output_lines = []
+    sandbox["__builtins__"]["print"] = lambda *a: output_lines.append(" ".join(str(x) for x in a))
+
+    try:
+        exec(compile(code, "<trisha_desktop>", "exec"), sandbox)
+        return "\n".join(output_lines) if output_lines else "Done."
+    except Exception as e:
+        print(f"[Desktop] Exec error: {e}\nCode:\n{code[:300]}")
+        return f"Execution error: {e}"
+
+
+def _ask_gemini_for_desktop_action(task: str) -> str:
+
+    from google import genai as _genai
+    _client = _genai.Client(api_key=_get_api_key(), http_options={"timeout": 12000})
+
+    desktop = str(_get_desktop())
+
+    os_specific = ""
+    if _OS == "Windows":
+        os_specific = "- ctypes (Windows API calls, read-only)\n- winreg (registry READ only)"
+    elif _OS == "Darwin":
+        os_specific = "- subprocess is NOT available; use pyautogui or Path only"
+    else:
+        os_specific = "- subprocess is NOT available; use pyautogui or Path only"
+
+    prompt = f"""You are a desktop automation assistant.
+Current OS: {_OS}
+Desktop path: {desktop}
+
+Generate safe Python code to accomplish the task below.
+Allowed modules ONLY:
+- pyautogui (mouse, keyboard — if needed)
+- pathlib.Path (file/folder inspection only, no deletion)
+- shutil.copy2, shutil.copytree, shutil.disk_usage (NO move, NO rmtree)
+- os_path (os.path equivalent, read-only)
+- time.sleep
+{os_specific}
+
