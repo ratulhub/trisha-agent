@@ -244,3 +244,51 @@ def brightness_down():
         except Exception as e:
             print(f"[Settings] Brightness down failed on Windows: {e}")
 
+def close_app():
+    if _OS == "Darwin": pyautogui.hotkey("command", "q")
+    else:               pyautogui.hotkey("alt", "f4")
+
+def close_window():
+    if _OS == "Darwin": pyautogui.hotkey("command", "w")
+    else:               pyautogui.hotkey("ctrl", "w")
+
+def full_screen():
+    if _OS == "Darwin": pyautogui.hotkey("ctrl", "command", "f")
+    else:               pyautogui.press("f11")
+
+def minimize_window():
+    if _OS == "Darwin": pyautogui.hotkey("command", "m")
+    else:               pyautogui.hotkey("win", "down")
+
+def maximize_window():
+    if _OS == "Darwin":
+        subprocess.run(["osascript", "-e",
+            'tell application "System Events" to keystroke "f" '
+            'using {control down, command down}'],
+            capture_output=True)
+    elif _OS == "Windows":
+        pyautogui.hotkey("win", "up")
+    else:
+        try:
+            subprocess.run(["wmctrl", "-r", ":ACTIVE:", "-b", "add,maximized_vert,maximized_horz"],
+                capture_output=True)
+        except Exception:
+            pyautogui.hotkey("super", "up")
+
+def snap_left():
+    if _OS == "Windows":
+        pyautogui.hotkey("win", "left")
+    elif _OS == "Darwin":
+        # macOS has no built-in snap; try Rectangle app shortcut if installed
+        try:
+            subprocess.run(["open", "-a", "Rectangle"], capture_output=True, timeout=1)
+        except Exception:
+            pass
+        pyautogui.hotkey("ctrl", "option", "left")
+    else:  # Linux
+        try:
+            subprocess.run(["wmctrl", "-r", ":ACTIVE:", "-e", "0,0,0,960,1080"],
+                capture_output=True)
+        except Exception:
+            pass
+
