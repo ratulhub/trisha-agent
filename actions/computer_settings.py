@@ -371,3 +371,44 @@ def zoom_out():
     if _OS == "Darwin": pyautogui.hotkey("command", "minus")
     else:               pyautogui.hotkey("ctrl", "minus")
 
+def zoom_reset():
+    if _OS == "Darwin": pyautogui.hotkey("command", "0")
+    else:               pyautogui.hotkey("ctrl", "0")
+
+def find_on_page():
+    if _OS == "Darwin": pyautogui.hotkey("command", "f")
+    else:               pyautogui.hotkey("ctrl", "f")
+
+def reload_page_n(n: int):
+    for _ in range(max(1, n)):
+        refresh_page()
+        time.sleep(0.8)
+
+
+def scroll_up(amount: int = 500):    pyautogui.scroll(amount)
+def scroll_down(amount: int = 500):  pyautogui.scroll(-amount)
+
+def scroll_top():
+    if _OS == "Darwin": pyautogui.hotkey("command", "up")
+    else:               pyautogui.hotkey("ctrl", "home")
+
+def scroll_bottom():
+    if _OS == "Darwin": pyautogui.hotkey("command", "down")
+    else:               pyautogui.hotkey("ctrl", "end")
+
+def page_up():   pyautogui.press("pageup")
+def page_down(): pyautogui.press("pagedown")
+
+
+def copy():
+    if _OS == "Darwin": pyautogui.hotkey("command", "c")
+    else:               pyautogui.hotkey("ctrl", "c")
+
+def paste():
+    if _OS == "Darwin": pyautogui.hotkey("command", "v")
+    else:               pyautogui.hotkey("ctrl", "v")
+
+def cut():
+    if _OS == "Darwin": pyautogui.hotkey("command", "x")
+    else:               pyautogui.hotkey("ctrl", "x")
+
