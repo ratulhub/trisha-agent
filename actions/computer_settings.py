@@ -80,3 +80,43 @@ def volume_down():
         subprocess.run(["pactl", "set-sink-volume", "@DEFAULT_SINK@", "-10%"],
             capture_output=True)
 
+def volume_mute():
+    if _OS == "Windows":
+        pyautogui.press("volumemute")
+    elif _OS == "Darwin":
+        subprocess.run(["osascript", "-e", "set volume with output muted"],
+            capture_output=True)
+    else:
+        subprocess.run(["pactl", "set-sink-mute", "@DEFAULT_SINK@", "toggle"],
+            capture_output=True)
+
+def volume_get() -> int | None:
+    """Current master volume 0-100, or None if this platform will not say.
+
+    Undo needs a "before" value, and reading one is cheap on every OS we
+    support. Where it is not readable the action simply is not registered as
+    undoable — a wrong undo is worse than no undo."""
+    try:
+        if _OS == "Windows":
+            import math
+            from ctypes import cast, POINTER
+            from comtypes import CLSCTX_ALL
+            from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
+            devices   = AudioUtilities.GetSpeakers()
+            interface = devices.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
+            vol       = cast(interface, POINTER(IAudioEndpointVolume))
+            db        = vol.GetMasterVolumeLevel()
+            if db <= -65.0:
+                return 0
+            return max(0, min(100, round(10 ** (db / 20) * 100)))
+        if _OS == "Darwin":
+            r = subprocess.run(["osascript", "-e", "output volume of (get volume settings)"],
+                               capture_output=True, text=True, timeout=5)
+            return max(0, min(100, int(r.stdout.strip())))
+        r = subprocess.run(["pactl", "get-sink-volume", "@DEFAULT_SINK@"],
+                           capture_output=True, text=True, timeout=5)
+        m = re.search(r"(\d+)%", r.stdout)
+        return max(0, min(100, int(m.group(1)))) if m else None
+    except Exception:
+        return None
+
