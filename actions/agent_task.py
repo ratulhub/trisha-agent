@@ -556,3 +556,46 @@ class AgentTaskController:
                 obs = web_search(parameters=args, player=self.player)
                 return _sanitize_untrusted_content(obs)
 
+            elif action == "browser_control":
+                from actions.browser_control import browser_control
+                obs = browser_control(parameters=args, player=self.player)
+                return _sanitize_untrusted_content(obs)
+
+            elif action == "terminal_agent":
+                from actions.terminal_agent import terminal_agent
+                obs = terminal_agent(parameters=args, player=self.player)
+                return _sanitize_untrusted_content(obs)
+
+            elif action == "filesystem_agent":
+                from actions.filesystem_agent import filesystem_agent
+                obs = filesystem_agent(parameters=args, player=self.player)
+                return _sanitize_untrusted_content(obs)
+
+            elif action == "computer_control":
+                from actions.computer_control import computer_control
+                obs = computer_control(parameters=args, player=self.player)
+                return _sanitize_untrusted_content(obs)
+
+            elif action == "system_discovery":
+                from actions.system_discovery import system_discovery
+                obs = system_discovery(parameters=args, player=self.player)
+                return _sanitize_untrusted_content(obs)
+
+            else:
+                mod_name = f"actions.{action}"
+                if mod_name in sys.modules:
+                    mod = sys.modules[mod_name]
+                else:
+                    import importlib
+                    mod = importlib.import_module(mod_name)
+
+                handler = getattr(mod, action, None) or getattr(mod, "TOOL", {}).get("handler")
+                if callable(handler):
+                    obs = handler(parameters=args, player=self.player)
+                    return _sanitize_untrusted_content(str(obs))
+                return f"No executable handler found for action: {action}"
+
+        except Exception as e:
+            traceback.print_exc()
+            return f"Action '{action}' crashed: {e}"
+
