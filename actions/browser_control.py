@@ -385,3 +385,40 @@ def _open_native(url: str, browser_name: Optional[str]) -> str:
     if url == "about:blank":
         url = ""
 
+    name = None
+    if browser_name:
+        name = _ALIASES.get(browser_name.lower().strip(), browser_name.lower().strip())
+    elif not url:
+        # No URL → only a window will open; needs the default browser's exe
+        name = _detect_default_browser()
+
+    # Specific browser → launch its own executable, exactly like the user would.
+    if name:
+        if _OS == "Darwin":
+            app = _MAC_APP_NAMES.get(name)
+            if app:
+                cmd = ["open", "-a", app] + ([url] if url else [])
+                try:
+                    subprocess.run(cmd, check=True, timeout=10)
+                    return f"Opened in {name}: {url}" if url else f"Opened {name}."
+                except Exception as e:
+                    print(f"[Browser] 'open -a {app}' failed ({e}), trying binary…")
+
+        spec = _resolve_browser(name)
+        exe  = spec.get("exe") if spec else None
+        if not exe and _OS == "Windows":
+            if name in ("opera", "operagx"):
+                exe = _find_opera_windows()
+            else:
+                exe = _find_exe_windows(_WIN_EXE_HINTS.get(name, name))
+        if exe:
+            try:
+                subprocess.Popen(
+                    [exe, url] if url else [exe],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
+                return f"Opened in {name}: {url}" if url else f"Opened {name}."
+            except Exception as e:
+                print(f"[Browser] Native launch failed for {name}: {e}")
+        print(f"[Browser] '{name}' not found — falling back to default browser.")
+
