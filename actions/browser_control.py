@@ -976,3 +976,46 @@ def _clean_html_to_sections(html: str, query: str = "", max_chars: int = 4000) -
         if any(txt == b["text"] for b in blocks[-5:]):
             continue
 
+        low = txt.lower()
+        score = sum(3 for w in query_words if w in low) + sum(1 for w in high_value_keywords if w in low)
+        blocks.append({"tag": el.name, "text": txt, "score": score})
+
+    scored_blocks = [b for b in blocks if b["score"] > 0]
+    if not scored_blocks:
+        scored_blocks = blocks[:25]
+    else:
+        scored_blocks.sort(key=lambda b: b["score"], reverse=True)
+
+    result_parts = [f"Title: {title}"]
+
+    if tables_text:
+        result_parts.append("\n--- Structured Tables ---")
+        for t in tables_text[:3]:
+            result_parts.append(t[:1000])
+
+    result_parts.append("\n--- Key Content Sections ---")
+    current_chars = sum(len(p) for p in result_parts)
+    for b in scored_blocks:
+        if current_chars >= max_chars:
+            break
+        entry = f"• {b['text']}"
+        result_parts.append(entry)
+        current_chars += len(entry)
+
+    return "\n".join(result_parts)[:max_chars]
+
+
+def _fetch_page_text(url: str, timeout: int = 10) -> tuple[str, str]:
+    """Fetches URL via HTTP with desktop user-agent. Returns (final_url, html)."""
+    headers = {
+        "User-Agent": _user_agent(),
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9,bn;q=0.8",
+    }
+    try:
+        resp = requests.get(url, headers=headers, timeout=timeout, allow_redirects=True)
+        resp.raise_for_status()
+        return resp.url, resp.text
+    except Exception:
+        return url, ""
+
