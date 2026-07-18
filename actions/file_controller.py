@@ -497,3 +497,47 @@ def get_largest_files(path: str = "downloads", count: int = 10) -> str:
         files.sort(reverse=True)
         top = files[:count]
 
+        if not top:
+            return "No files found."
+
+        lines = [f"Top {len(top)} largest files in {search_path.name}/:"]
+        for size, f in top:
+            lines.append(f"  {_format_size(size):>10}  {f.name}  ({f.parent})")
+
+        return "\n".join(lines)
+
+    except Exception as e:
+        return f"Error: {e}"
+
+
+def get_disk_usage(path: str = "home") -> str:
+    try:
+        target = _resolve_path(path)
+        usage  = shutil.disk_usage(target)
+        pct    = usage.used / usage.total * 100
+        return (
+            f"Disk usage ({target}):\n"
+            f"  Total : {_format_size(usage.total)}\n"
+            f"  Used  : {_format_size(usage.used)} ({pct:.1f}%)\n"
+            f"  Free  : {_format_size(usage.free)}"
+        )
+    except Exception as e:
+        return f"Could not get disk usage: {e}"
+
+
+def organize_desktop() -> str:
+    type_map = {
+        "Images":    {".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".svg", ".ico", ".heic"},
+        "Documents": {".pdf", ".doc", ".docx", ".txt", ".xls", ".xlsx",
+                      ".ppt", ".pptx", ".csv", ".odt", ".ods", ".odp"},
+        "Videos":    {".mp4", ".avi", ".mkv", ".mov", ".wmv", ".flv", ".webm", ".m4v"},
+        "Music":     {".mp3", ".wav", ".flac", ".aac", ".ogg", ".wma", ".m4a"},
+        "Archives":  {".zip", ".rar", ".7z", ".tar", ".gz", ".bz2", ".xz"},
+        "Code":      {".py", ".js", ".ts", ".html", ".css", ".json", ".xml",
+                      ".cpp", ".java", ".cs", ".go", ".rs", ".sh"},
+    }
+
+    desktop = _get_desktop()
+    moved, skipped = [], []
+    journal: list[tuple[Path, Path]] = []   # (where it was, where it went)
+
