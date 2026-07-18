@@ -425,3 +425,50 @@ class AgentTaskController:
             ))
             return steps
 
+        # 10. File Content Reading & Inspection
+        if any(w in low for w in ("read file", "view file", "inspect file", "cat ", "show content of")):
+            target_f = re.sub(r".*(read file|view file|inspect file|cat|show content of)[:\s]*", "", goal, flags=re.IGNORECASE).strip()
+            steps.append(TaskStep(
+                index=0,
+                action="filesystem_agent",
+                arguments={"action": "read_file", "file_path": target_f},
+                rationale=f"Read contents of file: {target_f}",
+            ))
+            return steps
+
+        # 11. Web & Institutional Research (When URL or specific domains or web terms are given)
+        known_domains = {
+            "daffodil": "daffodilvarsity.edu.bd",
+            "buet": "buet.ac.bd",
+            "du": "du.ac.bd",
+            "brac": "bracu.ac.bd",
+            "north south": "northsouth.edu",
+            "nsu": "northsouth.edu",
+            "aiub": "aiub.edu",
+            "github": "github.com",
+            "python": "python.org",
+        }
+
+        target_domain = ""
+        for name, dom in known_domains.items():
+            if name in low:
+                target_domain = dom
+                break
+
+        url_match = re.search(r"https?://[^\s]+", goal)
+        if url_match:
+            raw_url = url_match.group(0)
+            steps.append(TaskStep(
+                index=0,
+                action="browser_control",
+                arguments={"action": "research_site", "url": raw_url, "topic": goal},
+                rationale=f"Direct research on provided URL {raw_url}",
+            ))
+            steps.append(TaskStep(
+                index=1,
+                action="web_search",
+                arguments={"query": goal},
+                rationale="Verify external context and related details",
+            ))
+            return steps
+
