@@ -767,3 +767,41 @@ class _BrowserSession:
                 f'[alt*="{description}" i],[title*="{description}" i],'
                 f'[aria-label*="{description}" i]'
             ).first.click(timeout=5_000),
+        ):
+            try:
+                await attempt()
+                return f"Clicked: '{description}'"
+            except Exception:
+                pass
+        return f"Could not find element: '{description}'"
+
+    async def smart_type(self, description: str, text: str) -> str:
+        page = await self._get_page()
+        candidates = [
+            ("placeholder", page.get_by_placeholder(description, exact=False)),
+            ("label",       page.get_by_label(description, exact=False)),
+            ("role",        page.get_by_role("textbox", name=description)),
+            ("searchbox",   page.get_by_role("searchbox")),
+            ("combobox",    page.get_by_role("combobox", name=description)),
+        ]
+        for method, loc in candidates:
+            try:
+                el = loc.first
+                if await el.count() == 0:
+                    continue
+                await el.clear()
+                await el.type(text, delay=50)
+                return f"Typed into ({method}): '{description}'"
+            except Exception:
+                continue
+        return f"Could not find input: '{description}'"
+
+    async def new_tab(self, url: str = "") -> str:
+        page = await self._get_page()
+        ctx  = page.context
+        new  = await ctx.new_page()
+        self._page = new
+        if url:
+            return await self.go_to(url)
+        return "New tab opened."
+
