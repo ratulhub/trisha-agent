@@ -745,3 +745,48 @@ def _detect_action(description: str) -> dict:
     if norm in known:
         return {"action": norm, "value": None}
 
+    low = raw.lower()
+
+    # 2. "set volume to 30", "sesi 30 yap" — a number next to a volume word.
+    num = re.search(r"(\d{1,3})\s*%?", low)
+    if num and any(w in low for w in ("volume", "ses", "sound", "lautstark", "громкость")):
+        return {"action": "volume_set", "value": max(0, min(100, int(num.group(1))))}
+
+    # 3. Alias phrases.
+    for action, phrases in _ALIASES.items():
+        if any(_normalise(p) == norm or p in low for p in phrases):
+            return {"action": action, "value": None}
+
+    # 4. Fuzzy match on the action names — catches "fullscren", "volumeup".
+    import difflib
+    close = difflib.get_close_matches(norm, sorted(known), n=1, cutoff=0.72)
+    if close:
+        return {"action": close[0], "value": None}
+
+    # 5. Substring: "increase_the_brightness" contains "brightness".
+    for action in sorted(known, key=len, reverse=True):
+        if len(action) > 4 and (action in norm or norm in action):
+            return {"action": action, "value": None}
+
+    return {"action": "", "value": None}
+
+
+def _suggest(description: str) -> str:
+    """What to tell the model when nothing matched. Names real actions so its
+    retry lands, instead of the old 'Unknown action' dead end."""
+    import difflib
+    near = difflib.get_close_matches(_normalise(description),
+                                     sorted(ACTION_MAP), n=5, cutoff=0.3)
+    hint = ", ".join(near) if near else ", ".join(sorted(ACTION_MAP)[:12])
+    return (f"I could not match '{description}' to a computer action. "
+            f"Call computer_settings again with an exact `action` from: {hint}.")
+
+def computer_settings(
+    parameters: dict = None,
+    response=None,
+    player=None,
+    session_memory=None,
+) -> str:
+    if not _PYAUTOGUI:
+        return "pyautogui is not installed. Run: pip install pyautogui"
+
