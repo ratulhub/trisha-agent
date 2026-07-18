@@ -34,3 +34,47 @@ def _get_gemini(model: str = GEMINI_MODEL):
     return _W()
 
 
+def _clean_code(text: str) -> str:
+    text = text.strip()
+    text = re.sub(r"^```[a-zA-Z]*\n?", "", text)
+    text = re.sub(r"\n?```$", "", text)
+    return text.strip()
+
+
+def _resolve_save_path(output_path: str, language: str) -> Path:
+    ext_map = {
+        "python": ".py", "py": ".py",
+        "javascript": ".js", "js": ".js",
+        "typescript": ".ts", "ts": ".ts",
+        "html": ".html", "css": ".css",
+        "java": ".java", "cpp": ".cpp", "c": ".c",
+        "bash": ".sh", "shell": ".sh", "powershell": ".ps1",
+        "sql": ".sql", "json": ".json", "rust": ".rs", "go": ".go",
+    }
+    if output_path:
+        p = Path(output_path)
+        return p if p.is_absolute() else DESKTOP / p
+    ext = ext_map.get((language or "python").lower(), ".py")
+    return DESKTOP / f"trisha_code{ext}"
+
+
+def _read_file(file_path: str) -> tuple[str, str]:
+    if not file_path:
+        return "", "No file path provided."
+    p = Path(file_path)
+    if not p.exists():
+        return "", f"File not found: {file_path}"
+    try:
+        return p.read_text(encoding="utf-8"), ""
+    except Exception as e:
+        return "", f"Could not read file: {e}"
+
+
+def _save_file(path: Path, content: str) -> str:
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+        return f"Saved to: {path}"
+    except Exception as e:
+        return f"Could not save: {e}"
+
