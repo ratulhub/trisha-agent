@@ -370,3 +370,42 @@ def _process_data(path: Path, file_type: str, action: str,
         except Exception as e:
             return f"Convert failed: {e}"
 
+    if action == "filter":
+        col       = params.get("column", "")
+        value     = params.get("value", "")
+        condition = params.get("condition", "equals")
+        if not col or col not in df.columns:
+            return f"Column '{col}' not found. Available: {', '.join(df.columns)}"
+        try:
+            if condition == "equals":     filtered = df[df[col] == value]
+            elif condition == "contains": filtered = df[df[col].astype(str).str.contains(str(value), case=False)]
+            elif condition == "gt":       filtered = df[df[col] > float(value)]
+            elif condition == "lt":       filtered = df[df[col] < float(value)]
+            else:                         filtered = df[df[col] == value]
+            out = _output_path(path, "filtered", ".csv")
+            filtered.to_csv(out, index=False)
+            return f"Filtered: {len(filtered)} rows match. Saved: {out.name}"
+        except Exception as e:
+            return f"Filter failed: {e}"
+
+    if action == "sort":
+        col = params.get("column", df.columns[0])
+        asc = params.get("ascending", True)
+        try:
+            sorted_df = df.sort_values(col, ascending=asc)
+            out = _output_path(path, "sorted", path.suffix)
+            sorted_df.to_csv(out, index=False)
+            return f"Sorted by '{col}'. Saved: {out.name}"
+        except Exception as e:
+            return f"Sort failed: {e}"
+
+    preview = df.head(30).to_string()
+    try:
+        model    = _gemini_client()
+        response = model.generate_content(
+            f"Task: {action}\nDataset ({len(df)} rows, cols: {list(df.columns)}):\n{preview}"
+        )
+        return response.text.strip()
+    except Exception as e:
+        return f"Processing failed: {e}"
+
