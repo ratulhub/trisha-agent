@@ -172,3 +172,43 @@ def _find_opera_windows() -> Optional[str]:
             print(f"[Browser] Opera found at: {p}")
             return str(p)
 
+    try:
+        import winreg
+        keys = [
+            r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\opera.exe",
+            r"SOFTWARE\Clients\StartMenuInternet\OperaStable\shell\open\command",
+            r"SOFTWARE\Clients\StartMenuInternet\OperaGXStable\shell\open\command",
+            r"SOFTWARE\Clients\StartMenuInternet\opera\shell\open\command",
+        ]
+        for key_path in keys:
+            for hive in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
+                try:
+                    k   = winreg.OpenKey(hive, key_path)
+                    val = winreg.QueryValue(k, None)
+                    winreg.CloseKey(k)
+                    exe = val.strip().strip('"').split('"')[0].split(" --")[0].strip()
+                    if exe and Path(exe).exists():
+                        print(f"[Browser] Opera found via registry: {exe}")
+                        return exe
+                except Exception:
+                    continue
+    except Exception:
+        pass
+
+    return shutil.which("opera") or None
+
+def _find_exe_windows(prog_name: str) -> Optional[str]:
+    try:
+        import winreg
+        paths_to_try = [
+            rf"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\{prog_name}.exe",
+            rf"SOFTWARE\Clients\StartMenuInternet\{prog_name}\shell\open\command",
+        ]
+        for key_path in paths_to_try:
+            for hive in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
+                try:
+                    k   = winreg.OpenKey(hive, key_path)
+                    val = winreg.QueryValue(k, None)
+                    winreg.CloseKey(k)
+                    exe = val.strip().strip('"').split('"')[0].split(" --")[0].strip()
+                    if exe and Path(exe).exists():
