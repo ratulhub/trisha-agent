@@ -554,3 +554,54 @@ def computer_control(
         if action in ("copy", "get_clipboard"):
             return _clipboard_get()
 
+        if action in ("paste", "set_clipboard"):
+            text = params.get("text", "")
+            if action == "set_clipboard":
+                if _PROVIDER_AVAILABLE:
+                    try:
+                        get_computer_provider().set_clipboard(text)
+                        return f"Copied to clipboard: {text[:60]}{'…' if len(text) > 60 else ''}"
+                    except Exception as e:
+                        return f"set_clipboard failed: {e}"
+            return _clipboard_paste(text)
+
+        if action == "screenshot":
+            return _screenshot(params.get("path"))
+
+        if action == "screen_find":
+            coords = _screen_find(params.get("description", ""))
+            return f"{coords[0]},{coords[1]}" if coords else "NOT_FOUND"
+
+        if action == "screen_click":
+            desc   = params.get("description", "")
+            coords = _screen_find(desc)
+            if coords:
+                time.sleep(0.2)
+                _click(x=coords[0], y=coords[1])
+                return f"Clicked '{desc}' at {coords}"
+            return f"Element not found on screen: '{desc}'"
+
+        if action == "wait":
+            secs = float(params.get("seconds", 1.0))
+            secs = min(secs, 30.0)
+            time.sleep(secs)
+            return f"Waited {secs}s"
+
+        if action == "clear_field":
+            return _clear_field()
+
+        if action == "random_data":
+            dt     = params.get("type", "name")
+            result = _random_data(dt)
+            print(f"[ComputerControl] random {dt} -> {result}")
+            return result
+
+        if action == "user_data":
+            field   = params.get("field", "name")
+            profile = _user_profile()
+            value   = profile.get(field, "")
+            if not value:
+                value = _random_data(field)
+                print(f"[ComputerControl] Warning: No '{field}' in memory, using random: {value}")
+            return value
+
