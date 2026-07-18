@@ -513,3 +513,46 @@ class AgentTaskController:
         ))
         return steps
 
+    def _heuristic_plan(self, goal: str) -> list[TaskStep]:
+        """Deterministic plan generation with support for compound app launch workflows."""
+        low = goal.lower().strip()
+        steps = self._raw_heuristic_plan(goal)
+
+        # Check if the goal requested launching an app as part of a compound task
+        # e.g. "Open Chrome and summarize...", "Launch Chrome and find...", etc.
+        prefix_app = None
+        for app_candidate in ("chrome", "google chrome", "edge", "firefox", "brave", "notepad", "calculator", "terminal", "cmd", "explorer"):
+            if (f"open {app_candidate}" in low or f"launch {app_candidate}" in low or f"start {app_candidate}" in low) and any(sep in low for sep in (" and ", " then ", " & ", " to ")):
+                prefix_app = app_candidate
+                break
+
+        if prefix_app and not any(s.action == "open_app" for s in steps):
+            steps.insert(0, TaskStep(
+                index=0,
+                action="open_app",
+                arguments={"app_name": prefix_app},
+                rationale=f"Launch {prefix_app} on desktop as requested",
+            ))
+            for i, s in enumerate(steps):
+                s.index = i
+
+        return steps
+
+    # ── Step Execution ────────────────────────────────────────────────────────
+
+    def _execute_step(self, step: TaskStep) -> str:
+        """Dispatches step to appropriate tool handler with error isolation."""
+        action = step.action
+        args = step.arguments or {}
+
+        try:
+            if action == "open_app":
+                from actions.open_app import open_app
+                obs = open_app(parameters=args, player=self.player)
+                return str(obs) if obs is not None else "Opened application."
+
+            elif action == "web_search":
+                from actions.web_search import web_search
+                obs = web_search(parameters=args, player=self.player)
+                return _sanitize_untrusted_content(obs)
+
