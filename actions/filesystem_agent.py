@@ -242,3 +242,49 @@ def filesystem_agent(parameters: dict = None, player=None) -> str:
         except Exception as e:
             return f"Error writing file '{file_path}': {e}"
 
+    elif action in ("delete_file", "delete", "remove"):
+        target_path = params.get("file_path") or params.get("path") or params.get("target_path") or ""
+        if not target_path:
+            return "Error: 'file_path' is required for delete_file."
+        try:
+            success = fs.delete_path(target_path)
+            if success:
+                return f"Successfully deleted: {target_path}"
+            return f"Path does not exist: {target_path}"
+        except Exception as e:
+            return f"Error deleting '{target_path}': {e}"
+
+    return f"Error: Unknown action '{action}'"
+
+TOOL = {
+    "name": "filesystem_agent",
+    "description": (
+        "Universal Filesystem Agent: search_everything across all system sources, "
+        "find files by name/metadata/content/duplicates, compress/extract archives (zip/tar.gz), "
+        "inspect archives, and read/write/delete files."
+    ),
+    "parameters": {
+        "type": "OBJECT",
+        "properties": {
+            "action": {
+                "type": "STRING",
+                "description": "search_everything | find_file | search_metadata | search_content | find_duplicates | compress | extract | inspect_archive | read_file | write_file | delete_file"
+            },
+            "directory": {
+                "type": "STRING",
+                "description": "Directory to search within, or destination directory for extract."
+            },
+            "file_path": {
+                "type": "STRING",
+                "description": "Path to file for read_file, write_file, or delete_file."
+            },
+            "archive_path": {
+                "type": "STRING",
+                "description": "Archive path for extract_archive or inspect_archive."
+            },
+            "sources": {
+                "type": "ARRAY",
+                "items": {"type": "STRING"},
+                "description": "List of source paths to compress into an archive."
+            },
+            "destination": {
