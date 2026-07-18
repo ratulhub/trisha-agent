@@ -770,3 +770,51 @@ def agent_task(
     max_steps = int(params.get("max_steps", 6))
     language = params.get("language", "auto")
 
+    if not goal.strip():
+        return "Please specify a goal or task for the agent."
+
+    if player:
+        player.write_log(f"[AgentTask] Initiating: {goal[:50]}")
+
+    controller = AgentTaskController(
+        goal=goal.strip(),
+        max_steps=max_steps,
+        player=player,
+        speak=speak,
+        language=language,
+    )
+    return controller.run()
+
+
+# ── Tool Declaration (auto-discovered by core/action_loader.py) ───────────────
+
+TOOL = {
+    "name": "agent_task",
+    "description": (
+        "Autonomous multi-step agent controller. Use whenever the user asks for complex research, "
+        "university admission details, syllabus / tuition fee analysis, multi-site comparison, "
+        "or multi-step workflows. Executes end-to-end planning, deep browsing, and evidence verification "
+        "before returning a complete, verified answer."
+    ),
+    "parameters": {
+        "type": "OBJECT",
+        "properties": {
+            "goal": {
+                "type": "STRING",
+                "description": "The end-to-end objective or multi-step task to accomplish."
+            },
+            "max_steps": {
+                "type": "INTEGER",
+                "description": "Maximum execution steps / tools to call (default: 6)."
+            },
+            "language": {
+                "type": "STRING",
+                "description": "Language for the final synthesis ('auto', 'Bangla', 'English')."
+            }
+        },
+        "required": [
+            "goal"
+        ]
+    },
+    "handler": agent_task,
+}
