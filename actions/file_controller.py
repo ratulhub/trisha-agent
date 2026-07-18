@@ -665,3 +665,45 @@ def file_controller(
         elif action == "copy":
             return copy_file(path, name=name, destination=params.get("destination", ""))
 
+        elif action == "rename":
+            return rename_file(path, name=name, new_name=params.get("new_name", ""))
+
+        elif action == "read":
+            return read_file(path, name=name)
+
+        elif action == "write":
+            return write_file(
+                path, name=name,
+                content=params.get("content", ""),
+                append=params.get("append", False)
+            )
+
+        elif action == "find":
+            return find_files(
+                name=name or params.get("name", ""),
+                extension=params.get("extension", ""),
+                path=path,
+                max_results=min(int(params.get("max_results", 20)), 50),
+            )
+
+        elif action == "largest":
+            return get_largest_files(
+                path=path,
+                count=int(params.get("count", 10)),
+            )
+
+        elif action == "disk_usage":
+            return get_disk_usage(path)
+
+        elif action == "organize_desktop":
+            return organize_desktop()
+
+        elif action == "info":
+            return get_file_info(path, name=name)
+
+        else:
+            return f"Unknown action: '{action}'"
+
+    except Exception as e:
+        return f"File controller error ({action}): {e}"
+
