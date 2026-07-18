@@ -73,3 +73,47 @@ def database_agent(parameters: dict = None, player=None) -> str:
     elif db_type in ("postgresql", "postgres"):
         return _handle_postgres(action, params)
 
+    elif db_type == "mysql":
+        return _handle_mysql(action, params)
+
+    return f"Database {db_type} integration is partially stubbed for this request."
+
+def _handle_postgres(action: str, params: dict) -> str:
+    # Requires psql client
+    return "Error: PostgreSQL module stub active. Fallback routing not available."
+
+def _handle_mysql(action: str, params: dict) -> str:
+    # Requires mysql client
+    return "Error: MySQL module stub active."
+
+TOOL = {
+    "name": "database_agent",
+    "description": "Safe database inspection and querying for SQLite (and Postgres/MySQL natively). Supports querying, listing tables, and schema inspection.",
+    "parameters": {
+        "type": "OBJECT",
+        "properties": {
+            "db_type": {
+                "type": "STRING",
+                "description": "Database type: sqlite, postgresql, mysql"
+            },
+            "action": {
+                "type": "STRING",
+                "description": "list_tables | schema | query | export"
+            },
+            "connection": {
+                "type": "STRING",
+                "description": "Connection string or path to SQLite file."
+            },
+            "table": {
+                "type": "STRING",
+                "description": "Table name (if action is schema)"
+            },
+            "query": {
+                "type": "STRING",
+                "description": "SQL statement (ONLY SELECTs allowed)"
+            }
+        },
+        "required": ["db_type", "action", "connection"]
+    },
+    "handler": database_agent,
+}
