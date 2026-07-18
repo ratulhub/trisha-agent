@@ -593,3 +593,47 @@ class _BrowserSession:
             ],
         }
 
+        if exe:
+            kwargs["executable_path"] = exe
+        elif channel:
+            kwargs["channel"] = channel
+
+        label = (
+            f"{self.browser_name}"
+            + (f"/{channel}" if channel else "")
+            + (f" @ {exe}" if exe else "")
+        )
+
+        try:
+            self._context = await engine_obj.launch_persistent_context(profile, **kwargs)
+            self._page = await self._adopt_page()
+            print(f"[Browser] ✅ Launched [{label}] profile={profile}")
+            return
+        except Exception as e:
+            print(f"[Browser] ⚠️  Real profile failed for {label}: {e}")
+
+        # The real profile could not be opened (browser already open / locked
+        # profile / newer Chrome versions block the real profile under
+        # automation). Fall back to a persistent TRISHA automation profile —
+        # accounts logged in here once stay logged in on later sessions too.
+        trisha_profile = str(Path.home() / ".trisha_profiles" / self.browser_name)
+        Path(trisha_profile).mkdir(parents=True, exist_ok=True)
+        print(f"[Browser] Retrying with TRISHA profile: {trisha_profile}")
+
+        try:
+            self._context = await engine_obj.launch_persistent_context(trisha_profile, **kwargs)
+            self._page = await self._adopt_page()
+            print(f"[Browser] ✅ Launched [{label}] with TRISHA profile "
+                  f"(sign-ins persist across sessions)")
+        except Exception as e2:
+            raise RuntimeError(f"Could not launch {self.browser_name}: {e2}") from e2
+
+
+    async def _get_page(self) -> Page:
+        await self._launch()
+        # If somehow page got closed, open a fresh one
+        if self._page is None or self._page.is_closed():
+            self._page = await self._context.new_page()
+            await asyncio.sleep(0.2)
+        return self._page
+
