@@ -34,3 +34,45 @@ def _slug(topic: str) -> str:
 def _title_hash(title: str) -> str:
     return hashlib.md5(title.encode("utf-8", errors="ignore")).hexdigest()[:12]
 
+
+# ── Memory I/O ─────────────────────────────────────────────────────────────────
+
+def _load() -> dict:
+    from memory.memory_manager import load_memory
+    data = load_memory().get("monitors", {})
+    return data if isinstance(data, dict) else {}
+
+def _save(monitors: dict) -> None:
+    from memory.memory_manager import load_memory, MEMORY_PATH, _lock
+    memory = load_memory()
+    memory["monitors"] = monitors
+    with _lock:
+        MEMORY_PATH.parent.mkdir(parents=True, exist_ok=True)
+        MEMORY_PATH.write_text(
+            json.dumps(memory, indent=2, ensure_ascii=False),
+            encoding="utf-8",
+        )
+
+
+# ── Public API ─────────────────────────────────────────────────────────────────
+
+def add_monitor(topic: str) -> str:
+    topic = topic.strip()
+    if not topic:
+        return "Please specify a topic to monitor."
+    if _is_blocked(topic):
+        return "I don't monitor crypto or financial topics."
+    monitors = _load()
+    slug = _slug(topic)
+    if slug in monitors:
+        return f"Already monitoring: {monitors[slug]['topic']}"
+    monitors[slug] = {
+        "topic":      topic,
+        "added":      datetime.now().strftime("%Y-%m-%d"),
+        "last_check": "",
+        "last_hash":  "",
+    }
+    _save(monitors)
+    print(f"[Monitor] ➕ Added: {topic}")
+    return f"Now monitoring: {topic}"
+
