@@ -292,3 +292,39 @@ def snap_left():
         except Exception:
             pass
 
+def snap_right():
+    if _OS == "Windows":
+        pyautogui.hotkey("win", "right")
+    elif _OS == "Darwin":
+        try:
+            subprocess.run(["open", "-a", "Rectangle"], capture_output=True, timeout=1)
+        except Exception:
+            pass
+        pyautogui.hotkey("ctrl", "option", "right")
+    else:  # Linux
+        try:
+            subprocess.run(["wmctrl", "-r", ":ACTIVE:", "-e", "0,960,0,960,1080"],
+                capture_output=True)
+        except Exception:
+            pass
+
+def switch_window():
+    if _OS == "Darwin": pyautogui.hotkey("command", "tab")
+    else:               pyautogui.hotkey("alt", "tab")
+
+def show_desktop():
+    if _OS == "Darwin":   pyautogui.hotkey("fn", "f11")
+    elif _OS == "Windows": pyautogui.hotkey("win", "d")
+    else:                  pyautogui.hotkey("super", "d")
+
+def open_task_manager():
+    if _OS == "Windows":
+        pyautogui.hotkey("ctrl", "shift", "esc")
+    elif _OS == "Darwin":
+        subprocess.Popen(["open", "-a", "Activity Monitor"])
+    else:
+        for cmd in [["gnome-system-monitor"], ["xfce4-taskmanager"], ["htop"]]:
+            if subprocess.run(["which", cmd[0]], capture_output=True).returncode == 0:
+                subprocess.Popen(cmd)
+                break
+
