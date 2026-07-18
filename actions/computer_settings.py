@@ -543,3 +543,42 @@ def dark_mode():
         except Exception as e:
             print(f"[Settings] dark_mode Linux failed: {e}")
 
+def toggle_wifi():
+    if _OS == "Darwin":
+        iface = _get_macos_wifi_interface()
+        result = subprocess.run(
+            ["networksetup", "-getairportpower", iface],
+            capture_output=True, text=True
+        )
+        state = "off" if "On" in result.stdout else "on"
+        subprocess.run(["networksetup", "-setairportpower", iface, state],
+            capture_output=True)
+    elif _OS == "Windows":
+        try:
+            subprocess.run(
+                ["powershell", "-Command",
+                 "$adapter = Get-NetAdapter | Where-Object {$_.PhysicalMediaType -eq 'Native 802.11'};"
+                 "if ($adapter.Status -eq 'Up') { Disable-NetAdapter -Name $adapter.Name -Confirm:$false }"
+                 "else { Enable-NetAdapter -Name $adapter.Name -Confirm:$false }"],
+                capture_output=True, timeout=10, **_WIN_HIDE
+            )
+        except Exception as e:
+            print(f"[Settings] toggle_wifi Windows failed: {e}")
+    else:
+        try:
+            result = subprocess.run(["nmcli", "radio", "wifi"], capture_output=True, text=True)
+            state  = "off" if "enabled" in result.stdout else "on"
+            subprocess.run(["nmcli", "radio", "wifi", state], capture_output=True)
+        except Exception as e:
+            print(f"[Settings] toggle_wifi Linux failed: {e}")
+
+def restart_computer():
+    if _OS == "Windows":
+        subprocess.run(["shutdown", "/r", "/t", "10"], capture_output=True, **_WIN_HIDE)
+    elif _OS == "Darwin":
+        subprocess.run(["osascript", "-e",
+            'tell application "System Events" to restart'],
+            capture_output=True)
+    else:
+        subprocess.run(["systemctl", "reboot"], capture_output=True)
+
