@@ -599,3 +599,50 @@ class AgentTaskController:
             traceback.print_exc()
             return f"Action '{action}' crashed: {e}"
 
+    # ── Step Verification ─────────────────────────────────────────────────────
+
+    def _verify_step(self, step: TaskStep, observation: str) -> bool:
+        """Verifies if the step observation returned meaningful information."""
+        if not observation or not observation.strip():
+            return False
+
+        obs_str = observation.strip()
+        low = obs_str.lower()
+
+        if any(err in low for err in ("crashed:", "search failed:", "unknown action", "error: directory", "error: file not found")):
+            return False
+
+        # For OS tools and app launchers, a successful response can be concise (e.g. "Changed directory to: ...")
+        if step.action in ("terminal_agent", "filesystem_agent", "computer_control", "system_discovery", "open_app"):
+            return "error:" not in low and "failed" not in low and "crash" not in low
+
+        if len(obs_str) < 30:
+            return False
+
+        return True
+
+
+
+    # ── Recovery & Replanning ─────────────────────────────────────────────────
+
+    def _recover_step(self, step: TaskStep) -> bool:
+        """Applies adaptive fallback strategies when a step fails."""
+        step.retries += 1
+        if step.retries > self.ctx.max_retries_per_step:
+            self._log(f"Step {step.index + 1} exceeded retry limit.")
+            return False
+
+        # Strategy 1: If browser_control research failed, fallback to web_search
+        if step.action == "browser_control":
+            self._log("Fallback: Replacing browser_control with web_search...")
+            from actions.web_search import web_search
+            fallback_args = {
+                "query": step.arguments.get("topic") or self.ctx.goal,
+                "mode": "research",
+            }
+            obs = web_search(parameters=fallback_args, player=self.player)
+            if self._verify_step(step, obs):
+                step.observation = _sanitize_untrusted_content(obs)
+                self._extract_evidence(step, step.observation)
+                return True
+
