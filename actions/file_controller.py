@@ -460,3 +460,40 @@ def find_files(name: str = "", extension: str = "",
                 continue
             if extension and item.suffix.lower() != extension.lower():
                 continue
+            if name and name.lower() not in item.name.lower():
+                continue
+            size = _format_size(item.stat().st_size)
+            results.append(f"📄 {item.name} ({size}) — {item.parent}")
+            if len(results) >= max_results:
+                break
+
+        if not results:
+            query = name or extension or "files"
+            return f"No {query} found in {search_path.name}/"
+
+        return f"Found {len(results)} file(s):\n" + "\n".join(results)
+
+    except Exception as e:
+        return f"Search error: {e}"
+
+
+def get_largest_files(path: str = "downloads", count: int = 10) -> str:
+    count = min(count, 50)  # maksimum 50
+    try:
+        search_path = _resolve_path(path)
+        if not _is_safe_path(search_path):
+            return f"Access denied: {search_path}"
+        if not search_path.exists():
+            return f"Path not found: {path}"
+
+        files = []
+        for item in search_path.rglob("*"):
+            if item.is_file():
+                try:
+                    files.append((item.stat().st_size, item))
+                except Exception:
+                    continue
+
+        files.sort(reverse=True)
+        top = files[:count]
+
