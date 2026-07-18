@@ -1321,3 +1321,47 @@ def _log(player, text: str):
     if player:
         player.write_log(f"[browser] {short[:60]}")
 
+
+# ── Tool declaration (auto-discovered by core/action_loader.py) ──────────────
+TOOL = {
+    "name": "browser_control",
+    "description": "Controls any web browser and performs deep web research. Use for: opening websites, searching the web, deep multi-page site research (research_site), targeted structured content extraction (extract_info), clicking elements, filling forms, scrolling, screenshots, navigation. For institutional or multi-step web research (like university admission, syllabi, fee structures, pricing, documentation), use 'research_site' or 'extract_info'.",
+    "parameters": {
+        "type": "OBJECT",
+        "properties": {
+            "action": {
+                "type": "STRING",
+                "description": "go_to | search | click | type | scroll | fill_form | smart_click | smart_type | get_text | get_url | press | new_tab | close_tab | screenshot | back | forward | reload | switch | list_browsers | close | close_all | extract_info | research_site"
+            },
+            "browser": {
+                "type": "STRING",
+                "description": "Target browser: chrome | edge | firefox | opera | operagx | brave | vivaldi | safari. Omit to use the currently active browser."
+            },
+            "url": {
+                "type": "STRING",
+                "description": "URL for go_to / new_tab / extract_info / research_site action"
+            },
+            "query": {
+                "type": "STRING",
+                "description": "Search query or target topic for extract_info / research_site"
+            },
+            "topic": {
+                "type": "STRING",
+                "description": "Specific research topic (e.g. 'CSE admission requirements and tuition fee') for research_site"
+            },
+            "max_depth": {
+                "type": "INTEGER",
+                "description": "Maximum crawl depth for research_site (default: 2)"
+            },
+            "max_pages": {
+                "type": "INTEGER",
+                "description": "Maximum pages to explore for research_site (default: 5)"
+            },
+            "max_chars": {
+                "type": "INTEGER",
+                "description": "Maximum characters to extract (default: 4000)"
+            },
+            "engine": {
+                "type": "STRING",
+                "description": "Search engine: google | bing | duckduckgo | yandex (default: google)"
+            },
