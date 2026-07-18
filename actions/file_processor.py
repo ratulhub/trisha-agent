@@ -666,3 +666,45 @@ def _process_video(path: Path, action: str, params: dict, speak=None) -> str:
             subprocess.run(
                 ["ffmpeg", "-i", str(path),
                  "-c:v", "libx264", "-crf", str(crf),
+                 "-preset", "medium", "-c:a", "copy",
+                 str(out), "-y"],
+                capture_output=True, timeout=1800
+            )
+            before = _file_size_str(path)
+            after  = _file_size_str(out)
+            return f"Compressed: {before} → {after}. Saved: {out.name}"
+        except Exception as e:
+            return f"Compress failed: {e}"
+
+    if action == "transcribe":
+        if not _ffmpeg_available():
+            return "ffmpeg not found. Needed for video transcription."
+        tmp_audio = Path(tempfile.mktemp(suffix=".mp3"))
+        try:
+            subprocess.run(
+                ["ffmpeg", "-i", str(path), "-q:a", "0", "-map", "a",
+                 str(tmp_audio), "-y"],
+                capture_output=True, timeout=300
+            )
+            result = _process_audio(tmp_audio, "transcribe", params, speak)
+            return result
+        except Exception as e:
+            return f"Video transcription failed: {e}"
+        finally:
+            if tmp_audio.exists():
+                tmp_audio.unlink()
+
+    if action == "convert":
+        fmt = params.get("format", "mp4").lstrip(".")
+        if not _ffmpeg_available():
+            return "ffmpeg not found."
+        out = _output_path(path, "converted", f".{fmt}")
+        try:
+            subprocess.run(
+                ["ffmpeg", "-i", str(path), str(out), "-y"],
+                capture_output=True, timeout=1800
+            )
+            return f"Converted to {fmt.upper()}. Saved: {out.name}"
+        except Exception as e:
+            return f"Convert failed: {e}"
+
