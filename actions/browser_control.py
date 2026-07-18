@@ -557,3 +557,39 @@ class _BrowserSession:
                 Path(trisha).mkdir(parents=True, exist_ok=True)
                 self._context = await engine_obj.launch_persistent_context(trisha, **kwargs)
 
+            self._page = await self._adopt_page()
+            print(f"[Browser] ✅ Firefox launched")
+            return
+
+        if engine_name == "webkit":
+            safari_profile = str(Path.home() / ".trisha_profiles" / "safari")
+            Path(safari_profile).mkdir(parents=True, exist_ok=True)
+            kwargs = {
+                "headless":    False,
+                "slow_mo":     0,
+                "viewport":    None,
+                "no_viewport": True,
+                "timeout":     25_000,
+            }
+            self._context = await engine_obj.launch_persistent_context(safari_profile, **kwargs)
+            self._page = await self._adopt_page()
+            print(f"[Browser] ✅ Safari launched")
+            return
+
+        profile = _real_profile_dir(self.browser_name)
+
+        kwargs = {
+            "headless":    False,
+            "slow_mo":     0,
+            "viewport":    None,
+            "no_viewport": True,
+            "timeout":     25_000,
+            "args": [
+                "--start-maximized",
+                "--disable-blink-features=AutomationControlled",
+                "--no-first-run",
+                "--disable-default-apps",
+                "--no-default-browser-check",
+            ],
+        }
+
