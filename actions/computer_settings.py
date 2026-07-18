@@ -457,3 +457,41 @@ def take_screenshot():
                 return
         pyautogui.hotkey("ctrl", "print_screen")
 
+def lock_screen():
+    if _OS == "Windows":
+        pyautogui.hotkey("win", "l")
+    elif _OS == "Darwin":
+        subprocess.run(["pmset", "displaysleepnow"], capture_output=True)
+    else:
+        for cmd in [
+            ["gnome-screensaver-command", "-l"],
+            ["xdg-screensaver", "lock"],
+            ["loginctl", "lock-session"],
+        ]:
+            if subprocess.run(["which", cmd[0]], capture_output=True).returncode == 0:
+                subprocess.run(cmd, capture_output=True)
+                return
+
+def open_system_settings():
+    if _OS == "Windows":
+        pyautogui.hotkey("win", "i")
+    elif _OS == "Darwin":
+        subprocess.Popen(["open", "-a", "System Preferences"])
+    else:
+        for cmd in [["gnome-control-center"], ["xfce4-settings-manager"], ["kcmshell5"]]:
+            if subprocess.run(["which", cmd[0]], capture_output=True).returncode == 0:
+                subprocess.Popen(cmd)
+                return
+
+def open_file_explorer():
+    if _OS == "Windows":
+        pyautogui.hotkey("win", "e")
+    elif _OS == "Darwin":
+        subprocess.Popen(["open", str(Path.home())])
+    else:
+        for cmd in [["nautilus"], ["thunar"], ["dolphin"], ["nemo"]]:
+            if subprocess.run(["which", cmd[0]], capture_output=True).returncode == 0:
+                subprocess.Popen(cmd)
+                return
+        subprocess.Popen(["xdg-open", str(Path.home())])
+
