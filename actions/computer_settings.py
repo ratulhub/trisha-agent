@@ -870,3 +870,48 @@ def computer_settings(
         scroll_down(int(value or 500))
         return "Scrolled down."
 
+    func = ACTION_MAP.get(action)
+    if not func:
+        return _suggest(raw_action or description)
+
+    # ── Capture "before" so the change can be taken back ─────────────────────
+    # Read-then-write is the whole mechanism for settings: there is no clever
+    # inverse to compute, just a value to remember. Where the platform will not
+    # tell us the current value, nothing is registered — an undo that restores
+    # a guess is worse than no undo at all.
+    _before = None
+    if action in ("volume_up", "volume_down", "mute", "unmute", "toggle_mute"):
+        _before = ("volume", volume_get())
+    elif action in ("brightness_up", "brightness_down"):
+        _before = ("brightness", brightness_get())
+
+    try:
+        func()
+    except Exception as e:
+        print(f"[Settings] Action failed ({action}): {e}")
+        return f"Action failed ({action}): {e}"
+
+    if _before:
+        kind, old = _before
+        if old is not None:
+            if kind == "volume":
+                push_undo(f"volume ({action})",
+                          lambda b=old: (volume_set(b), f"Volume back to {b}%.")[1])
+            elif kind == "brightness":
+                push_undo(f"brightness ({action})",
+                          lambda b=old: (brightness_set(b), f"Brightness back to {b}%.")[1])
+    elif action == "dark_mode":
+        # A pure toggle: calling it again is the undo.
+        push_undo("dark mode toggled",
+                  lambda: (dark_mode(), "Theme switched back.")[1])
+
+    return f"Done: {action}."
+
+
+# ── Tool declaration (auto-discovered by core/action_loader.py) ──────────────
+TOOL = {
+    "name": "computer_settings",
+    "description": "Controls the computer: volume, brightness, window management, keyboard shortcuts, typing text on screen, closing apps, fullscreen, dark mode, WiFi, restart, shutdown, scrolling, tab management, zoom, screenshots, lock screen, refresh/reload page. Use for ANY single computer control command. restart, shutdown and toggle_wifi put a confirmation on the user's screen and do NOT happen until they press it — never claim they are done. Volume, brightness and dark mode can be reversed with the `undo` tool.",
+    "parameters": {
+        "type": "OBJECT",
+        "properties": {
