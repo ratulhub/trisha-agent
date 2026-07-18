@@ -120,3 +120,42 @@ def volume_get() -> int | None:
     except Exception:
         return None
 
+
+def brightness_get() -> int | None:
+    """Current brightness 0-100, or None where it cannot be read."""
+    try:
+        if _OS == "Windows":
+            r = subprocess.run(
+                ["powershell", "-Command",
+                 "(Get-WmiObject -Namespace root/wmi -Class WmiMonitorBrightness)"
+                 ".CurrentBrightness"],
+                capture_output=True, text=True, timeout=5, **_WIN_HIDE
+            )
+            return max(0, min(100, int(r.stdout.strip())))
+        if _OS == "Linux" and subprocess.run(
+                ["which", "brightnessctl"], capture_output=True).returncode == 0:
+            cur = int(subprocess.run(["brightnessctl", "get"],
+                                     capture_output=True, text=True, timeout=5).stdout.strip())
+            mx  = int(subprocess.run(["brightnessctl", "max"],
+                                     capture_output=True, text=True, timeout=5).stdout.strip())
+            return max(0, min(100, round(cur * 100 / mx))) if mx else None
+    except Exception:
+        pass
+    return None
+
+
+def brightness_set(value: int) -> None:
+    """Set brightness to an absolute percentage. Only used to restore a value
+    captured before a change, so it is undo's counterpart to the up/down pair."""
+    value = max(0, min(100, int(value)))
+    if _OS == "Windows":
+        subprocess.run(
+            ["powershell", "-Command",
+             "(Get-WmiObject -Namespace root/wmi -Class WmiMonitorBrightnessMethods)"
+             f".WmiSetBrightness(1, {value})"],
+            capture_output=True, timeout=5, **_WIN_HIDE
+        )
+    elif _OS == "Linux":
+        subprocess.run(["brightnessctl", "set", f"{value}%"], capture_output=True)
+
+
