@@ -551,3 +551,35 @@ def code_helper(
     args        = p.get("args", [])
     timeout     = int(p.get("timeout", 30))
 
+    if action == "auto":
+        action = _detect_intent(description, file_path, code)
+        print(f"[Code] 🤖 Auto-detected: {action}")
+
+    if action == "write":
+        return _write_action(description, language, output_path, player)
+
+    elif action == "edit":
+        return _edit_action(
+            file_path,
+            description or p.get("instruction", ""),
+            player
+        )
+
+    elif action == "explain":
+        return _explain_action(file_path, code, player)
+
+    elif action == "run":
+        return _run_action(file_path, args, timeout, player)
+
+    elif action == "build":
+        return _build(description, language, output_path, args, timeout, speak, player)
+
+    elif action == "optimize":
+        return _optimize_action(file_path, code, language, output_path, player)
+
+    elif action == "screen_debug":
+        return _screen_debug_action(description, file_path, player, speak)
+
+    else:
+        return f"Unknown action: '{action}'. Use write, edit, explain, run, build, optimize, or screen_debug."
+
