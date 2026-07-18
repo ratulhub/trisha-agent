@@ -1274,3 +1274,50 @@ def browser_control(
             except Exception as e:
                 print(f"[Browser] Could not resume last page ({last}): {e}")
 
+        if action == "click":
+            result = sess.run(sess.click(params.get("selector"), params.get("text")))
+        elif action == "type":
+            result = sess.run(sess.type_text(
+                params.get("selector"), params.get("text", ""), params.get("clear_first", True)))
+        elif action == "scroll":
+            result = sess.run(sess.scroll(params.get("direction", "down"), int(params.get("amount", 500))))
+        elif action == "fill_form":
+            result = sess.run(sess.fill_form(params.get("fields", {})))
+        elif action == "smart_click":
+            result = sess.run(sess.smart_click(params.get("description", "")))
+        elif action == "smart_type":
+            result = sess.run(sess.smart_type(params.get("description", ""), params.get("text", "")))
+        elif action == "get_text":
+            result = sess.run(sess.get_text())
+        elif action == "get_url":
+            result = sess.run(sess.get_url())
+        elif action == "press":
+            result = sess.run(sess.press(params.get("key", "Enter")))
+        elif action == "close_tab":
+            result = sess.run(sess.close_tab())
+        elif action == "screenshot":
+            result = sess.run(sess.screenshot(params.get("path")))
+        elif action == "back":
+            result = sess.run(sess.back())
+        elif action == "forward":
+            result = sess.run(sess.forward())
+        elif action == "reload":
+            result = sess.run(sess.reload())
+        else:
+            result = f"Unknown browser action: '{action}'"
+
+    except concurrent.futures.TimeoutError:
+        result = f"Browser action '{action}' timed out (60s)."
+    except Exception as e:
+        result = f"Browser error ({action}): {e}"
+
+    _log(player, result)
+    return result
+
+
+def _log(player, text: str):
+    short = str(text)[:80]
+    print(f"[Browser] {short}")
+    if player:
+        player.write_log(f"[browser] {short[:60]}")
+
