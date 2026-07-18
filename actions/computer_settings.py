@@ -328,3 +328,46 @@ def open_task_manager():
                 subprocess.Popen(cmd)
                 break
 
+
+def focus_search():
+    if _OS == "Darwin": pyautogui.hotkey("command", "l")
+    else:               pyautogui.hotkey("ctrl", "l")
+
+def pause_video():      pyautogui.press("space")
+
+def refresh_page():
+    if _OS == "Darwin": pyautogui.hotkey("command", "r")
+    else:               pyautogui.press("f5")
+
+def close_tab():
+    if _OS == "Darwin": pyautogui.hotkey("command", "w")
+    else:               pyautogui.hotkey("ctrl", "w")
+
+def new_tab():
+    if _OS == "Darwin": pyautogui.hotkey("command", "t")
+    else:               pyautogui.hotkey("ctrl", "t")
+
+def next_tab():
+    if _OS == "Darwin": pyautogui.hotkey("command", "shift", "bracketright")
+    else:               pyautogui.hotkey("ctrl", "tab")
+
+def prev_tab():
+    if _OS == "Darwin": pyautogui.hotkey("command", "shift", "bracketleft")
+    else:               pyautogui.hotkey("ctrl", "shift", "tab")
+
+def go_back():
+    if _OS == "Darwin": pyautogui.hotkey("command", "left")
+    else:               pyautogui.hotkey("alt", "left")
+
+def go_forward():
+    if _OS == "Darwin": pyautogui.hotkey("command", "right")
+    else:               pyautogui.hotkey("alt", "right")
+
+def zoom_in():
+    if _OS == "Darwin": pyautogui.hotkey("command", "equal")
+    else:               pyautogui.hotkey("ctrl", "equal")
+
+def zoom_out():
+    if _OS == "Darwin": pyautogui.hotkey("command", "minus")
+    else:               pyautogui.hotkey("ctrl", "minus")
+
