@@ -121,3 +121,51 @@ class TaskStep:
     observation: str = ""
     retries: int = 0
 
+
+@dataclass
+class TaskContext:
+    goal: str
+    state: TaskStateEnum = TaskStateEnum.PLANNING
+    plan: list[TaskStep] = field(default_factory=list)
+    current_step_index: int = 0
+    evidence: list[EvidenceItem] = field(default_factory=list)
+    observations: list[str] = field(default_factory=list)
+    max_steps: int = 6
+    max_retries_per_step: int = 2
+    error: str = ""
+    result: str = ""
+
+
+# ── Agent Task Controller ─────────────────────────────────────────────────────
+
+class AgentTaskController:
+    """
+    Autonomous bounded controller executing an end-to-end task.
+    """
+
+    def __init__(
+        self,
+        goal: str,
+        max_steps: int = 6,
+        player=None,
+        speak: Optional[Callable[[str], None]] = None,
+        language: str = "auto",
+    ):
+        self.ctx = TaskContext(goal=goal, max_steps=max_steps)
+        self.player = player
+        self.speak = speak
+        self.language = language
+
+    def _log(self, message: str):
+        print(f"[AgentTask] {message}")
+        if self.player:
+            try:
+                self.player.write_log(f"[Agent] {message[:65]}")
+            except Exception:
+                pass
+
+    def run(self) -> str:
+        """Runs the entire autonomous loop to completion."""
+        self._log(f"Starting task: {self.ctx.goal}")
+        self.ctx.state = TaskStateEnum.PLANNING
+
