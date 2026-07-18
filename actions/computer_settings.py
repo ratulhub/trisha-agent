@@ -661,3 +661,51 @@ ACTION_MAP: dict[str, callable] = {
 # shutdowns, and everything else (switching off the WiFi this assistant is
 # talking over) had no gate at all.
 #
+# Two lists now, and the split is about reversibility, not about how alarming
+# the word sounds:
+#
+#   _IRREVERSIBLE — a human presses a button on the HUD. Nothing else.
+#   everything else — done immediately, with an undo pushed if it can be undone.
+#
+# Asking before every action is what makes an assistant unusable, and every
+# question costs a round trip. Undo is both faster and safer than a prompt.
+_IRREVERSIBLE = {
+    "restart":     ("Restart this computer",
+                    "Anything unsaved will be lost. The computer restarts in 10 seconds."),
+    "shutdown":    ("Shut this computer down",
+                    "Anything unsaved will be lost. The computer powers off in 10 seconds."),
+    # Not obviously destructive, and that is exactly why it was missed: turning
+    # the WiFi off cuts the assistant's own connection to the Live API, so it
+    # cannot be asked to turn it back on.
+    "toggle_wifi": ("Switch WiFi off or on",
+                    "If this switches WiFi off, TRISHA loses its connection and "
+                    "cannot switch it back on by voice."),
+}
+
+# Kept so anything still importing the old name keeps working.
+_DANGEROUS_ACTIONS = set(_IRREVERSIBLE)
+
+
+# ── Local intent resolution ──────────────────────────────────────────────────
+#
+# This used to be an entire extra Gemini call, made INSIDE the tool: the Live
+# model called computer_settings, and computer_settings then asked a second
+# model which action was meant. Every "turn the volume down" paid for two round
+# trips — and when that second call failed, the fallback was
+# `description.lower().replace(" ", "_")`, which turns the Turkish for "turn it
+# down" into `sesi_kis`, i.e. straight to "Unknown action".
+#
+# Nothing here needs a language model. The Live model already understands the
+# sentence; it only needed the vocabulary, which the tool declaration now spells
+# out in full. What is left is spelling tolerance, and difflib does that in
+# microseconds instead of ~600 ms and a quota unit.
+_ALIASES = {
+    "volume_up":       ("louder", "raise volume", "turn it up", "increase volume"),
+    "volume_down":     ("quieter", "lower volume", "turn it down", "decrease volume"),
+    "mute":            ("silence", "sound off", "no sound"),
+    "brightness_up":   ("brighter", "raise brightness", "increase brightness"),
+    "brightness_down": ("dimmer", "dim", "lower brightness", "decrease brightness"),
+    "close_window":    ("close this", "close it"),
+    "full_screen":     ("fullscreen", "maximise screen"),
+    "show_desktop":    ("minimise everything", "go to desktop"),
+    "lock_screen":     ("lock", "lock the pc", "lock computer"),
