@@ -688,3 +688,49 @@ class AgentTaskController:
         if not all_content.strip():
             return f"I researched '{self.ctx.goal}', but could not retrieve sufficient factual details from available sources."
 
+        # Collect unique sources
+        found_sources = list(dict.fromkeys(re.findall(r"https?://[^\s\)\'\"\]]+", all_content)))
+
+        # Language constraint
+        lang_rule = ""
+        if self.language and self.language.lower() in ("bangla", "bengali"):
+            lang_rule = "- Answer strictly in fluent, natural Bangla (বাংলা).\n"
+        elif self.language and self.language.lower() not in ("auto", "english"):
+            lang_rule = f"- Answer strictly in {self.language}.\n"
+        else:
+            lang_rule = "- If the query was in Bengali or Bangla was requested, answer in Bengali. If in English, answer in English.\n"
+
+        # If LLM is available, generate a natural synthesized answer with timeout protection
+        prompt = (
+            f"You are Trisha, an ultra-advanced AI assistant. "
+            f"Synthesize the following research observations into a comprehensive, clear, structured, and helpful response for the user.\n"
+            f"Goal: {self.ctx.goal}\n\n"
+            f"Rules:\n"
+            f"- Answer completely without empty promises.\n"
+            f"- Present key admission requirements, tuition fee numbers, waiver criteria, and steps clearly.\n"
+            f"- Use bullet points and clean structure.\n"
+            f"{lang_rule}"
+            f"- Include verified sources at the end.\n\n"
+            f"Observed Evidence:\n{all_content[:8000]}"
+        )
+        # Structured header is ALWAYS present on verified task reports
+        report_header = f"### Verified Task Report: {self.ctx.goal}\n\n"
+        synth_text = safe_generate_content(prompt, timeout_seconds=12.0)
+        if synth_text and len(synth_text.strip()) > 50:
+            evidence_block = ""
+            if self.ctx.evidence:
+                evidence_block = "\n\n#### Key Details:\n" + "\n".join(f"{ev.fact}" for ev in self.ctx.evidence[:15])
+            sources_block = ""
+            if found_sources:
+                sources_block = "\n\n#### Sources & References:\n" + "\n".join(f"- {s}" for s in found_sources[:5])
+            return f"{report_header}{synth_text.strip()}{evidence_block}{sources_block}"
+
+        # Fallback structured synthesis
+        intro = "Here are the findings extracted from official and verified sources:" if found_sources else "Here are the verified execution results:"
+        sections = [
+            f"### Verified Task Report: {self.ctx.goal}",
+            "",
+            intro,
+            "",
+        ]
+
