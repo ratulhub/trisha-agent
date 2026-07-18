@@ -36,3 +36,40 @@ def database_agent(parameters: dict = None, player=None) -> str:
                     lines.append(f"- {t[0]}")
                 return "\n".join(lines)
 
+            elif action == "schema":
+                table_name = params.get("table", "")
+                if not table_name:
+                    return "Error: 'table' parameter required for schema action."
+                cursor.execute(f"PRAGMA table_info('{table_name}');")
+                columns = cursor.fetchall()
+                lines = [f"### Schema for {table_name}"]
+                for c in columns:
+                    lines.append(f"- {c[1]} ({c[2]})")
+                return "\n".join(lines)
+
+            elif action == "query":
+                query = params.get("query", "")
+                if not query.lower().startswith("select") and not query.lower().startswith("pragma"):
+                    return "Security Error: Arbitrary non-SELECT query execution blocked."
+
+                cursor.execute(query)
+                rows = cursor.fetchmany(50)  # Limit output
+                cols = [desc[0] for desc in cursor.description]
+
+                result_lines = [f"### Query: `{query}`"]
+                result_lines.append(f"| {' | '.join(cols)} |")
+                result_lines.append(f"|{'|'.join(['---'] * len(cols))}|")
+                for row in rows:
+                    result_lines.append(f"| {' | '.join(str(v) for v in row)} |")
+
+                if len(rows) == 50:
+                    result_lines.append(f"... (Truncated at 50 rows)")
+                return "\n".join(result_lines)
+            else:
+                return f"Unsupported database action: {action}"
+        except Exception as e:
+            return f"Database Error: {e}"
+
+    elif db_type in ("postgresql", "postgres"):
+        return _handle_postgres(action, params)
+
