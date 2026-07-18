@@ -254,3 +254,46 @@ _BROWSER_SPECS: dict[str, dict] = {
     },
 }
 
+_ALIASES: dict[str, str] = {
+    "google chrome":   "chrome",
+    "google-chrome":   "chrome",
+    "microsoft edge":  "edge",
+    "ms edge":         "edge",
+    "msedge":          "edge",
+    "mozilla firefox": "firefox",
+    "opera gx":        "operagx",
+    "opera_gx":        "operagx",
+}
+
+
+def _resolve_browser(name: str) -> dict | None:
+    name   = _ALIASES.get(name.lower().strip(), name.lower().strip())
+    os_map = _BROWSER_SPECS.get(_OS, {})
+    spec   = os_map.get(name)
+    if spec is None:
+        return None
+
+    engine  = spec["engine"]
+    channel = spec.get("channel")
+    bins    = spec.get("bins", [])
+    exe     = None
+
+    if spec.get("special") == "opera_windows":
+        exe = _find_opera_windows()
+        if not exe:
+            print(f"[Browser] ⚠️  Opera executable not found on Windows.")
+        return {"engine": engine, "exe": exe, "channel": channel}
+
+    for b in bins:
+        found = shutil.which(b)
+        if found:
+            exe = found
+            break
+
+    if not exe and _OS == "Darwin":
+        app_names = {
+            "chrome":  ["Google Chrome.app"],
+            "edge":    ["Microsoft Edge.app"],
+            "firefox": ["Firefox.app"],
+            "opera":   ["Opera.app", "Opera GX.app"],
+            "brave":   ["Brave Browser.app"],
