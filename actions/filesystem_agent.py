@@ -202,3 +202,43 @@ def filesystem_agent(parameters: dict = None, player=None) -> str:
         if not arch_path:
             return "Error: 'archive_path' is required for inspect_archive."
 
+        try:
+            items = fs.inspect_archive(arch_path)
+            if not items:
+                return f"Archive is empty: {arch_path}"
+            lines = [f"Archive Contents ({len(items)} items):"]
+            for it in items[:50]:
+                kind = "DIR " if it["is_dir"] else "FILE"
+                lines.append(f"- [{kind}] {it['name']} ({it['size_bytes']} bytes)")
+            if len(items) > 50:
+                lines.append(f"... and {len(items) - 50} more items.")
+            return "\n".join(lines)
+        except Exception as e:
+            return f"Error inspecting archive: {e}"
+
+    # ── File Operations ───────────────────────────────────────────────────────
+    elif action in ("read_file", "read"):
+        file_path = params.get("file_path") or params.get("path") or ""
+        max_chars = int(params.get("max_chars", 50000))
+        if not file_path:
+            return "Error: 'file_path' is required for read_file."
+        try:
+            content = fs.read_text_file(file_path, max_chars=max_chars)
+            return f"=== File: {file_path} ===\n{content}"
+        except Exception as e:
+            return f"Error reading file '{file_path}': {e}"
+
+    elif action in ("write_file", "write"):
+        file_path = params.get("file_path") or params.get("path") or ""
+        content = params.get("content", "")
+        overwrite = bool(params.get("overwrite", True))
+        if not file_path:
+            return "Error: 'file_path' is required for write_file."
+        try:
+            success = fs.write_text_file(file_path, content, overwrite=overwrite)
+            if success:
+                return f"Successfully wrote to file: {file_path} ({len(content)} characters)"
+            return f"File already exists and overwrite=False: {file_path}"
+        except Exception as e:
+            return f"Error writing file '{file_path}': {e}"
+
