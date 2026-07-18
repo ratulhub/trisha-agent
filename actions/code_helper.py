@@ -379,3 +379,39 @@ def _run_action(file_path, args, timeout, player) -> str:
         player.write_log(f"[Code] Running {p.name}...")
     return _run_file(p, args, timeout)
 
+
+def _optimize_action(file_path, code, language, output_path, player) -> str:
+
+    if file_path and not code:
+        code, err = _read_file(file_path)
+        if err:
+            return err
+    if not code:
+        return "Please provide code or a file path to optimize, sir."
+
+    if player:
+        player.write_log("[Code] Optimizing code...")
+
+    lang  = language or "python"
+    model = _get_gemini()
+
+    prompt = f"""You are an expert {lang} developer and code reviewer.
+Optimize the following code for:
+1. Performance — eliminate unnecessary operations, use efficient data structures
+2. Readability — clear variable names, proper formatting, logical structure
+3. Best practices — modern {lang} patterns, error handling, type hints if applicable
+4. Remove dead code, redundant comments, and unnecessary complexity
+
+Return ONLY the optimized code — no explanation, no markdown, no backticks.
+
+Original code:
+{code[:6000]}
+
+Optimized code:"""
+
+    try:
+        response  = model.generate_content(prompt)
+        optimized = _clean_code(response.text)
+    except Exception as e:
+        return f"Could not optimize code: {e}"
+
