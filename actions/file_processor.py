@@ -294,3 +294,38 @@ def _process_text_doc(path: Path, file_type: str, action: str,
         "custom":     f"{instruction}\n\n{content[:40000]}",
     }
 
+    if action not in prompt_map:
+
+        action  = "custom"
+        instruction = action
+
+    try:
+        model    = _gemini_client()
+        response = model.generate_content(prompt_map[action])
+        result   = response.text.strip()
+        if len(result) > 600 and params.get("save", True):
+            out = _output_path(path, action, ".txt")
+            out.write_text(result, encoding="utf-8")
+            return f"{result[:400]}...\n\nFull result saved: {out.name}"
+        return result
+    except Exception as e:
+        return f"AI processing failed: {e}"
+
+
+def _process_data(path: Path, file_type: str, action: str,
+                  params: dict, speak=None) -> str:
+    try:
+        import pandas as pd
+    except ImportError:
+        return "pandas not installed. Run: pip install pandas openpyxl"
+
+    action = action or "analyze"
+
+    try:
+        if file_type == "csv":
+            df = pd.read_csv(path, encoding="utf-8", errors="replace")
+        else:
+            df = pd.read_excel(path)
+    except Exception as e:
+        return f"Could not read file: {e}"
+
