@@ -203,3 +203,46 @@ Fixed code:"""
     return _clean_code(response.text)
 
 
+def _run_file(path: Path, args: list, timeout: int) -> str:
+    interpreters = {
+        ".py":  [sys.executable],
+        ".js":  ["node"],
+        ".ts":  ["ts-node"],
+        ".sh":  ["bash"],
+        ".ps1": ["powershell", "-File"],
+        ".rb":  ["ruby"],
+        ".php": ["php"],
+    }
+    interp = interpreters.get(path.suffix.lower())
+    if not interp:
+        return f"No interpreter for {path.suffix}."
+
+    try:
+        result = subprocess.run(
+            interp + [str(path)] + (args or []),
+            capture_output=True, text=True,
+            encoding="utf-8", errors="replace",
+            timeout=timeout, cwd=str(path.parent)
+        )
+        output = result.stdout.strip()
+        error  = result.stderr.strip()
+        parts  = []
+        if output: parts.append(f"Output:\n{output}")
+        if error:  parts.append(f"Stderr:\n{error}")
+        return "\n\n".join(parts) if parts else "Executed with no output."
+
+    except subprocess.TimeoutExpired:
+        return f"Timed out after {timeout}s."
+    except FileNotFoundError:
+        return f"Interpreter not found: {interp[0]}."
+    except Exception as e:
+        return f"Execution error: {e}"
+
+
+def _build(description, language, output_path, args, timeout, speak=None, player=None) -> str:
+    if not description:
+        return "Please describe what you want me to build, sir."
+
+    if player:
+        player.write_log("[Code] Build started...")
+
