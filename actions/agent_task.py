@@ -734,3 +734,39 @@ class AgentTaskController:
             "",
         ]
 
+        if self.ctx.evidence:
+            sections.append("#### Key Details:")
+            for ev in self.ctx.evidence[:15]:
+                sections.append(f"{ev.fact}")
+            sections.append("")
+        elif self.ctx.observations:
+            sections.append("#### Execution Details:")
+            for obs in self.ctx.observations[:5]:
+                clean_obs = obs.strip()
+                if len(clean_obs) > 800:
+                    clean_obs = clean_obs[:800] + "..."
+                sections.append(f"```\n{clean_obs}\n```")
+            sections.append("")
+
+        if found_sources:
+            sections.append("#### Sources & References:")
+            for s in found_sources[:5]:
+                sections.append(f"- {s}")
+
+        return "\n".join(sections)
+
+
+# ── Public Entry Point ────────────────────────────────────────────────────────
+
+def agent_task(
+    parameters: dict,
+    response=None,
+    player=None,
+    speak=None,
+    session_memory=None,
+) -> str:
+    params = parameters or {}
+    goal = params.get("goal") or params.get("task") or params.get("query", "")
+    max_steps = int(params.get("max_steps", 6))
+    language = params.get("language", "auto")
+
