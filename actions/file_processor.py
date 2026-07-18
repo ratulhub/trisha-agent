@@ -745,3 +745,45 @@ def _process_archive(path: Path, action: str, params: dict, speak=None) -> str:
 def _process_pptx(path: Path, action: str, params: dict, speak=None) -> str:
     action = action or "summarize"
 
+    def _read_pptx_text() -> str:
+        try:
+            from pptx import Presentation
+            prs  = Presentation(path)
+            text = []
+            for i, slide in enumerate(prs.slides, 1):
+                slide_text = f"\n--- Slide {i} ---\n"
+                for shape in slide.shapes:
+                    if hasattr(shape, "text") and shape.text.strip():
+                        slide_text += shape.text.strip() + "\n"
+                text.append(slide_text)
+            return "\n".join(text)
+        except ImportError:
+            return "python-pptx not installed."
+
+    if action in ("summarize", "extract_text", "analyze"):
+        text = _read_pptx_text()
+        if action == "extract_text":
+            out = _output_path(path, "text", ".txt")
+            out.write_text(text, encoding="utf-8")
+            return f"Text extracted. Saved: {out.name}"
+        try:
+            model    = _gemini_client()
+            prompt   = f"{'Summarize' if action == 'summarize' else 'Analyze'} this presentation:\n{text[:30000]}"
+            response = model.generate_content(prompt)
+            return response.text.strip()
+        except Exception as e:
+            return f"AI processing failed: {e}"
+
+    return f"Unknown PPTX action: '{action}'. Try: summarize, extract_text, analyze"
+
+def file_processor(parameters: dict, player=None, speak=None) -> str:
+    file_path_str = parameters.get("file_path", "").strip()
+    if not file_path_str:
+        return "No file path provided."
+
+    path = Path(file_path_str)
+    if not path.exists():
+        return f"File not found: {file_path_str}"
+    if not path.is_file():
+        return f"Path is not a file: {file_path_str}"
+
