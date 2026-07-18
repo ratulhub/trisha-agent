@@ -209,3 +209,57 @@ class AgentTaskController:
                     self.ctx.current_step_index += 1
                 self.ctx.state = TaskStateEnum.RUNNING
 
+        # 4. Final Completeness Check & Synthesis
+        self.ctx.state = TaskStateEnum.VERIFYING
+        self._log("Synthesizing evidence and producing verified answer...")
+        final_answer = self._synthesize_result()
+        self.ctx.result = final_answer
+        self.ctx.state = TaskStateEnum.COMPLETED
+        return final_answer
+
+    # ── Planning ──────────────────────────────────────────────────────────────
+
+    def _generate_plan(self):
+        """Creates a step-by-step plan using LLM or deterministic heuristics."""
+        goal = self.ctx.goal
+        plan_steps = []
+
+        # 1. If deterministic multi-step heuristic exists (e.g. domain research or project workflow), prioritize it
+        heuristic_steps = self._heuristic_plan(goal)
+        if len(heuristic_steps) >= 2:
+            self.ctx.plan = heuristic_steps
+            self._log(f"Plan generated with {len(heuristic_steps)} steps (domain/workflow heuristic).")
+            return
+
+        # 2. Attempt LLM Planning with timeout-protected model caller
+        prompt = (
+            f"You are Trisha's universal computer task planner. Decompose this user request into 1 to 4 concrete action steps.\n"
+            f"Available actions:\n"
+            f"- terminal_agent(action='run_command'|'list_processes'|'find_process'|'kill_process'|'network_info', command='...', query='...', pid='...')\n"
+            f"- filesystem_agent(action='find_file'|'search_content'|'find_duplicates'|'compress'|'extract'|'read_file'|'write_file'|'delete_file'|'search_everything', directory='...', file_path='...', sources=[...], destination='...', query='...')\n"
+            f"- computer_control(action='list_windows'|'get_active_window'|'focus_window'|'close_window'|'type'|'click'|'copy'|'paste', window_id='...', title='...', text='...')\n"
+            f"- system_discovery(action='list_applications'|'system_info', filter_query='...')\n"
+            f"- web_search(query='...', domain='...')\n"
+            f"- browser_control(action='research_site'|'extract_info'|'go_to', url='...', topic='...')\n\n"
+            f"Goal: {goal}\n\n"
+            f"Respond ONLY with valid JSON in this format:\n"
+            f"[\n"
+            f'  {{"action": "tool_name", "arguments": {{...}}, "rationale": "..."}}\n'
+            f"]"
+        )
+        text = safe_generate_content(prompt, timeout_seconds=10.0)
+        if text:
+            try:
+                match = re.search(r"\[\s*\{.*\}\s*\]", text, re.DOTALL)
+                if match:
+                    parsed = json.loads(match.group(0))
+                    for i, item in enumerate(parsed[:self.ctx.max_steps]):
+                        plan_steps.append(TaskStep(
+                            index=i,
+                            action=item.get("action", "terminal_agent"),
+                            arguments=item.get("arguments", {}),
+                            rationale=item.get("rationale", ""),
+                        ))
+            except Exception as e:
+                self._log(f"Plan JSON parse notice ({e}); switching to deterministic heuristic planner.")
+
