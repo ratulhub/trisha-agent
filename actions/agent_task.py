@@ -472,3 +472,44 @@ class AgentTaskController:
             ))
             return steps
 
+        if target_domain:
+            steps.append(TaskStep(
+                index=0,
+                action="web_search",
+                arguments={"query": goal, "domain": target_domain, "mode": "research"},
+                rationale=f"Locate official pages on {target_domain}",
+            ))
+            steps.append(TaskStep(
+                index=1,
+                action="browser_control",
+                arguments={"action": "research_site", "url": f"https://{target_domain}", "topic": goal},
+                rationale=f"Deep multi-page research on {target_domain}",
+            ))
+            return steps
+
+        # 12. Computer Task Fallback vs Web Search
+        # If user explicitly asked for local computer tasks, never route to web search!
+        if any(w in low for w in ("computer", "pc", "laptop", "folder", "directory", "file", "drive", "disk", "script")):
+            steps.append(TaskStep(
+                index=0,
+                action="filesystem_agent",
+                arguments={"action": "search_everything", "query": goal},
+                rationale=f"Search computer environment for: {goal}",
+            ))
+            return steps
+
+        # Default web search
+        steps.append(TaskStep(
+            index=0,
+            action="web_search",
+            arguments={"query": goal, "mode": "research"},
+            rationale="Execute comprehensive domain/web search",
+        ))
+        steps.append(TaskStep(
+            index=1,
+            action="web_search",
+            arguments={"query": f"{goal} official details requirements fee", "mode": "search"},
+            rationale="Target specific factual requirements and tables",
+        ))
+        return steps
+
