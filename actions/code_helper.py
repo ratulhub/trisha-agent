@@ -500,3 +500,54 @@ Be specific and actionable. If you see an error message, quote it exactly."""
         except Exception:
             pass
 
+        if file_path and file_content:
+
+            code_match = re.search(r"```[a-zA-Z]*\n(.*?)```", analysis, re.DOTALL)
+            if code_match:
+                fixed_code = code_match.group(1).strip()
+                save_path  = Path(file_path)
+                _save_file(save_path, fixed_code)
+                analysis += f"\n\n✅ Fixed code has been saved to: {file_path}"
+                print(f"[Code] ✅ Fixed code saved: {file_path}")
+
+        return analysis
+
+    except Exception as e:
+
+        try:
+            screenshot_path.unlink()
+        except Exception:
+            pass
+        return f"Screen analysis failed: {e}"
+
+
+def code_helper(
+    parameters: dict,
+    response=None,
+    player=None,
+    session_memory=None,
+    speak=None
+) -> str:
+    """
+    Called from main.py.
+
+    parameters:
+        action      : write | edit | explain | run | build | screen_debug | optimize | auto
+        description : What the code should do / what change to make / what problem to analyze
+        language    : Programming language (default: python)
+        output_path : Where to save — user specifies full path or filename
+        file_path   : Path to existing file (edit / explain / run / build / optimize)
+        code        : Raw code string (explain/optimize without a file)
+        args        : CLI argument list for run/build
+        timeout     : Execution timeout in seconds (default: 30)
+    """
+    p           = parameters or {}
+    action      = p.get("action", "auto").lower().strip()
+    description = p.get("description", "").strip()
+    language    = p.get("language", "python").strip()
+    output_path = p.get("output_path", "").strip()
+    file_path   = p.get("file_path", "").strip()
+    code        = p.get("code", "").strip()
+    args        = p.get("args", [])
+    timeout     = int(p.get("timeout", 30))
+
