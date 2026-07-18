@@ -76,3 +76,41 @@ def add_monitor(topic: str) -> str:
     print(f"[Monitor] ➕ Added: {topic}")
     return f"Now monitoring: {topic}"
 
+
+def remove_monitor(topic: str) -> str:
+    topic = topic.strip().lower()
+    monitors = _load()
+    # exact slug match first
+    slug = _slug(topic)
+    if slug in monitors:
+        label = monitors.pop(slug)["topic"]
+        _save(monitors)
+        return f"Stopped monitoring: {label}"
+    # partial match fallback
+    for key, val in list(monitors.items()):
+        if topic in val.get("topic", "").lower():
+            label = monitors.pop(key)["topic"]
+            _save(monitors)
+            return f"Stopped monitoring: {label}"
+    return f"Not found in monitored topics: {topic}"
+
+
+def list_monitors() -> list[str]:
+    return [v.get("topic", k) for k, v in _load().items()]
+
+
+def check_all() -> list[str]:
+    """
+    Run all pending topic checks (once per day per topic).
+    Returns a list of [MONITOR_ALERT] strings — empty if nothing new.
+    """
+    from actions.web_search import _ddg_news
+
+    monitors = _load()
+    if not monitors:
+        return []
+
+    today   = datetime.now().strftime("%Y-%m-%d")
+    alerts  = []
+    changed = False
+
