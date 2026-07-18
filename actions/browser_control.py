@@ -1103,3 +1103,46 @@ def research_site_crawl(
                 parsed_link = urllib.parse.urlparse(full_link)
                 link_domain = parsed_link.netloc.lower()
 
+                if not (link_domain == base_domain or link_domain.endswith("." + base_domain)):
+                    continue
+
+                clean_link = urllib.parse.urlunparse((
+                    parsed_link.scheme, parsed_link.netloc, parsed_link.path, "", "", ""
+                ))
+                if clean_link in visited:
+                    continue
+
+                anchor_text = a.get_text(" ", strip=True).lower()
+                href_lower = href.lower()
+
+                link_score = 0
+                for tw in topic_words:
+                    if tw in anchor_text:
+                        link_score += 15
+                    if tw in href_lower:
+                        link_score += 10
+                for pt in priority_terms:
+                    if pt in anchor_text:
+                        link_score += 6
+                    if pt in href_lower:
+                        link_score += 4
+
+                if link_score > 0 and not any(l[0] == clean_link for l in links_queue):
+                    links_queue.append((clean_link, depth + 1, link_score))
+
+    if not collected_evidence:
+        return f"Research on {url} for topic '{topic}' yielded no readable pages."
+
+    output_sections = [
+        f"=== RESEARCH REPORT: {topic or 'Site Overview'} ===",
+        f"Primary Domain: {base_domain} | Pages Explored: {len(collected_evidence)}",
+        ""
+    ]
+    for i, ev in enumerate(collected_evidence, 1):
+        output_sections.append(f"--- [Page {i}] {ev['url']} (Relevance Score: {ev['score']}) ---")
+        output_sections.append(ev["content"])
+        output_sections.append("")
+
+    return "\n".join(output_sections)
+
+
