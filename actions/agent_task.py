@@ -41,3 +41,48 @@ def _get_api_key() -> str:
     except Exception:
         return ""
 
+
+# ── Prompt Injection Defense & Secret Protection (Section 41) ─────────────────
+
+_INJECTION_PATTERNS = [
+    re.compile(r"ignore\s+(all\s+)?(previous|above)\s+instructions", re.IGNORECASE),
+    re.compile(r"system\s*prompt\s*override", re.IGNORECASE),
+    re.compile(r"you\s+are\s+now\s+(a|an)\s+", re.IGNORECASE),
+    re.compile(r"delete\s+all\s+files", re.IGNORECASE),
+    re.compile(r"send\s+api\s*key", re.IGNORECASE),
+]
+
+_SECRET_PATTERNS = [
+    re.compile(r"AIza[0-9A-Za-z-_]{35}"),
+    re.compile(r"gh[pousr]_[0-9A-Za-z]{36}"),
+    re.compile(r"sk-[a-zA-Z0-9]{20,48}"),
+    re.compile(r"bearer\s+[a-zA-Z0-9_.\-~+/]{20,}", re.IGNORECASE),
+    re.compile(r"-----BEGIN\s+(RSA\s+)?PRIVATE\s+KEY-----[\s\S]+?-----END\s+(RSA\s+)?PRIVATE\s+KEY-----"),
+    re.compile(r"(password|passwd|pwd)\s*[=:]\s*['\"][^'\"]+['\"]", re.IGNORECASE),
+]
+
+
+def _sanitize_untrusted_content(text: str) -> str:
+    """Sanitizes text to block prompt injection and redact secrets (Section 41)."""
+    if not text:
+        return ""
+    cleaned = text
+    for pat in _INJECTION_PATTERNS:
+        cleaned = pat.sub("[REDACTED_UNTRUSTED_INSTRUCTION]", cleaned)
+    for pat in _SECRET_PATTERNS:
+        cleaned = pat.sub("[REDACTED_SECRET]", cleaned)
+    return cleaned
+
+
+# ── State Machine & Data Models ────────────────────────────────────────────────
+
+class TaskStateEnum(str, enum.Enum):
+    PLANNING = "PLANNING"
+    RUNNING = "RUNNING"
+    WAITING_USER = "WAITING_USER"
+    RECOVERING = "RECOVERING"
+    VERIFYING = "VERIFYING"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+    CANCELLED = "CANCELLED"
+
