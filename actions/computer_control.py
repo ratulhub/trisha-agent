@@ -301,3 +301,48 @@ def _get_active_window() -> str:
         provider = get_computer_provider()
         win = provider.get_active_window()
         if not win:
+            return "No active window detected."
+        app_info = f" ({win.app_name})" if win.app_name else ""
+        state_val = win.state.value if hasattr(win.state, 'value') else str(win.state)
+        return f"Active Window: ID: {win.id} | Title: \"{win.title}\"{app_info} | State: {state_val} | Bounds: {win.bounds}"
+    except Exception as e:
+        return f"get_active_window failed: {e}"
+
+def _close_window(identifier: str) -> str:
+    if not identifier:
+        return "No window title or ID provided for close_window."
+    if not _PROVIDER_AVAILABLE:
+        return "Provider not available for close_window."
+    try:
+        provider = get_computer_provider()
+        if provider.close_window(identifier):
+            return f"Successfully closed window: {identifier}"
+        return f"Could not find or close window: {identifier}"
+    except Exception as e:
+        return f"close_window failed: {e}"
+
+def _focus_window(identifier: str) -> str:
+    if not identifier:
+        return "No window title or ID provided for focus_window."
+    if _PROVIDER_AVAILABLE:
+        try:
+            provider = get_computer_provider()
+            if provider.focus_window(identifier):
+                return f"Focused window: {identifier}"
+        except Exception:
+            pass
+
+    os_name = _get_os()
+
+    if os_name == "windows":
+        try:
+            script = f'(New-Object -ComObject WScript.Shell).AppActivate("{identifier}")'
+            subprocess.run(
+                ["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
+                capture_output=True, timeout=5, **_WIN_HIDE,
+            )
+            time.sleep(0.3)
+            return f"Focused window: {identifier}"
+        except Exception as e:
+            return f"focus_window (Windows) failed: {e}"
+
