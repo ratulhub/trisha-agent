@@ -212,3 +212,45 @@ def _find_exe_windows(prog_name: str) -> Optional[str]:
                     winreg.CloseKey(k)
                     exe = val.strip().strip('"').split('"')[0].split(" --")[0].strip()
                     if exe and Path(exe).exists():
+                        return exe
+                except Exception:
+                    continue
+    except Exception:
+        pass
+    return None
+
+_BROWSER_SPECS: dict[str, dict] = {
+    "Windows": {
+        "chrome":   {"engine": "chromium", "channel": "chrome",  "bins": []},
+        "edge":     {"engine": "chromium", "channel": "msedge",  "bins": []},
+        "firefox":  {"engine": "firefox",  "channel": None,      "bins": ["firefox.exe"]},
+        "opera":    {"engine": "chromium", "channel": None,      "bins": ["opera.exe"],  "special": "opera_windows"},
+        "operagx":  {"engine": "chromium", "channel": None,      "bins": [],             "special": "opera_windows"},
+        "brave":    {"engine": "chromium", "channel": None,      "bins": ["brave.exe"]},
+        "vivaldi":  {"engine": "chromium", "channel": None,      "bins": ["vivaldi.exe"]},
+        "safari":   None,
+    },
+    "Darwin": {
+        "chrome":   {"engine": "chromium", "channel": "chrome",  "bins": []},
+        "edge":     {"engine": "chromium", "channel": "msedge",  "bins": ["microsoft-edge"]},
+        "firefox":  {"engine": "firefox",  "channel": None,      "bins": ["firefox"]},
+        "opera":    {"engine": "chromium", "channel": None,      "bins": ["opera"]},
+        "operagx":  {"engine": "chromium", "channel": None,      "bins": ["opera"]},
+        "brave":    {"engine": "chromium", "channel": None,      "bins": ["brave browser", "brave"]},
+        "vivaldi":  {"engine": "chromium", "channel": None,      "bins": ["vivaldi"]},
+        "safari":   {"engine": "webkit",   "channel": None,      "bins": []},
+    },
+    "Linux": {
+        "chrome":   {"engine": "chromium", "channel": None,
+                     "bins": ["google-chrome", "google-chrome-stable", "chromium-browser", "chromium"]},
+        "edge":     {"engine": "chromium", "channel": None,
+                     "bins": ["microsoft-edge", "microsoft-edge-stable"]},
+        "firefox":  {"engine": "firefox",  "channel": None, "bins": ["firefox"]},
+        "opera":    {"engine": "chromium", "channel": None, "bins": ["opera", "opera-stable"]},
+        "operagx":  {"engine": "chromium", "channel": None, "bins": ["opera", "opera-stable"]},
+        "brave":    {"engine": "chromium", "channel": None, "bins": ["brave-browser", "brave"]},
+        "vivaldi":  {"engine": "chromium", "channel": None, "bins": ["vivaldi-stable", "vivaldi"]},
+        "safari":   None,
+    },
+}
+
