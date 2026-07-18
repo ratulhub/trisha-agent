@@ -625,3 +625,39 @@ ACTION_MAP: dict[str, callable] = {
     "go_back":             go_back,
     "go_forward":          go_forward,
     "zoom_in":             zoom_in,
+    "zoom_out":            zoom_out,
+    "zoom_reset":          zoom_reset,
+    "find_on_page":        find_on_page,
+    "scroll_up":           scroll_up,
+    "scroll_down":         scroll_down,
+    "scroll_top":          scroll_top,
+    "scroll_bottom":       scroll_bottom,
+    "page_up":             page_up,
+    "page_down":           page_down,
+    "copy":                copy,
+    "paste":               paste,
+    "cut":                 cut,
+    "undo":                undo,
+    "redo":                redo,
+    "select_all":          select_all,
+    "save":                save_file,
+    "enter":               press_enter,
+    "escape":              press_escape,
+    "screenshot":          take_screenshot,
+    "lock_screen":         lock_screen,
+    "open_settings":       open_system_settings,
+    "file_explorer":       open_file_explorer,
+    "open_run":            open_run,
+    "dark_mode":           dark_mode,
+    "toggle_wifi":         toggle_wifi,
+    "restart":             restart_computer,
+    "shutdown":            shutdown_computer,
+}
+
+# ── What needs a human, and what just needs an undo ──────────────────────────
+#
+# The old gate was `_DANGEROUS_ACTIONS = {"restart", "shutdown"}` checked against
+# a `confirmed` parameter the MODEL filled in — so the model confirmed its own
+# shutdowns, and everything else (switching off the WiFi this assistant is
+# talking over) had no gate at all.
+#
