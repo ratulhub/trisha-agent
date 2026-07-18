@@ -379,3 +379,54 @@ def clean_desktop() -> str:
     archive_dir = desktop / f"Desktop Archive {today}"
     archive_dir.mkdir(exist_ok=True)
 
+    moved = 0
+    for item in desktop.iterdir():
+        if item.is_dir() or item.name.startswith("."):
+            continue
+        if item.suffix.lower() in skip_exts:
+            continue
+        new_path = archive_dir / item.name
+        if not new_path.exists():
+            shutil.move(str(item), str(new_path))
+            moved += 1
+
+    return f"Desktop cleaned: {moved} files archived to '{archive_dir.name}'."
+
+
+def get_desktop_stats() -> str:
+    desktop    = _get_desktop()
+    files      = [i for i in desktop.iterdir() if i.is_file()]
+    folders    = [i for i in desktop.iterdir() if i.is_dir()]
+    total_size = sum(f.stat().st_size for f in files if f.exists())
+    size_str   = (
+        f"{total_size / 1024:.1f} KB" if total_size < 1024 * 1024
+        else f"{total_size / 1024 / 1024:.1f} MB"
+    )
+    return (
+        f"Desktop stats ({_OS}):\n"
+        f"  Files   : {len(files)}\n"
+        f"  Folders : {len(folders)}\n"
+        f"  Size    : {size_str}\n"
+        f"  Path    : {desktop}"
+    )
+
+def desktop_control(
+    parameters: dict = None,
+    response=None,
+    player=None,
+    session_memory=None,
+) -> str:
+    """
+    parameters:
+        action : wallpaper | wallpaper_url | current_wallpaper |
+                 organize  | clean | list | stats |
+                 task (AI-powered)
+        path   : image path for 'wallpaper'
+        url    : image URL for 'wallpaper_url'
+        mode   : 'by_type' or 'by_date' for 'organize'
+        task   : natural language description for AI-powered actions
+    """
+    params = parameters or {}
+    action = params.get("action", "").lower().strip()
+    task   = params.get("task", "").strip()
+
