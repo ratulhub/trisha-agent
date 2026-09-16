@@ -97,3 +97,55 @@ def _organize_downloads(downloads_dir: Path) -> str:
         "Audio": [".mp3", ".wav", ".flac"]
     }
 
+    moved_count = 0
+    errors = []
+
+    for item in downloads_dir.iterdir():
+        if item.is_dir() or item.name.endswith(".crdownload") or item.name.endswith(".part"):
+             continue
+
+        target_dir = None
+        ext = item.suffix.lower()
+
+        for category, extensions in categories.items():
+            if ext in extensions:
+                 target_dir = downloads_dir / category
+                 break
+
+        if target_dir:
+            try:
+                target_dir.mkdir(exist_ok=True)
+                shutil.move(str(item), str(target_dir / item.name))
+                moved_count += 1
+            except Exception as e:
+                errors.append(f"Failed to move {item.name}: {e}")
+
+    result = f"Organized {moved_count} files."
+    if errors:
+        result += "\nErrors:\n" + "\n".join(errors[:5])
+
+    return result
+
+TOOL = {
+    "name": "transfer_manager",
+    "description": "Manage downloads/uploads. Wait for downloads to finish, organize Download folders by file type, and verify file integrity.",
+    "parameters": {
+        "type": "OBJECT",
+        "properties": {
+            "action": {
+                "type": "STRING",
+                "description": "wait_download | organize | verify"
+            },
+            "filename": {
+                "type": "STRING",
+                "description": "Specific filename to wait for or verify (optional for wait_download)"
+            },
+            "timeout": {
+                "type": "INTEGER",
+                "description": "Timeout in seconds for waiting (default 60)"
+            }
+        },
+        "required": ["action"]
+    },
+    "handler": transfer_manager,
+}
