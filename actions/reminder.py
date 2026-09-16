@@ -43,3 +43,48 @@ def _sanitise(text: str, max_len: int = 200) -> str:
             .strip()
     )[:max_len]
 
+def _write_notify_script(task_name: str, message: str, os_name: str) -> Path:
+    script_path = _scripts_dir() / f"{task_name}.py"
+    msg_literal = json.dumps(message)  
+
+    if os_name == "windows":
+        notify_block = f"""
+message = {msg_literal}
+notified = False
+
+try:
+    from plyer import notification
+    notification.notify(title="J.A.R.V.I.S Reminder", message=message, timeout=15)
+    notified = True
+except Exception:
+    pass
+
+if not notified:
+    try:
+        from win10toast import ToastNotifier
+        ToastNotifier().show_toast("J.A.R.V.I.S Reminder", message, duration=15, threaded=False)
+        notified = True
+    except Exception:
+        pass
+
+if not notified:
+    try:
+        import subprocess
+        subprocess.run(["msg", "*", "/TIME:30", message], check=False)
+    except Exception:
+        pass
+
+try:
+    import winsound
+    for freq in [800, 1000, 1200]:
+        winsound.Beep(freq, 180)
+        import time; time.sleep(0.08)
+except Exception:
+    pass
+"""
+
+    elif os_name == "mac":
+        notify_block = f"""
+message = {msg_literal}
+notified = False
+
