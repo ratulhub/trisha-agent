@@ -162,3 +162,46 @@ def _send_signal(receiver: str, message: str) -> str:
 def _send_discord(receiver: str, message: str) -> str:
     return _desktop_send("Discord", receiver, message)
 
+
+def _send_instagram(receiver: str, message: str) -> str:
+    _require_pyautogui()
+
+    if not _open_browser_url("https://www.instagram.com/direct/new/"):
+        return "Could not open Instagram in browser."
+
+    _paste_text(receiver)
+    time.sleep(1.5)
+
+    pyautogui.press("down")
+    time.sleep(0.3)
+    pyautogui.press("enter")   
+    time.sleep(0.4)
+
+    for _ in range(4):
+        pyautogui.press("tab")
+        time.sleep(0.15)
+    pyautogui.press("enter")
+    time.sleep(2.0)
+
+    _paste_text(message)
+    time.sleep(0.2)
+    pyautogui.press("enter")
+    time.sleep(0.3)
+
+    return f"Message sent to {receiver} via Instagram."
+
+
+def _send_messenger(receiver: str, message: str) -> str:
+    _require_pyautogui()
+
+    if not _open_browser_url("https://www.messenger.com/"):
+        return "Could not open Messenger in browser."
+
+
+    _search_in_app(receiver)
+    time.sleep(0.5)
+    pyautogui.press("down")
+    time.sleep(0.3)
+    pyautogui.press("enter")
+    time.sleep(1.0)
+
