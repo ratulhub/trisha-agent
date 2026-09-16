@@ -245,3 +245,50 @@ def terminal_agent(parameters: dict = None, player=None) -> str:
 
     return f"Error: Unknown terminal_agent action '{action}'"
 
+
+TOOL = {
+    "name": "terminal_agent",
+    "description": (
+        "Universal Terminal Agent for running shell commands, persistent directory navigation, "
+        "inspecting and killing processes, and detecting active network ports and IPs."
+    ),
+    "parameters": {
+        "type": "OBJECT",
+        "properties": {
+            "action": {
+                "type": "STRING",
+                "description": "run_command | get_cwd | set_cwd | list_processes | find_process | kill_process | network_info"
+            },
+            "command": {
+                "type": "STRING",
+                "description": "The shell command to execute (for run_command)"
+            },
+            "cwd": {
+                "type": "STRING",
+                "description": "Optional working directory for command execution"
+            },
+            "directory": {
+                "type": "STRING",
+                "description": "Target directory path for set_cwd"
+            },
+            "query": {
+                "type": "STRING",
+                "description": "Process name or PID to search for in find_process"
+            },
+            "pid": {
+                "type": "STRING",
+                "description": "Process ID or name for kill_process"
+            },
+            "force": {
+                "type": "BOOLEAN",
+                "description": "Whether to force-kill process (default false)"
+            },
+            "timeout": {
+                "type": "NUMBER",
+                "description": "Command execution timeout in seconds (default 30.0)"
+            }
+        },
+        "required": ["action"]
+    },
+    "handler": terminal_agent,
+}
