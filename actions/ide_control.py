@@ -129,3 +129,50 @@ def _vscode_settings(key: Optional[str], value: Optional[str]) -> str:
         else:
             return f"Current VS Code settings:\n{json.dumps(settings, indent=2)[:500]}"
 
+    except Exception as e:
+        return f"Error modifying VS Code settings: {e}"
+
+
+TOOL = {
+    "name": "ide_control",
+    "description": "Control IDEs and editors: open projects, open files at specific lines, search code, modify settings (VS Code, Cursor, JetBrains, Sublime, Notepad++).",
+    "parameters": {
+        "type": "OBJECT",
+        "properties": {
+            "ide": {
+                "type": "STRING",
+                "description": "IDE name: code (VS Code), cursor, pycharm, webstorm, intellij, sublime, notepad++, vim"
+            },
+            "action": {
+                "type": "STRING",
+                "description": "open | open_file | search | settings"
+            },
+            "project_path": {
+                "type": "STRING",
+                "description": "Path to project directory (for open action)"
+            },
+            "file_path": {
+                "type": "STRING",
+                "description": "File to open (for open_file)"
+            },
+            "line": {
+                "type": "INTEGER",
+                "description": "Line number to jump to (VS Code/Cursor only)"
+            },
+            "query": {
+                "type": "STRING",
+                "description": "Search query (for search action)"
+            },
+            "setting_key": {
+                "type": "STRING",
+                "description": "Setting key to modify (VS Code only, e.g. 'workbench.colorTheme')"
+            },
+            "setting_value": {
+                "type": "STRING",
+                "description": "Setting value (e.g. 'Default Dark+' for theme)"
+            }
+        },
+        "required": ["action"]
+    },
+    "handler": ide_control,
+}
