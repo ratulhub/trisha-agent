@@ -452,3 +452,54 @@ def _ensure_steam_running(steam_path: Path) -> bool:
     if _is_steam_running():
         return True
 
+    exe = _steam_exe(steam_path)
+    if not exe.exists():
+        print(f"[GameUpdater] ❌ Steam not found: {exe}")
+        return False
+
+    print("[GameUpdater] 🚀 Starting Steam...")
+    if is_mac():
+        subprocess.Popen(["open", "-a", "Steam"])
+    else:
+        subprocess.Popen([str(exe)])
+
+    for _ in range(20):
+        time.sleep(1)
+        if _is_steam_running():
+            print("[GameUpdater] ✅ Steam is running")
+            time.sleep(4)
+            if is_windows():
+                _handle_steam_profile_selection()
+                time.sleep(2)
+            return True
+
+    print("[GameUpdater] ⚠️ Could not start Steam")
+    return False
+
+def _search_steam_appid(game_name: str) -> tuple[str | None, str | None]:
+    name_lower = game_name.lower().strip()
+
+
+    steam_path = _find_steam_path()
+    if steam_path:
+        for g in _get_steam_games(steam_path):
+            if name_lower in g["name"].lower():
+                return g["id"], g["name"]
+
+    if name_lower in _KNOWN_APPIDS:
+        app_id, canonical = _KNOWN_APPIDS[name_lower]
+        print(f"[GameUpdater] 📖 Bilinen: {canonical} ({app_id})")
+        return app_id, canonical
+
+    for key, (app_id, canonical) in _KNOWN_APPIDS.items():
+        if name_lower in key or key in name_lower:
+            print(f"[GameUpdater] 📖 Partial match: {canonical} ({app_id})")
+            return app_id, canonical
+
+    try:
+        import urllib.request, urllib.parse
+        query = urllib.parse.quote(game_name)
+        url   = f"https://store.steampowered.com/api/storesearch/?term={query}&l=english&cc=US"
+        req   = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=6) as resp:
+            items = json.loads(resp.read().decode()).get("items", [])
