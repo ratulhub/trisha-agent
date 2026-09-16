@@ -228,3 +228,46 @@ def _format_spoken(
             f"at {cheapest.get('price')} {cheapest.get('currency', '')}."
         )
 
+    return " ".join(lines)
+
+
+def _format_text_report(
+    flights:     list[dict],
+    origin:      str,
+    destination: str,
+    date:        str,
+    return_date: str | None,
+    page_url:    str,
+) -> str:
+    lines = [
+        "TRISHA — Flight Search Results",
+        "─" * 50,
+        f"Route     : {origin} → {destination}",
+        f"Date      : {date}",
+    ]
+    if return_date:
+        lines.append(f"Return    : {return_date}")
+    lines += [
+        f"Searched  : {datetime.now().strftime('%Y-%m-%d %H:%M')}",
+        f"Source    : {page_url}",
+        "─" * 50,
+        "",
+    ]
+
+    if not flights:
+        lines.append("No flights found.")
+    else:
+        for i, f in enumerate(flights, 1):
+            stops    = f.get("stops", 0)
+            stop_str = "Non-stop" if stops == 0 else f"{stops} stop(s)"
+            lines += [
+                f"Flight {i}:",
+                f"  Airline   : {f.get('airline',   'N/A')}",
+                f"  Departure : {f.get('departure', 'N/A')}",
+                f"  Arrival   : {f.get('arrival',   'N/A')}",
+                f"  Duration  : {f.get('duration',  'N/A')}",
+                f"  Stops     : {stop_str}",
+                f"  Price     : {f.get('price', 'N/A')} {f.get('currency', '')}",
+                "",
+            ]
+
