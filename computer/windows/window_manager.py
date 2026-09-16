@@ -37,3 +37,52 @@ user32.GetWindowThreadProcessId.restype = wintypes.DWORD
 user32.GetForegroundWindow.argtypes = []
 user32.GetForegroundWindow.restype = wintypes.HWND
 
+user32.SetForegroundWindow.argtypes = [wintypes.HWND]
+user32.SetForegroundWindow.restype = wintypes.BOOL
+
+user32.ShowWindow.argtypes = [wintypes.HWND, ctypes.c_int]
+user32.ShowWindow.restype = wintypes.BOOL
+
+user32.BringWindowToTop.argtypes = [wintypes.HWND]
+user32.BringWindowToTop.restype = wintypes.BOOL
+
+user32.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+user32.PostMessageW.restype = wintypes.BOOL
+
+user32.IsWindow.argtypes = [wintypes.HWND]
+user32.IsWindow.restype = wintypes.BOOL
+
+WM_CLOSE = 0x0010
+SW_RESTORE = 9
+SW_SHOW = 5
+VK_MENU = 0x12
+KEYEVENTF_KEYUP = 0x0002
+
+class WindowsWindowManager:
+    def __init__(self):
+        self._ensure_desktop_access()
+
+    def _ensure_desktop_access(self):
+        """Ensure thread is attached to the interactive window station and desktop."""
+        try:
+            hwinsta = user32.OpenWindowStationW("WinSta0", False, 0x37F)
+            if hwinsta:
+                user32.SetProcessWindowStation(hwinsta)
+                hdesk = user32.OpenDesktopW("default", 0, False, 0x1FF)
+                if hdesk:
+                    user32.SetThreadDesktop(hdesk)
+        except Exception:
+            pass
+
+    def _get_window_info(self, hwnd: int) -> Optional[Window]:
+        if not user32.IsWindow(hwnd):
+            return None
+
+        # Title
+        length = user32.GetWindowTextLengthW(hwnd)
+        title = ""
+        if length > 0:
+            buff = ctypes.create_unicode_buffer(length + 1)
+            user32.GetWindowTextW(hwnd, buff, length + 1)
+            title = buff.value.strip()
+
