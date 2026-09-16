@@ -224,3 +224,52 @@ def _click_first_profile_by_screenshot() -> bool:
             pyautogui.click(wx + ww // 2 - ww // 6, wy + wh // 2)
             return True
 
+        cols = np.where(colorful.any(axis=0))[0]
+        rows = np.where(colorful.any(axis=1))[0]
+        if not len(cols) or not len(rows):
+            return False
+
+        avatar_w   = min(90, region.shape[1] // 4)
+        first_col  = int(cols[0])
+        block_cols = cols[cols < first_col + avatar_w]
+
+        abs_x = wx + search_x1 + int(block_cols.mean())
+        abs_y = wy + search_y1 + int(rows.mean())
+        print(f"[GameUpdater] 🎯 Profile avatar ({abs_x}, {abs_y}) — clicking")
+        pyautogui.click(abs_x, abs_y)
+        return True
+
+    except ImportError as e:
+        print(f"[GameUpdater] ⚠️ Missing library: {e}")
+        return False
+    except Exception as e:
+        print(f"[GameUpdater] ⚠️ Profile detection failed: {e}")
+        return False
+
+
+def _handle_steam_profile_selection() -> bool:
+    print("[GameUpdater] 🔍 Checking profile-selection dialog...")
+    win = _get_steam_window_rect()
+    if not win:
+        return False
+
+    wx, wy, ww, wh = win
+    try:
+        import pyautogui, numpy as np
+        screenshot   = pyautogui.screenshot(region=(wx, wy, ww, wh))
+        img          = np.array(screenshot)
+        is_small     = ww < 900 and wh < 700
+        top_region   = img[:wh // 3, :, :]
+        white_pixels = int(np.sum(
+            (top_region[:,:,0] > 200) &
+            (top_region[:,:,1] > 200) &
+            (top_region[:,:,2] > 200)
+        ))
+        if not is_small and white_pixels <= 100:
+            print("[GameUpdater] ℹ️ No profile dialog — Steam is already logged in")
+            return False
+    except ImportError:
+        pass
+    except Exception:
+        pass
+
