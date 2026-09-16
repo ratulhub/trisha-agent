@@ -273,3 +273,49 @@ def _handle_steam_profile_selection() -> bool:
     except Exception:
         pass
 
+    print("[GameUpdater] 👤 Profile selection detected — clicking the first profile")
+    return _click_first_profile_by_screenshot()
+
+def _find_best_drive() -> dict | None:
+    import shutil, string
+    drives = []
+    for letter in string.ascii_uppercase:
+        drive_path = f"{letter}:\\"
+        if os.path.exists(drive_path):
+            try:
+                free_gb = shutil.disk_usage(drive_path).free / (1024 ** 3)
+                if free_gb > 0:
+                    drives.append({"letter": letter, "path": drive_path, "free_gb": free_gb})
+            except Exception:
+                continue
+    return max(drives, key=lambda d: d["free_gb"]) if drives else None
+
+
+def _select_drive_in_dialog(dialog, drive_letter: str) -> bool:
+    target = drive_letter.upper()
+    for control_type in ("ListItem", "RadioButton"):
+        try:
+            for ctrl in dialog.descendants(control_type=control_type):
+                if target in ctrl.window_text().upper():
+                    ctrl.click_input()
+                    print(f"[GameUpdater] ✅ Drive selected ({control_type}): {ctrl.window_text()}")
+                    return True
+        except Exception:
+            continue
+    try:
+        for combo in dialog.descendants(control_type="ComboBox"):
+            try:
+                combo.expand()
+                time.sleep(0.15)
+                for idx, txt in enumerate(combo.texts()):
+                    if target in txt.upper():
+                        combo.select(idx)
+                        return True
+                combo.collapse()
+            except Exception:
+                continue
+    except Exception:
+        pass
+    try:
+        for ctrl in dialog.descendants():
+            txt = ctrl.window_text().upper()
