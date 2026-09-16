@@ -40,3 +40,40 @@ _APP_ALIASES: dict[str, dict[str, str]] = {
     "postman":            {"Windows": "Postman",                 "Darwin": "Postman",              "Linux": "postman"},
     "git":                {"Windows": "git-bash",                "Darwin": "Terminal",             "Linux": "bash"},
     "figma":              {"Windows": "Figma",                   "Darwin": "Figma",                "Linux": "figma"},
+    "blender":            {"Windows": "blender",                 "Darwin": "Blender",              "Linux": "blender"},
+    "word":               {"Windows": "winword",                 "Darwin": "Microsoft Word",       "Linux": "libreoffice --writer"},
+    "excel":              {"Windows": "excel",                   "Darwin": "Microsoft Excel",      "Linux": "libreoffice --calc"},
+    "powerpoint":         {"Windows": "powerpnt",                "Darwin": "Microsoft PowerPoint", "Linux": "libreoffice --impress"},
+    "libreoffice":        {"Windows": "soffice",                 "Darwin": "LibreOffice",          "Linux": "libreoffice"},
+    "notepad":            {"Windows": "notepad.exe",             "Darwin": "TextEdit",             "Linux": "gedit"},
+    "textedit":           {"Windows": "notepad.exe",             "Darwin": "TextEdit",             "Linux": "gedit"},
+    "explorer":           {"Windows": "explorer.exe",            "Darwin": "Finder",               "Linux": "nautilus"},
+    "file explorer":      {"Windows": "explorer.exe",            "Darwin": "Finder",               "Linux": "nautilus"},
+    "finder":             {"Windows": "explorer.exe",            "Darwin": "Finder",               "Linux": "nautilus"},
+    "task manager":       {"Windows": "taskmgr.exe",             "Darwin": "Activity Monitor",     "Linux": "gnome-system-monitor"},
+    "settings":           {"Windows": "ms-settings:",            "Darwin": "System Preferences",   "Linux": "gnome-control-center"},
+    "calculator":         {"Windows": "calc.exe",                "Darwin": "Calculator",           "Linux": "gnome-calculator"},
+    "paint":              {"Windows": "mspaint.exe",             "Darwin": "Preview",              "Linux": "gimp"},
+    "instagram":          {"Windows": "Instagram",               "Darwin": "Instagram",            "Linux": "firefox"},
+    "tiktok":             {"Windows": "TikTok",                  "Darwin": "TikTok",               "Linux": "firefox"},
+    "notion":             {"Windows": "Notion",                  "Darwin": "Notion",               "Linux": "notion"},
+    "obsidian":           {"Windows": "Obsidian",                "Darwin": "Obsidian",             "Linux": "obsidian"},
+    "capcut":             {"Windows": "CapCut",                  "Darwin": "CapCut",               "Linux": "capcut"},
+    "steam":              {"Windows": "steam",                   "Darwin": "Steam",                "Linux": "steam"},
+    "epic":               {"Windows": "EpicGamesLauncher",       "Darwin": "Epic Games Launcher",  "Linux": "legendary"},
+    "epic games":         {"Windows": "EpicGamesLauncher",       "Darwin": "Epic Games Launcher",  "Linux": "legendary"},
+}
+
+
+def _normalize(raw: str) -> str:
+    key = raw.lower().strip()
+
+    if key in _APP_ALIASES:
+        return _APP_ALIASES[key].get(_SYSTEM, raw)
+
+    for alias_key, os_map in _APP_ALIASES.items():
+        if alias_key in key or key in alias_key:
+            return os_map.get(_SYSTEM, raw)
+
+    return raw  
+
