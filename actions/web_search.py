@@ -214,3 +214,51 @@ def _format_ddg(query: str, results: list[dict]) -> str:
         lines.append("")
     return "\n".join(lines).strip()
 
+
+def _format_news(query: str, results: list[dict]) -> str:
+    if not results:
+        return f"No news found for: {query}"
+
+    lines = [f"Latest news: {query}\n"]
+    for i, r in enumerate(results, 1):
+        title = r.get("title", "")
+        if not title:
+            continue
+        src = f"  [{r['source']}]" if r.get("source") else ""
+        lines.append(f"{i}. {title}{src}")
+        if r.get("snippet"):
+            lines.append(f"   {r['snippet'][:140]}")
+        if r.get("url"):
+            lines.append(f"   {r['url']}")
+        lines.append("")
+    return "\n".join(lines).strip()
+
+
+# ── Briefing helper ────────────────────────────────────────────────────────────
+
+def _gemini_headlines(n: int = 5) -> tuple[list[str], str]:
+    """
+    Fetches current headlines via Gemini grounded search.
+    Optimised for speed: minimal prompt + strict token cap.
+    Returns (headline_list, raw_text_for_display).
+    """
+    import re
+    from google import genai
+
+    client = genai.Client(api_key=_get_api_key(), http_options={"timeout": 12000})
+    response = client.models.generate_content(
+        model="models/gemini-3.5-flash-lite",
+        contents=f"Current world news: {n} headlines. Numbered list, titles only.",
+        config={"tools": [{"google_search": {}}]},
+    )
+
+    raw = ""
+    for part in response.candidates[0].content.parts:
+        if hasattr(part, "text") and part.text:
+            raw += part.text
+
+    headlines = []
+    for line in raw.strip().split("\n"):
+        line = line.strip()
+        if not line:
+            continue
