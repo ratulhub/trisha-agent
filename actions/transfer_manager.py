@@ -42,3 +42,58 @@ def transfer_manager(parameters: dict = None, player=None) -> str:
              return f"Verified: {filename} exists. Size: {size_mb:.2f} MB."
         return f"File {filename} not found or still downloading."
 
+    return f"Unknown action: {action}"
+
+def _wait_for_specific_download(downloads_dir: Path, filename: str, timeout: int) -> str:
+    target_path = downloads_dir / filename
+    crdownload = downloads_dir / f"{filename}.crdownload"
+    part = downloads_dir / f"{filename}.part"
+
+    start_time = time.time()
+
+    while time.time() - start_time < timeout:
+        if target_path.exists() and not crdownload.exists() and not part.exists():
+            return f"Download complete: {target_path}"
+        time.sleep(1)
+
+    if target_path.exists():
+        return f"File exists but might be incomplete: {target_path}"
+    return f"Download timed out after {timeout} seconds."
+
+def _wait_for_any_download(downloads_dir: Path, timeout: int) -> str:
+    # Snapshot directory
+    initial_files = set(downloads_dir.glob("*"))
+    start_time = time.time()
+
+    while time.time() - start_time < timeout:
+        current_files = set(downloads_dir.glob("*"))
+        new_files = current_files - initial_files
+
+        completed = [f for f in new_files if not f.name.endswith(".crdownload") and not f.name.endswith(".part")]
+
+        if completed:
+            # Check if filesize is stable
+            for f in completed:
+                try:
+                    s1 = f.stat().st_size
+                    time.sleep(1)
+                    s2 = f.stat().st_size
+                    if s1 == s2 and s1 > 0:
+                         return f"New download detected and completed: {f.name}"
+                except Exception:
+                    pass
+
+        time.sleep(1)
+
+    return f"No new downloads completed within {timeout} seconds."
+
+def _organize_downloads(downloads_dir: Path) -> str:
+    categories = {
+        "Images": [".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".bmp"],
+        "Documents": [".pdf", ".doc", ".docx", ".txt", ".xlsx", ".csv", ".pptx", ".md"],
+        "Archives": [".zip", ".tar", ".gz", ".7z", ".rar"],
+        "Executables": [".exe", ".msi", ".dmg", ".pkg", ".deb", ".AppImage"],
+        "Video": [".mp4", ".mkv", ".mov", ".avi"],
+        "Audio": [".mp3", ".wav", ".flac"]
+    }
+
