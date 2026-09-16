@@ -876,3 +876,43 @@ def _schedule_linux(hour: int, minute: int) -> str:
     except Exception as e:
         return f"Scheduling failed: {e}"
 
+
+def _cancel_scheduled_update() -> str:
+    if is_windows():
+        result = subprocess.run(
+            ["schtasks", "/Delete", "/TN", "TRISHA_GameUpdater", "/F"],
+            capture_output=True, text=True, **_CNW
+        )
+        return ("Scheduled update cancelled."
+                if result.returncode == 0 else "No scheduled update found.")
+    if is_mac():
+        plist_path = Path.home() / "Library" / "LaunchAgents" / "com.trisha.gameupdater.plist"
+        if plist_path.exists():
+            subprocess.run(["launchctl", "unload", str(plist_path)], capture_output=True)
+            plist_path.unlink()
+            return "Scheduled update cancelled."
+        return "No scheduled update found."
+
+    try:
+        existing = subprocess.run(["crontab", "-l"], capture_output=True, text=True)
+        lines    = [l for l in existing.stdout.splitlines()
+                    if "TRISHA_GameUpdater" not in l]
+        subprocess.run(["crontab", "-"],
+                       input="\n".join(lines) + "\n", text=True)
+        return "Scheduled update cancelled."
+    except Exception as e:
+        return f"Cancel failed: {e}"
+
+
+def _get_schedule_status() -> str:
+    if is_windows():
+        result = subprocess.run(
+            ["schtasks", "/Query", "/TN", "TRISHA_GameUpdater", "/FO", "LIST"],
+            capture_output=True, text=True, **_CNW
+        )
+        if result.returncode != 0:
+            return "No scheduled game update found."
+        for line in result.stdout.strip().splitlines():
+            if any(k in line for k in
+                   ("Next Run", "Sonraki", "Prochaine", "Próxima", "Nächste")):
+                return f"Game update scheduled. {line.strip()}"
