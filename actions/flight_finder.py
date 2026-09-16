@@ -271,3 +271,44 @@ def _format_text_report(
                 "",
             ]
 
+    return "\n".join(lines)
+
+def _save_to_desktop(content: str, origin: str, destination: str) -> str:
+    ts       = datetime.now().strftime("%Y%m%d_%H%M%S")
+    filename = f"flights_{origin}_{destination}_{ts}.txt".replace(" ", "_")
+    desktop  = Path.home() / "Desktop"
+    desktop.mkdir(parents=True, exist_ok=True)
+    filepath = desktop / filename
+
+    filepath.write_text(content, encoding="utf-8")
+    print(f"[FlightFinder] 💾 Saved: {filepath}")
+
+    try:
+        if is_windows():
+            subprocess.Popen(["notepad.exe", str(filepath)])
+        elif is_mac():
+            subprocess.Popen(["open", "-t", str(filepath)])
+        else:
+            subprocess.Popen(["xdg-open", str(filepath)])
+    except Exception as e:
+        print(f"[FlightFinder] ⚠️ Could not open text editor: {e}")
+
+    return str(filepath)
+
+
+def flight_finder(parameters: dict, player=None, speak=None) -> str:
+    params = parameters or {}
+
+    origin      = params.get("origin",      "").strip()
+    destination = params.get("destination", "").strip()
+    date_raw    = params.get("date",        "").strip()
+    return_raw  = (params.get("return_date") or "").strip()
+    passengers  = max(1, int(params.get("passengers", 1)))
+    cabin       = params.get("cabin", "economy").strip().lower()
+    save        = bool(params.get("save", False))
+
+    if not origin or not destination:
+        return "Please provide both origin and destination, sir."
+    if not date_raw:
+        return "Please provide a departure date, sir."
+
