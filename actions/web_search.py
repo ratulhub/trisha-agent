@@ -353,3 +353,43 @@ def _research(query: str, domain: str = "") -> str:
     """
     eff_query = f"site:{domain} {query}" if domain and "site:" not in query else query
     research_query = (
+        f"Comprehensive, detailed explanation of: {eff_query}. "
+        "Include background context, key facts, requirements, figures, and nuances."
+    )
+    try:
+        return _gemini_search(research_query)
+    except Exception as e:
+        print(f"[WebSearch] ⚠️ Research Gemini failed ({e}) — DDG fallback with deep scraping...")
+        results = _ddg_search(eff_query, max_results=10)
+        ranked = _rank_and_enrich_results(results, domain=domain, enrich=True)
+        return _format_ddg(eff_query, ranked)
+
+
+def _price(query: str) -> str:
+    """Product price lookup — searches for current market prices."""
+    price_query = f"current price of {query} — how much does it cost today"
+    try:
+        return _gemini_search(price_query)
+    except Exception as e:
+        print(f"[WebSearch] ⚠️ Price Gemini failed ({e}) — DDG fallback...")
+        results = _ddg_search(f"{query} price buy", max_results=6)
+        return _format_ddg(query, results)
+
+
+def _compare(items: list[str], aspect: str) -> str:
+    query = (
+        f"Compare {', '.join(items)} in terms of {aspect}. "
+        "Give specific facts and data."
+    )
+    try:
+        return _gemini_search(query)
+    except Exception as e:
+        print(f"[WebSearch] ⚠️ Gemini compare failed: {e} — falling back to DDG")
+
+    all_results: dict[str, list] = {}
+    for item in items:
+        try:
+            all_results[item] = _ddg_search(f"{item} {aspect}", max_results=3)
+        except Exception:
+            all_results[item] = []
+
