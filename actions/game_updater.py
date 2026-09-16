@@ -638,3 +638,51 @@ def _system_shutdown() -> None:
     else:
         subprocess.run(["systemctl", "poweroff"])
 
+
+def _watch_and_shutdown(steam_path: Path, speak=None,
+                        check_interval: int = 30, timeout_hours: int = 12):
+    print("[GameUpdater]...")
+    deadline = time.time() + timeout_hours * 3600
+
+    for _ in range(24):
+        time.sleep(5)
+        active = [g for g in _get_steam_games(steam_path) if g["state"] == 1026]
+        if active:
+            names = ", ".join(g["name"] for g in active)
+            if speak:
+                speak(f"Download started for {names}. I'll shut down when done.")
+            break
+    else:
+        return  
+
+    while time.time() < deadline:
+        time.sleep(check_interval)
+        if not any(g["state"] == 1026 for g in _get_steam_games(steam_path)):
+            if speak:
+                speak("Download complete. Shutting down now.")
+            time.sleep(5)
+            _system_shutdown()
+            return
+
+    if speak:
+        speak("Download taking too long. Cancelling auto-shutdown.")
+
+
+def _find_epic_exe() -> Path | None:
+    if is_windows(): return _find_epic_exe_windows()
+    if is_mac():     return _find_epic_exe_mac()
+    return _find_epic_exe_linux()
+
+
+def _find_epic_exe_windows() -> Path | None:
+    try:
+        import winreg
+        for hive, key_path in [
+            (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\EpicGames\EpicGamesLauncher"),
+            (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\EpicGames\EpicGamesLauncher"),
+            (winreg.HKEY_CURRENT_USER,  r"SOFTWARE\EpicGames\EpicGamesLauncher"),
+        ]:
+            try:
+                key = winreg.OpenKey(hive, key_path)
+                val, _ = winreg.QueryValueEx(key, "AppDataPath")
+                winreg.CloseKey(key)
