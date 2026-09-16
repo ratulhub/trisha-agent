@@ -84,3 +84,49 @@ def _compress(img_bytes: bytes, source_format: str = "PNG") -> tuple[bytes, str]
         print(f"[Vision] ⚠️  Image compress failed: {e}")
         return img_bytes, f"image/{source_format.lower()}"
 
+
+def _capture_screen() -> tuple[bytes, str]:
+
+    if not _MSS:
+        raise RuntimeError("mss is not installed. Run: pip install mss")
+
+    with mss.mss() as sct:
+        monitors = sct.monitors          # [0] = all combined, [1..n] = real screens
+        target   = monitors[1] if len(monitors) > 1 else monitors[0]
+        shot     = sct.grab(target)
+        png      = mss.tools.to_png(shot.rgb, shot.size)
+
+    return _compress(png, "PNG")
+
+
+def _cv2_backend() -> int:
+    """Return the best OpenCV camera backend for the current OS."""
+    if not _CV2:
+        return 0
+    os_name = _get_os()
+    if os_name == "windows":
+        return cv2.CAP_DSHOW
+    if os_name == "mac":
+        return cv2.CAP_AVFOUNDATION
+    return cv2.CAP_ANY
+
+
+def _probe_camera(index: int, backend: int, warmup: int = 5) -> bool:
+
+    if not _CV2:
+        return False
+    cap = cv2.VideoCapture(index, backend)
+    if not cap.isOpened():
+        cap.release()
+        return False
+    for _ in range(warmup):
+        cap.read()
+    ret, frame = cap.read()
+    cap.release()
+    if not ret or frame is None:
+        return False
+    return bool(np.mean(frame) > 8)
+
+
+def _detect_camera_index() -> int:
+
