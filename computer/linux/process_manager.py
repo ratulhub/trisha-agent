@@ -89,3 +89,58 @@ class LinuxProcessManager:
         except (ValueError, TypeError):
             pass
 
+        name_query = str(pid_or_name).lower().strip()
+        killed_any = False
+        for proc in self.psutil.process_iter(['pid', 'name']):
+            try:
+                if proc.info['name'] and proc.info['name'].lower() == name_query:
+                    if force:
+                        proc.kill()
+                    else:
+                        proc.terminate()
+                    killed_any = True
+            except (self.psutil.NoSuchProcess, self.psutil.AccessDenied):
+                continue
+        return killed_any
+
+    def get_network_info(self) -> dict:
+        if not self.psutil:
+            return {"interfaces": {}, "listening_ports": []}
+
+        interfaces = {}
+        try:
+            addrs = self.psutil.net_if_addrs()
+            for iface_name, addr_list in addrs.items():
+                ips = []
+                for a in addr_list:
+                    if getattr(a, 'family', None) == 2:  # AF_INET
+                        ips.append(a.address)
+                if ips:
+                    interfaces[iface_name] = ips
+        except Exception:
+            pass
+
+        listening_ports = []
+        try:
+            conns = self.psutil.net_connections(kind='inet')
+            for c in conns:
+                if c.status == 'LISTEN':
+                    proc_name = ""
+                    if c.pid:
+                        try:
+                            proc_name = self.psutil.Process(c.pid).name()
+                        except Exception:
+                            pass
+                    listening_ports.append({
+                        "ip": c.laddr.ip if c.laddr else "",
+                        "port": c.laddr.port if c.laddr else 0,
+                        "pid": c.pid,
+                        "process": proc_name,
+                    })
+        except Exception:
+            pass
+
+        return {
+            "interfaces": interfaces,
+            "listening_ports": listening_ports
+        }
