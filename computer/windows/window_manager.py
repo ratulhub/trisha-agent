@@ -220,3 +220,50 @@ class WindowsWindowManager:
         except Exception:
             return False
 
+    def close_window(self, window_id: str) -> bool:
+        self._ensure_desktop_access()
+        hwnd = self._resolve_hwnd(window_id)
+        if not hwnd:
+            return False
+
+        try:
+            res = user32.PostMessageW(hwnd, WM_CLOSE, 0, 0)
+            return bool(res)
+        except Exception:
+            return False
+
+    def get_screens(self) -> List[Screen]:
+        self._ensure_desktop_access()
+        screens: List[Screen] = []
+
+        def enum_monitors(hmon, hdc, rect_ptr, lparam):
+            r = rect_ptr.contents
+            w = r.right - r.left
+            h = r.bottom - r.top
+            is_primary = (r.left == 0 and r.top == 0)
+            screen_id = f"Screen_{len(screens) + 1}"
+            screens.append(Screen(
+                id=screen_id,
+                width=w,
+                height=h,
+                is_primary=is_primary,
+                scale_factor=1.0
+            ))
+            return 1
+
+        cb = MONITORENUMPROC(enum_monitors)
+        user32.EnumDisplayMonitors(None, None, cb, 0)
+        
+        if not screens:
+            # Fallback to primary screen metrics
+            w = user32.GetSystemMetrics(0)
+            h = user32.GetSystemMetrics(1)
+            screens.append(Screen(
+                id="Primary",
+                width=w if w > 0 else 1920,
+                height=h if h > 0 else 1080,
+                is_primary=True,
+                scale_factor=1.0
+            ))
+        return screens
+
