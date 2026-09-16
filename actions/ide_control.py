@@ -84,3 +84,48 @@ def ide_control(parameters: dict = None, player=None) -> str:
         else:
             return f"Search not implemented for {ide}. Use open action and search manually."
 
+    elif action == "settings":
+        setting_key = params.get("setting_key")
+        setting_value = params.get("setting_value")
+
+        if ide == "code":
+            return _vscode_settings(setting_key, setting_value)
+        else:
+            return f"Settings modification not yet implemented for {ide}."
+
+    return f"Unknown action: {action}"
+
+
+def _vscode_settings(key: Optional[str], value: Optional[str]) -> str:
+    """Modify VS Code settings.json."""
+    import json
+
+    # VS Code settings paths
+    if os.name == 'nt':
+        settings_path = Path(os.environ.get('APPDATA')) / "Code" / "User" / "settings.json"
+    else:
+        settings_path = Path.home() / ".config" / "Code" / "User" / "settings.json"
+
+    if not settings_path.exists():
+        return f"VS Code settings.json not found at: {settings_path}"
+
+    try:
+        with open(settings_path, 'r', encoding='utf-8') as f:
+            settings = json.load(f)
+
+        if key and value is not None:
+            # Parse value (handle booleans, numbers, strings)
+            if value.lower() in ('true', 'false'):
+                settings[key] = value.lower() == 'true'
+            elif value.isdigit():
+                settings[key] = int(value)
+            else:
+                settings[key] = value
+
+            with open(settings_path, 'w', encoding='utf-8') as f:
+                json.dump(settings, f, indent=4)
+
+            return f"Updated VS Code setting: {key} = {value}"
+        else:
+            return f"Current VS Code settings:\n{json.dumps(settings, indent=2)[:500]}"
+
