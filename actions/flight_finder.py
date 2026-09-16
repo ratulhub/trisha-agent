@@ -355,3 +355,54 @@ def flight_finder(parameters: dict, player=None, speak=None) -> str:
             saved_path = _save_to_desktop(report, origin, destination)
             result    += f" Results saved to Desktop: {saved_path}"
 
+        return result
+
+    except Exception as e:
+        print(f"[FlightFinder] ❌ {e}")
+        return f"Flight search failed, sir: {e}"
+
+
+# ── Tool declaration (auto-discovered by core/action_loader.py) ──────────────
+TOOL = {
+    "name": "flight_finder",
+    "description": "Searches Google Flights and speaks the best options.",
+    "parameters": {
+        "type": "OBJECT",
+        "properties": {
+            "origin": {
+                "type": "STRING",
+                "description": "Departure city or airport code"
+            },
+            "destination": {
+                "type": "STRING",
+                "description": "Arrival city or airport code"
+            },
+            "date": {
+                "type": "STRING",
+                "description": "Departure date (any format)"
+            },
+            "return_date": {
+                "type": "STRING",
+                "description": "Return date for round trips"
+            },
+            "passengers": {
+                "type": "INTEGER",
+                "description": "Number of passengers (default: 1)"
+            },
+            "cabin": {
+                "type": "STRING",
+                "description": "economy | premium | business | first"
+            },
+            "save": {
+                "type": "BOOLEAN",
+                "description": "Save results to Notepad"
+            }
+        },
+        "required": [
+            "origin",
+            "destination",
+            "date"
+        ]
+    },
+    "handler": flight_finder,
+}
