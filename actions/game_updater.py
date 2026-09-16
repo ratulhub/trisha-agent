@@ -182,3 +182,45 @@ def _is_steam_running() -> bool:
     except Exception:
         return False
 
+def _get_steam_window_rect() -> tuple[int, int, int, int] | None:
+    try:
+        import pygetwindow as gw
+        for w in gw.getAllWindows():
+            if "steam" in w.title.lower() and w.width > 200 and w.visible:
+                return w.left, w.top, w.width, w.height
+    except Exception:
+        pass
+    return None
+
+
+def _click_first_profile_by_screenshot() -> bool:
+
+    try:
+        import pyautogui
+        import numpy as np
+
+        time.sleep(1.5)
+        win = _get_steam_window_rect()
+        if not win:
+            print("[GameUpdater] ⚠️ Steam window not found")
+            return False
+
+        wx, wy, ww, wh = win
+        screenshot = pyautogui.screenshot(region=(wx, wy, ww, wh))
+        img        = np.array(screenshot)
+        h, w       = img.shape[:2]
+
+        search_y1, search_y2 = h // 3,  h * 3 // 4
+        search_x1, search_x2 = w // 5,  w * 4 // 5
+        region = img[search_y1:search_y2, search_x1:search_x2]
+
+        r, g, b = region[:,:,0].astype(int), region[:,:,1].astype(int), region[:,:,2].astype(int)
+        max_c   = np.maximum(np.maximum(r, g), b)
+        min_c   = np.minimum(np.minimum(r, g), b)
+        colorful = (max_c > 60) & ((max_c - min_c) > 40)
+
+        if not colorful.any():
+            print("[GameUpdater] ⚠️ Avatar colour not found — clicking by guess")
+            pyautogui.click(wx + ww // 2 - ww // 6, wy + wh // 2)
+            return True
+
