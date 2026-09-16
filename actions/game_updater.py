@@ -44,3 +44,52 @@ _KNOWN_APPIDS: dict[str, tuple[str, str]] = {
     "fall guys":           ("1097150", "Fall Guys"),
     "rocket league":       ("252950",  "Rocket League"),
     "warframe":            ("230410",  "Warframe"),
+    "destiny 2":           ("1085660", "Destiny 2"),
+    "team fortress 2":     ("440",     "Team Fortress 2"),
+    "tf2":                 ("440",     "Team Fortress 2"),
+    "left 4 dead 2":       ("550",     "Left 4 Dead 2"),
+    "l4d2":                ("550",     "Left 4 Dead 2"),
+    "paladins":            ("444090",  "Paladins"),
+    "smite":               ("386360",  "SMITE"),
+    "war thunder":         ("236390",  "War Thunder"),
+    "world of warships":   ("552990",  "World of Warships"),
+    "path of exile":       ("238960",  "Path of Exile"),
+    "poe":                 ("238960",  "Path of Exile"),
+    "lost ark":            ("1599340", "Lost Ark"),
+    "new world":           ("1063730", "New World: Aeternum"),
+}
+
+def _find_steam_path() -> Path | None:
+    if is_windows(): return _find_steam_windows()
+    if is_mac():     return _find_steam_mac()
+    return _find_steam_linux()
+
+
+def _find_steam_windows() -> Path | None:
+    try:
+        import winreg
+        for hive, key_path in [
+            (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\Valve\Steam"),
+            (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Valve\Steam"),
+            (winreg.HKEY_CURRENT_USER,  r"SOFTWARE\Valve\Steam"),
+        ]:
+            try:
+                key = winreg.OpenKey(hive, key_path)
+                val, _ = winreg.QueryValueEx(key, "InstallPath")
+                winreg.CloseKey(key)
+                p = Path(val)
+                if p.exists() and (p / "steam.exe").exists():
+                    return p
+            except Exception:
+                continue
+    except ImportError:
+        pass
+    for p in [
+        Path(os.environ.get("ProgramFiles(x86)", "")) / "Steam",
+        Path(os.environ.get("ProgramFiles", ""))       / "Steam",
+        Path("C:/Steam"), Path("D:/Steam"), Path("E:/Steam"), Path("F:/Steam"),
+    ]:
+        if p.exists() and (p / "steam.exe").exists():
+            return p
+    return None
+
