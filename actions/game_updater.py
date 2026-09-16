@@ -726,3 +726,55 @@ def _epic_manifests_path() -> Path | None:
         return p if p.exists() else None
     return None  
 
+
+def _get_epic_games() -> list[dict]:
+    manifests = _epic_manifests_path()
+    if not manifests:
+        return []
+    games = []
+    for item_file in manifests.glob("*.item"):
+        try:
+            data = json.loads(item_file.read_text(encoding="utf-8"))
+            name = data.get("DisplayName") or data.get("AppName", "")
+            if name:
+                games.append({"id": data.get("AppName", ""), "name": name})
+        except Exception:
+            continue
+    return games
+
+
+def _is_epic_running() -> bool:
+    try:
+        if is_windows():
+            out = subprocess.run(
+                ["tasklist", "/FI", "IMAGENAME eq EpicGamesLauncher.exe"],
+                capture_output=True, text=True, **_CNW
+            ).stdout
+            return "epicgameslauncher.exe" in out.lower()
+        proc = "EpicGamesLauncher" if is_mac() else "heroic"
+        return bool(subprocess.run(["pgrep", "-x", proc],
+                                   capture_output=True, text=True).stdout.strip())
+    except Exception:
+        return False
+
+
+def _update_epic_games(epic_exe: Path, game_name: str = None) -> str:
+    games = _get_epic_games()
+
+    if game_name:
+        name_lower = game_name.lower()
+        matched    = [g for g in games if name_lower in g["name"].lower()]
+        if not matched:
+            return f"'{game_name}' not found in Epic."
+        try:
+            url = f"com.epicgames.launcher://apps/{matched[0]['id']}?action=launch&silent=true"
+            if is_mac():
+                subprocess.Popen(["open", url])
+            elif is_linux():
+                subprocess.Popen([str(epic_exe), url] if epic_exe else ["xdg-open", url])
+            else:
+                subprocess.Popen([str(epic_exe), url])
+            return f"Opened Epic for '{matched[0]['name']}'."
+        except Exception as e:
+            return f"Epic update failed: {e}"
+    else:
