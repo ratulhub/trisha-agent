@@ -204,3 +204,44 @@ def _launch_linux(app_name: str) -> bool:
         except Exception:
             pass
 
+    try:
+        subprocess.run(
+            ["xdg-open", app_name],
+            capture_output=True, timeout=5
+        )
+        return True
+    except Exception:
+        pass
+
+    for desktop_name in [
+        app_name.lower(),
+        app_name.lower().replace(" ", "-"),
+        app_name.lower().replace(" ", ""),
+    ]:
+        try:
+            result = subprocess.run(
+                ["gtk-launch", desktop_name],
+                capture_output=True, timeout=5
+            )
+            if result.returncode == 0:
+                return True
+        except Exception:
+            pass
+
+    return False
+
+
+_OS_LAUNCHERS = {
+    "Windows": _launch_windows,
+    "Darwin":  _launch_macos,
+    "Linux":   _launch_linux,
+}
+
+def open_app(
+    parameters=None,
+    response=None,
+    player=None,
+    session_memory=None,
+) -> str:
+    app_name = (parameters or {}).get("app_name", "").strip()
+
