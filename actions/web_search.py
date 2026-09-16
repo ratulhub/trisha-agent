@@ -393,3 +393,54 @@ def _compare(items: list[str], aspect: str) -> str:
         except Exception:
             all_results[item] = []
 
+    lines = [f"Comparison — {aspect.upper()}", "─" * 40]
+    for item in items:
+        lines.append(f"\n▸ {item}")
+        for r in all_results.get(item, [])[:2]:
+            if r.get("snippet"):
+                lines.append(f"  • {r['snippet']}")
+            if r.get("url"):
+                lines.append(f"    {r['url']}")
+    return "\n".join(lines)
+
+
+# ── Public entry point ─────────────────────────────────────────────────────────
+
+def web_search(
+    parameters:     dict,
+    response=None,
+    player=None,
+    session_memory=None,
+) -> str:
+    params = parameters or {}
+    query  = params.get("query", "").strip()
+    mode   = params.get("mode",  "search").lower().strip()
+    domain = params.get("domain", "").strip()
+    items  = params.get("items", [])
+    aspect = params.get("aspect", "general").strip() or "general"
+
+    if not query and not items:
+        return "Please provide a search query."
+
+    if items and mode not in ("compare",):
+        mode = "compare"
+
+    if player:
+        log_desc = f"{query or ', '.join(items)}"
+        if domain:
+            log_desc += f" (site:{domain})"
+        player.write_log(f"[Search:{mode}] {log_desc[:60]}")
+
+    print(f"[WebSearch] [Search] mode={mode!r} domain={domain!r} query={query!r}")
+
+    try:
+        if mode == "compare" and items:
+            return _compare(items, aspect)
+        if mode == "news":
+            return _news(query)
+        if mode == "research":
+            return _research(query, domain=domain)
+        if mode == "price":
+            return _price(query)
+        return _search(query, domain=domain)
+
