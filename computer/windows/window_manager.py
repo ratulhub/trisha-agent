@@ -177,3 +177,46 @@ class WindowsWindowManager:
         except (ValueError, TypeError):
             pass
 
+        # Match against list of windows by title or app_name
+        query = str(window_id_or_title).lower().strip()
+        all_windows = self.list_windows(include_hidden=True)
+        
+        # 1. Exact title match
+        for win in all_windows:
+            if win.title.lower() == query:
+                return int(win.id)
+                
+        # 2. Substring in title
+        for win in all_windows:
+            if query in win.title.lower():
+                return int(win.id)
+
+        # 3. Substring in app_name
+        for win in all_windows:
+            if win.app_name and query in win.app_name.lower():
+                return int(win.id)
+
+        return None
+
+    def focus_window(self, window_id: str) -> bool:
+        self._ensure_desktop_access()
+        hwnd = self._resolve_hwnd(window_id)
+        if not hwnd:
+            return False
+
+        try:
+            # If minimized, restore it
+            if user32.IsIconic(hwnd):
+                user32.ShowWindow(hwnd, SW_RESTORE)
+            else:
+                user32.ShowWindow(hwnd, SW_SHOW)
+
+            # Bring to foreground (using Alt key trick to bypass Windows focus lock)
+            user32.keybd_event(VK_MENU, 0, 0, 0)
+            user32.SetForegroundWindow(hwnd)
+            user32.keybd_event(VK_MENU, 0, KEYEVENTF_KEYUP, 0)
+            user32.BringWindowToTop(hwnd)
+            return True
+        except Exception:
+            return False
+
