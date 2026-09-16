@@ -85,3 +85,39 @@ class LinuxUIAutomation:
                 pass
         raise UIAutomationError("Scroll unavailable")
 
+    def type_text(self, text: str, delay: float = 0.0):
+        if self.pyautogui:
+            try:
+                self.pyautogui.write(text, interval=delay)
+                return
+            except Exception:
+                pass
+
+        if self.xdotool:
+            subprocess.run([self.xdotool, "type", "--delay", str(int(delay*1000)), text])
+            return
+
+        raise UIAutomationError("Type text unavailable")
+
+    def press_key(self, key: str):
+        if self.pyautogui:
+            try:
+                self.pyautogui.press(key)
+                return
+            except Exception:
+                pass
+
+        if self.xdotool:
+            subprocess.run([self.xdotool, "key", key])
+            return
+
+        raise UIAutomationError("Press key unavailable")
+
+    def hotkey(self, *keys: str):
+        if self.pyautogui:
+            try:
+                self.pyautogui.hotkey(*keys)
+                return
+            except Exception:
+                pass
+
