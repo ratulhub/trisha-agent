@@ -205,3 +205,46 @@ def _send_messenger(receiver: str, message: str) -> str:
     pyautogui.press("enter")
     time.sleep(1.0)
 
+    _paste_text(message)
+    time.sleep(0.2)
+    pyautogui.press("enter")
+    time.sleep(0.3)
+
+    return f"Message sent to {receiver} via Messenger."
+
+_PLATFORM_MAP = [
+    ({"whatsapp", "wp", "wapp"},              _send_whatsapp),
+    ({"telegram", "tg"},                      _send_telegram),
+    ({"instagram", "ig", "insta"},            _send_instagram),
+    ({"signal"},                               _send_signal),
+    ({"discord"},                              _send_discord),
+    ({"messenger", "facebook", "fb"},         _send_messenger),
+]
+
+
+def _resolve_platform(platform_str: str):
+    key = platform_str.lower().strip()
+    for keywords, handler in _PLATFORM_MAP:
+        if any(k in key for k in keywords):
+            return handler
+    return lambda r, m: _desktop_send(platform_str.strip().title(), r, m)
+
+
+def send_message(
+    parameters: dict,
+    response=None,
+    player=None,
+    session_memory=None,
+) -> str:
+    params       = parameters or {}
+    receiver     = params.get("receiver", "").strip()
+    message_text = params.get("message_text", "").strip()
+    platform     = params.get("platform", "whatsapp").strip()
+
+    if not receiver:
+        return "Please specify a recipient."
+    if not message_text:
+        return "Please specify the message content."
+    if not _PYAUTOGUI:
+        return "PyAutoGUI is not installed — cannot control the desktop."
+
