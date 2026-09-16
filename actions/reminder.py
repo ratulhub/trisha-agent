@@ -227,3 +227,45 @@ def _schedule_mac(target_dt: datetime, task_name: str,
     <key>Minute</key> <integer>{target_dt.minute}</integer>
   </dict>
   <key>RunAtLoad</key>         <false/>
+  <key>StandardOutPath</key>   <string>/dev/null</string>
+  <key>StandardErrorPath</key> <string>/dev/null</string>
+</dict>
+</plist>
+"""
+    plist_path.write_text(plist_content, encoding="utf-8")
+    plist_path.chmod(0o644)
+
+    result = subprocess.run(
+        ["launchctl", "load", str(plist_path)],
+        capture_output=True, text=True,
+    )
+
+    if result.returncode != 0:
+        plist_path.unlink(missing_ok=True)
+        script_path.unlink(missing_ok=True)
+        print(f"[Reminder] ❌ launchctl: {result.stderr.strip()}")
+        return ""
+
+    return label
+
+
+def _schedule_linux(target_dt: datetime, task_name: str,
+                    script_path: Path) -> str:
+
+    if shutil.which("systemd-run"):
+        on_calendar = target_dt.strftime("%Y-%m-%d %H:%M:00")
+        result = subprocess.run(
+            [
+                "systemd-run",
+                "--user",
+                f"--on-calendar={on_calendar}",
+                f"--unit={task_name}",
+                "--",
+                sys.executable, str(script_path),
+            ],
+            capture_output=True, text=True,
+        )
+        if result.returncode == 0:
+            return task_name
+        print(f"[Reminder] ⚠️ systemd-run failed: {result.stderr.strip()}, trying 'at'")
+
