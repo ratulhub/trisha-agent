@@ -84,3 +84,54 @@ def _parse_date(raw: str) -> str:
                 year = today.year if month_num >= today.month else today.year + 1
                 return f"{year}-{month_num:02d}-{day:02d}"
 
+    # Last resort: today
+    print(f"[FlightFinder] ⚠️ Could not parse date '{raw}' — using today.")
+    return today.strftime("%Y-%m-%d")
+
+_CABIN_CODE: dict[str, str] = {
+    "economy":  "1",
+    "premium":  "2",
+    "business": "3",
+    "first":    "4",
+}
+
+
+def _build_google_flights_url(
+    origin:      str,
+    destination: str,
+    date:        str,
+    return_date: str | None = None,
+    passengers:  int        = 1,
+    cabin:       str        = "economy",
+) -> str:
+    cabin_code = _CABIN_CODE.get(cabin.lower(), "1")
+    base       = "https://www.google.com/travel/flights"
+
+    # Google Flights accepts these query params for pre-filling
+    if return_date:
+        trip = f"Flights+from+{origin}+to+{destination}+on+{date}+returning+{return_date}"
+    else:
+        trip = f"Flights+from+{origin}+to+{destination}+on+{date}"
+
+    return (
+        f"{base}"
+        f"?q={trip}"
+        f"&tfs=CBwQAhoeEgoyMDI1LTAzLTE1agcIARIDSVNUcgcIARIDTEhS"   
+        f"&curr=USD"
+        f"&cabin={cabin_code}"
+        f"&adults={passengers}"
+    )
+
+
+
+def _search_flights_browser(
+    origin:      str,
+    destination: str,
+    date:        str,
+    return_date: str | None,
+    passengers:  int,
+    cabin:       str,
+) -> tuple[str, str]:
+    import time
+    from actions.browser_control import browser_control
+
