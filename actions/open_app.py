@@ -245,3 +245,49 @@ def open_app(
 ) -> str:
     app_name = (parameters or {}).get("app_name", "").strip()
 
+    if not app_name:
+        return "No application name provided."
+
+    launcher = _OS_LAUNCHERS.get(_SYSTEM)
+    if launcher is None:
+        return f"Unsupported operating system: {_SYSTEM}"
+
+    normalized = _normalize(app_name)
+    print(f"[open_app] Launching: '{app_name}' → '{normalized}' ({_SYSTEM})")
+
+    if player:
+        player.write_log(f"[open_app] {app_name}")
+
+    try:
+        if launcher(normalized):
+            return f"Opened {app_name}."
+        if normalized.lower() != app_name.lower():
+            if launcher(app_name):
+                return f"Opened {app_name}."
+        return (
+            f"Could not confirm that {app_name} launched. "
+            f"It may still be loading, or it might not be installed."
+        )
+    except Exception as e:
+        print(f"[open_app] Error: {e}")
+        return f"Failed to open {app_name}: {e}"
+
+
+# ── Tool declaration (auto-discovered by core/action_loader.py) ──────────────
+TOOL = {
+    "name": "open_app",
+    "description": "Opens any application on the computer. Use this whenever the user asks to open, launch, or start any app, website, or program. Always call this tool — never just say you opened it.",
+    "parameters": {
+        "type": "OBJECT",
+        "properties": {
+            "app_name": {
+                "type": "STRING",
+                "description": "Exact name of the application (e.g. 'WhatsApp', 'Chrome', 'Spotify')"
+            }
+        },
+        "required": [
+            "app_name"
+        ]
+    },
+    "handler": open_app,
+}
