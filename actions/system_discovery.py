@@ -37,3 +37,42 @@ def system_discovery(parameters: dict = None, player=None) -> str:
         "### Screens",
     ]
     
+    for i, s in enumerate(screens):
+        primary_str = " (Primary)" if s.is_primary else ""
+        markdown_lines.append(f"- Screen {i+1}{primary_str}: {s.width}x{s.height} @ {s.scale_factor}x scale")
+        
+    markdown_lines.append("")
+
+    # 3. CLI Tools (Optional but useful for development)
+    if check_cli_tools:
+        markdown_lines.append("### Developer Tools")
+        tools = ["python", "node", "git", "npm"]
+        for tool in tools:
+            try:
+                # E.g., 'python --version' or 'git --version'
+                result = subprocess.run([tool, "--version"], capture_output=True, text=True, timeout=2)
+                if result.returncode == 0:
+                    version = result.stdout.strip()
+                    markdown_lines.append(f"- **{tool}**: Installed ({version})")
+                else:
+                    markdown_lines.append(f"- **{tool}**: Error/Not accessible")
+            except (subprocess.SubprocessError, FileNotFoundError):
+                markdown_lines.append(f"- **{tool}**: Not found in PATH")
+        markdown_lines.append("")
+    
+    # 4. Installed Applications
+    if include_apps:
+        apps = provider.list_applications()
+        markdown_lines.append(f"### Installed Applications ({len(apps)})")
+        
+        # Filter high-value apps based on a quick heuristic to avoid blowing up context window
+        high_value_keywords = ["browser", "chrome", "firefox", "brave", "edge", 
+                               "code", "studio", "python", "java", "sql", "git", 
+                               "adobe", "player", "spotify", "slack", "discord", "zoom"]
+                               
+        high_value_apps = []
+        for app in apps:
+            name_lower = app.name.lower()
+            if any(k in name_lower for k in high_value_keywords):
+                high_value_apps.append(app)
+                
