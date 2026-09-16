@@ -130,3 +130,54 @@ def _probe_camera(index: int, backend: int, warmup: int = 5) -> bool:
 
 def _detect_camera_index() -> int:
 
+    backend = _cv2_backend()
+    print("[Vision] 🔍 Auto-detecting camera...")
+    for idx in range(6):
+        if _probe_camera(idx, backend):
+            print(f"[Vision] ✅ Camera found at index {idx}")
+            _save_config_key("camera_index", idx)
+            return idx
+        print(f"[Vision] ⚠️  Camera index {idx}: no usable frame")
+
+    print("[Vision] ⚠️  No camera found — defaulting to index 0")
+    _save_config_key("camera_index", 0)
+    return 0
+
+
+def _get_camera_index() -> int:
+    cfg = _load_config()
+    if "camera_index" in cfg:
+        return int(cfg["camera_index"])
+    return _detect_camera_index()
+
+
+def _capture_camera() -> tuple[bytes, str]:
+    if not _CV2:
+        raise RuntimeError("OpenCV (cv2) is not installed. Run: pip install opencv-python")
+
+    index   = _get_camera_index()
+    backend = _cv2_backend()
+    cap     = cv2.VideoCapture(index, backend)
+
+    if not cap.isOpened():
+        raise RuntimeError(f"Camera index {index} could not be opened.")
+
+    for _ in range(10):
+        cap.read()
+
+    ret, frame = cap.read()
+    cap.release()
+
+    if not ret or frame is None:
+        raise RuntimeError("Camera returned no frame.")
+
+    if _PIL:
+        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        img = PIL.Image.fromarray(rgb)
+        img.thumbnail((_IMG_MAX_W, _IMG_MAX_H), PIL.Image.BILINEAR)
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=_JPEG_Q)
+        return buf.getvalue(), "image/jpeg"
+
+    _, buf = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, _JPEG_Q])
+    return buf.tobytes(), "image/jpeg"
