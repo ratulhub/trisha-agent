@@ -161,3 +161,46 @@ def _format_network_info(info: dict) -> str:
     interfaces = info.get("interfaces", {})
     listening = info.get("listening_ports", [])
 
+    lines = ["=== Network Interfaces & IPs ==="]
+    if interfaces:
+        for iface, ips in interfaces.items():
+            lines.append(f"- {iface}: {', '.join(ips)}")
+    else:
+        lines.append("No active IPv4 interfaces found.")
+
+    lines.append(f"\n=== Active Listening Ports ({len(listening)}) ===")
+    for item in listening[:25]:
+        proc = f" ({item['process']})" if item.get("process") else ""
+        pid = f" [PID {item['pid']}]" if item.get("pid") else ""
+        lines.append(f"- {item['ip']}:{item['port']}{proc}{pid}")
+
+    if len(listening) > 25:
+        lines.append(f"... and {len(listening) - 25} more listening ports.")
+    return "\n".join(lines)
+
+
+def terminal_agent(parameters: dict = None, player=None) -> str:
+    """
+    Universal terminal execution and process supervision tool.
+    """
+    params = parameters or {}
+    action = params.get("action", "run_command").lower().strip()
+
+    if player:
+        player.write_log(f"[Terminal] {action}")
+
+    # 1. Run Command
+    if action in ("run_command", "execute", "run", "cmd"):
+        cmd = params.get("command") or params.get("cmd") or ""
+        cwd = params.get("cwd") or params.get("directory")
+        timeout = float(params.get("timeout", 30.0))
+        return _execute_command(cmd, cwd=cwd, timeout=timeout)
+
+    # 2. Directory Navigation
+    elif action in ("get_cwd", "pwd"):
+        return f"Current working directory: {_CURRENT_CWD}"
+
+    elif action in ("set_cwd", "cd"):
+        target = params.get("directory") or params.get("cwd") or params.get("path") or ""
+        return _execute_command(f"cd {target}")
+
