@@ -594,3 +594,47 @@ def _install_steam_game(steam_path: Path, game_name: str = None,
             return f"'{name}' has a pending update. Update started."
         return f"'{name}' is already installed."
 
+    if not app_id and game_name:
+        found_id, found_name = _search_steam_appid(game_name)
+        if not found_id:
+            return (f"Could not find '{game_name}' on Steam. "
+                    f"Try providing the AppID directly.")
+        app_id    = found_id
+        game_name = found_name or game_name
+        print(f"[GameUpdater] 🔍 Kuruluyor: {game_name} (AppID: {app_id})")
+
+    try:
+        _launch_steam_url(exe, f"steam://install/{app_id}")
+
+        if is_windows():
+            threading.Thread(
+                target=_handle_install_dialog,
+                args=(game_name or str(app_id),),
+                daemon=True
+            ).start()
+        return f"Install started for '{game_name}'. Steam will open the download dialog."
+    except Exception as e:
+        return f"Install failed: {e}"
+
+def _get_download_status(steam_path: Path) -> str:
+    games   = _get_steam_games(steam_path)
+    active  = [g for g in games if g["state"] == 1026]
+    pending = [g for g in games if g["state"] in (6, 516)]
+    lines   = []
+    if active:
+        lines.append(f"Downloading: {', '.join(g['name'] for g in active)}.")
+    if pending:
+        names  = ", ".join(g["name"] for g in pending[:5])
+        suffix = f" and {len(pending) - 5} more" if len(pending) > 5 else ""
+        lines.append(f"Pending updates: {names}{suffix}.")
+    return " ".join(lines) if lines else "No active downloads or pending updates."
+
+
+def _system_shutdown() -> None:
+    if is_windows():
+        subprocess.run(["shutdown", "/s", "/t", "10"], **_CNW)
+    elif is_mac():
+        subprocess.run(["osascript", "-e", 'tell app "System Events" to shut down'])
+    else:
+        subprocess.run(["systemctl", "poweroff"])
+
