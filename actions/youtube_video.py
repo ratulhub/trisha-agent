@@ -133,3 +133,58 @@ def _ask_for_url(prompt_text: str = "YouTube video URL:") -> str | None:
         return None
 
 
+def _get_transcript(video_id: str) -> str | None:
+    if not _TRANSCRIPT_OK:
+        return None
+    try:
+        transcript_list = YouTubeTranscriptApi.list_transcripts(video_id)
+        transcript      = None
+
+        lang_priority = ["en", "tr", "de", "fr", "es", "it", "pt", "ru", "ja", "ko", "ar", "zh"]
+
+        try:
+            transcript = transcript_list.find_manually_created_transcript(lang_priority)
+        except Exception:
+            pass
+
+        if transcript is None:
+            try:
+                transcript = transcript_list.find_generated_transcript(lang_priority)
+            except Exception:
+                for t in transcript_list:
+                    transcript = t
+                    break
+
+        if transcript is None:
+            return None
+
+        fetched = transcript.fetch()
+        return " ".join(entry["text"] for entry in fetched)
+
+    except Exception as e:
+        print(f"[YouTube] ⚠️ Transcript fetch failed: {e}")
+        return None
+
+
+def _summarize_with_gemini(transcript: str, video_url: str) -> str:
+    from google import genai as _genai
+    from google.genai import types
+
+    _client = _genai.Client(api_key=_get_api_key(), http_options={"timeout": 12000})
+    max_chars = 80000
+    truncated = transcript[:max_chars] + ("..." if len(transcript) > max_chars else "")
+    response  = _client.models.generate_content(
+        model="models/gemini-3.5-flash-lite",
+        contents=f"Please summarize this YouTube video transcript:\n\n{truncated}",
+        config=types.GenerateContentConfig(
+            system_instruction=(
+                "You are TRISHA, an AI assistant. "
+                "Summarize YouTube video transcripts clearly and concisely. "
+                "Structure: 1-sentence overview, then 3-5 key points. "
+                "Be direct. Address the user as 'sir'. "
+                "Match the language of the transcript."
+            )
+        )
+    )
+    return response.text.strip()
+
