@@ -121,3 +121,45 @@ class LinuxUIAutomation:
             except Exception:
                 pass
 
+        if self.xdotool:
+            combo = "+".join(keys)
+            subprocess.run([self.xdotool, "key", combo])
+            return
+
+        raise UIAutomationError("Hotkey unavailable")
+
+    def get_clipboard(self) -> str:
+        if self.pyperclip:
+            try:
+                return self.pyperclip.paste()
+            except Exception:
+                pass
+
+        # Try xclip / xsel
+        for cmd in [["xclip", "-selection", "clipboard", "-o"], ["xsel", "-b", "-o"]]:
+            if shutil.which(cmd[0]):
+                try:
+                    res = subprocess.run(cmd, capture_output=True, text=True, timeout=2)
+                    if res.returncode == 0:
+                        return res.stdout
+                except Exception:
+                    pass
+        return ""
+
+    def set_clipboard(self, text: str) -> bool:
+        if self.pyperclip:
+            try:
+                self.pyperclip.copy(text)
+                return True
+            except Exception:
+                pass
+
+        for cmd in [["xclip", "-selection", "clipboard"], ["xsel", "-b", "-i"]]:
+            if shutil.which(cmd[0]):
+                try:
+                    p = subprocess.Popen(cmd, stdin=subprocess.PIPE, text=True)
+                    p.communicate(input=text, timeout=2)
+                    return True
+                except Exception:
+                    pass
+        return False
