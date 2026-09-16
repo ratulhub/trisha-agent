@@ -41,3 +41,57 @@ class MacOSProcessManager:
         cpu_cores = 0
         total_memory_mb = 0.0
 
+        if self.psutil:
+            cpu_cores = self.psutil.cpu_count(logical=True) or 0
+            mem = self.psutil.virtual_memory()
+            total_memory_mb = mem.total / (1024 * 1024)
+
+        return SystemInfo(
+            os_name=os_name,
+            os_version=os_version,
+            architecture=architecture,
+            cpu_cores=cpu_cores,
+            total_memory_mb=total_memory_mb,
+            hostname=hostname
+        )
+
+    def find_processes(self, query: str) -> List[Process]:
+        if not self.psutil or not query:
+            return []
+
+        q = str(query).lower().strip()
+        matched = []
+        for p in self.list_processes():
+            if str(p.pid) == q:
+                matched.append(p)
+            elif q in p.name.lower():
+                matched.append(p)
+            elif p.executable and q in p.executable.lower():
+                matched.append(p)
+        return matched
+
+    def kill_process(self, pid_or_name, force: bool = False) -> bool:
+        if not self.psutil:
+            return False
+
+        try:
+            pid = int(pid_or_name)
+            try:
+                p = self.psutil.Process(pid)
+                if force:
+                    p.kill()
+                else:
+                    p.terminate()
+                return True
+            except (self.psutil.NoSuchProcess, self.psutil.AccessDenied):
+                return False
+        except (ValueError, TypeError):
+            pass
+
+        name_query = str(pid_or_name).lower().strip()
+        killed_any = False
+        for proc in self.psutil.process_iter(['pid', 'name']):
+            try:
+                if proc.info['name'] and proc.info['name'].lower() == name_query:
+                    if force:
+                        proc.kill()
