@@ -34,3 +34,46 @@ class LinuxWindowManager:
                         if not include_hidden and (w <= 0 or h <= 0 or not title):
                             continue
 
+                        windows.append(Window(
+                            id=wid,
+                            title=title,
+                            app_name="",
+                            is_active=False,
+                            state=WindowState.NORMAL,
+                            bounds={"x": x, "y": y, "width": w, "height": h},
+                            process_id=pid
+                        ))
+        except Exception:
+            pass
+        return windows
+
+    def get_active_window(self) -> Optional[Window]:
+        if self.xdotool:
+            try:
+                res = subprocess.run([self.xdotool, "getactivewindow"], capture_output=True, text=True, timeout=2)
+                if res.returncode == 0:
+                    wid = hex(int(res.stdout.strip()))
+                    for win in self.list_windows(include_hidden=True):
+                        if win.id.lower() == wid.lower():
+                            win.is_active = True
+                            return win
+            except Exception:
+                pass
+        return None
+
+    def focus_window(self, window_id: str) -> bool:
+        if self.wmctrl:
+            try:
+                res = subprocess.run([self.wmctrl, "-i", "-a", window_id], capture_output=True, timeout=2)
+                return res.returncode == 0
+            except Exception:
+                pass
+
+        if self.xdotool:
+            try:
+                res = subprocess.run([self.xdotool, "windowactivate", window_id], capture_output=True, timeout=2)
+                return res.returncode == 0
+            except Exception:
+                pass
+        return False
+
