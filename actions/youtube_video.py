@@ -277,3 +277,49 @@ def _scrape_trending(region: str = "TR", max_results: int = 8) -> list[dict]:
         print(f"[YouTube] ⚠️ Trending scrape failed: {e}")
         return []
 
+def _handle_play(parameters: dict, player) -> str:
+    query = parameters.get("query", "").strip()
+    if not query:
+        return "Please tell me what you'd like to watch, sir."
+
+    if player:
+        player.write_log(f"[YouTube] Searching: {query}")
+
+    print(f"[YouTube] 🔍 Scraping first non-Shorts video for: {query}")
+
+    video_url = _scrape_first_video_url(query)
+
+    if video_url:
+        print(f"[YouTube] ▶️ Opening: {video_url}")
+        _open_url(video_url)
+        return f"Playing: {query}"
+
+    print(f"[YouTube] ⚠️ Scrape failed, opening filtered search page")
+    fallback_url = (
+        f"https://www.youtube.com/results"
+        f"?search_query={quote_plus(query)}"
+        f"&sp={_YT_VIDEO_FILTER}"
+    )
+    _open_url(fallback_url)
+    return f"Opened YouTube search for: {query} (manual selection required)"
+
+
+def _handle_summarize(parameters: dict, player, speak) -> str:
+    if not _TRANSCRIPT_OK:
+        return "youtube-transcript-api is not installed. Run: pip install youtube-transcript-api"
+
+    url = _ask_for_url("Please paste the YouTube video URL:")
+    if not url:
+        return "No URL provided, sir. Summary cancelled."
+    if not _is_valid_youtube_url(url):
+        return "That doesn't appear to be a valid YouTube URL, sir."
+
+    video_id = _extract_video_id(url)
+    if not video_id:
+        return "Could not extract video ID from that URL, sir."
+
+    if player:
+        player.write_log(f"[YouTube] Summarizing: {url}")
+    if speak:
+        speak("Fetching the transcript now, sir. One moment.")
+
