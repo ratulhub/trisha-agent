@@ -76,3 +76,49 @@ def system_discovery(parameters: dict = None, player=None) -> str:
             if any(k in name_lower for k in high_value_keywords):
                 high_value_apps.append(app)
                 
+        markdown_lines.append(f"*Showing {len(high_value_apps)} high-value applications (out of {len(apps)} total):*")
+        for app in high_value_apps:
+            path_str = f" (`{app.install_path}`)" if app.install_path else ""
+            markdown_lines.append(f"- **{app.name}**{path_str}")
+        markdown_lines.append("")
+
+    # 5. Running Processes
+    if include_processes:
+        procs = provider.list_processes()
+        markdown_lines.append(f"### Running Processes ({len(procs)})")
+        # Show top 10 by CPU or Memory
+        top_procs = sorted(procs, key=lambda p: p.memory_mb, reverse=True)[:10]
+        markdown_lines.append("*Top 10 by Memory Usage:*")
+        for p in top_procs:
+            markdown_lines.append(f"- **{p.name}** (PID {p.pid}): {p.memory_mb:.1f} MB, {p.cpu_percent}% CPU")
+        markdown_lines.append("")
+
+    final_output = "\n".join(markdown_lines)
+    return final_output
+
+
+TOOL = {
+    "name": "system_discovery",
+    "description": (
+        "Discovers the state of the local computer, including OS specifications, "
+        "hardware details, installed applications, available screens, and running processes."
+    ),
+    "parameters": {
+        "type": "OBJECT",
+        "properties": {
+            "include_apps": {
+                "type": "BOOLEAN",
+                "description": "Whether to list installed applications."
+            },
+            "include_processes": {
+                "type": "BOOLEAN",
+                "description": "Whether to list top running processes."
+            },
+            "check_cli_tools": {
+                "type": "BOOLEAN",
+                "description": "Whether to check for installed CLI dev tools (python, node, git, etc)."
+            }
+        }
+    },
+    "handler": system_discovery,
+}
