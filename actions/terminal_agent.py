@@ -125,3 +125,39 @@ def _execute_command(
             f"Output:\n{combined_output}"
         )
 
+    except subprocess.TimeoutExpired:
+        return (
+            f"Command: {cmd_stripped}\n"
+            f"Directory: {work_dir}\n"
+            f"Status: TIMEOUT (exceeded {timeout}s)\n"
+            f"Error: Command execution timed out."
+        )
+    except Exception as e:
+        return (
+            f"Command: {cmd_stripped}\n"
+            f"Directory: {work_dir}\n"
+            f"Status: ERROR\n"
+            f"Error: {e}"
+        )
+
+
+def _format_processes(processes, max_count: int = 30) -> str:
+    if not processes:
+        return "No matching processes found."
+
+    lines = [f"Found {len(processes)} processes (showing up to {max_count}):"]
+    for p in processes[:max_count]:
+        cpu = f"{p.cpu_percent:.1f}%" if hasattr(p, 'cpu_percent') else "0%"
+        mem = f"{p.memory_mb:.1f}MB" if hasattr(p, 'memory_mb') else "0MB"
+        exe = f" ({p.executable})" if getattr(p, 'executable', None) else ""
+        lines.append(f"- PID: {p.pid:6d} | Name: {p.name:<25} | CPU: {cpu:<6} | Mem: {mem:<8}{exe}")
+
+    if len(processes) > max_count:
+        lines.append(f"... and {len(processes) - max_count} more.")
+    return "\n".join(lines)
+
+
+def _format_network_info(info: dict) -> str:
+    interfaces = info.get("interfaces", {})
+    listening = info.get("listening_ports", [])
+
