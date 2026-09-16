@@ -76,3 +76,52 @@ def _execute_command(
     if sys.platform == "win32":
         creationflags = subprocess.CREATE_NO_WINDOW
 
+    try:
+        proc = subprocess.run(
+            cmd_stripped,
+            shell=True,
+            cwd=str(work_dir),
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            creationflags=creationflags,
+            encoding="utf-8",
+            errors="replace",
+        )
+
+        stdout_text = proc.stdout or ""
+        stderr_text = proc.stderr or ""
+        exit_code = proc.returncode
+
+        output_body = []
+        if stdout_text:
+            output_body.append(stdout_text)
+        if stderr_text:
+            output_body.append(f"[STDERR]\n{stderr_text}")
+
+        combined_output = "\n".join(output_body).strip()
+        if not combined_output:
+            combined_output = "(no output produced)"
+        elif len(combined_output) > MAX_OUTPUT_CHARS:
+            combined_output = (
+                combined_output[:MAX_OUTPUT_CHARS]
+                + f"\n\n... [Output truncated: {len(combined_output)} chars total] ..."
+            )
+
+        # Redact secrets (Section 41)
+        for pattern in (
+            r"AIza[0-9A-Za-z-_]{35}",
+            r"gh[pousr]_[0-9A-Za-z]{36}",
+            r"sk-[a-zA-Z0-9]{20,48}",
+            r"-----BEGIN\s+(RSA\s+)?PRIVATE\s+KEY-----[\s\S]+?-----END\s+(RSA\s+)?PRIVATE\s+KEY-----",
+        ):
+            combined_output = re.sub(pattern, "[REDACTED_SECRET]", combined_output)
+
+        status_str = "SUCCESS" if exit_code == 0 else f"FAILED (exit code {exit_code})"
+        return (
+            f"Command: {cmd_stripped}\n"
+            f"Directory: {work_dir}\n"
+            f"Status: {status_str}\n"
+            f"Output:\n{combined_output}"
+        )
+
