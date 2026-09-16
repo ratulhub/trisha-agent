@@ -319,3 +319,48 @@ def _select_drive_in_dialog(dialog, drive_letter: str) -> bool:
     try:
         for ctrl in dialog.descendants():
             txt = ctrl.window_text().upper()
+            if f"{target}:" in txt and len(txt) < 80:
+                ctrl.click_input()
+                return True
+    except Exception:
+        pass
+    return False
+
+
+def _click_button(window, keywords: list[str]) -> bool:
+    try:
+        for btn in window.descendants(control_type="Button"):
+            try:
+                txt = btn.window_text().lower().strip()
+                if txt in keywords or any(kw in txt for kw in keywords):
+                    btn.click_input()
+                    return True
+            except Exception:
+                continue
+    except Exception:
+        pass
+    return False
+
+
+def _handle_install_dialog_pyautogui(game_name: str, best_drive: dict) -> str:
+    try:
+        import pyautogui
+        import pygetwindow as gw
+    except ImportError:
+        return (f"Install dialog opened for '{game_name}'. "
+                f"Please select '{best_drive['letter']}:' and click Install manually.")
+
+    pyautogui.FAILSAFE = False
+    drive_label = f"{best_drive['letter']}:"
+    install_win = None
+
+    for _ in range(30):
+        time.sleep(0.5)
+        for w in gw.getAllWindows():
+            if ("install" in w.title.lower() or "steam" in w.title.lower()) \
+                    and w.width > 300 and w.visible:
+                install_win = w
+                break
+        if install_win:
+            break
+
