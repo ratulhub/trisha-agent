@@ -916,3 +916,48 @@ def _get_schedule_status() -> str:
             if any(k in line for k in
                    ("Next Run", "Sonraki", "Prochaine", "Próxima", "Nächste")):
                 return f"Game update scheduled. {line.strip()}"
+        return "Game update is scheduled."
+    if is_mac():
+        plist_path = (Path.home() / "Library" / "LaunchAgents"
+                      / "com.trisha.gameupdater.plist")
+        return ("Game update is scheduled via launchd."
+                if plist_path.exists() else "No scheduled game update found.")
+
+    try:
+        result = subprocess.run(["crontab", "-l"], capture_output=True, text=True)
+        if "TRISHA_GameUpdater" in result.stdout:
+            for line in result.stdout.splitlines():
+                if "TRISHA_GameUpdater" in line:
+                    return f"Game update is scheduled: {line.split('#')[0].strip()}"
+        return "No scheduled game update found."
+    except Exception:
+        return "No scheduled game update found."
+
+
+def game_updater(parameters: dict, player=None, speak=None) -> str:
+    p         = parameters or {}
+    action    = p.get("action",    "update").lower().strip()
+    platform  = p.get("platform",  "both").lower().strip()
+    game_name = (p.get("game_name") or "").strip() or None
+    app_id    = (p.get("app_id")    or "").strip() or None
+    hour      = int(p.get("hour",   3))
+    minute    = int(p.get("minute", 0))
+    shutdown  = str(p.get("shutdown_when_done", "false")).lower() == "true"
+
+    results = []
+
+    if action == "schedule":        return _schedule_daily_update(hour=hour, minute=minute)
+    if action == "cancel_schedule": return _cancel_scheduled_update()
+    if action == "schedule_status": return _get_schedule_status()
+
+    if action == "list":
+        if platform in ("steam", "both"):
+            steam_path = _find_steam_path()
+            if steam_path:
+                games = _get_steam_games(steam_path)
+                if games:
+                    names  = ", ".join(g["name"] for g in games[:8])
+                    suffix = f" and {len(games) - 8} more" if len(games) > 8 else ""
+                    results.append(f"Steam ({len(games)} games): {names}{suffix}.")
+                else:
+                    results.append("Steam: No games found.")
