@@ -34,3 +34,58 @@ class ProactiveEngine:
 
     # ── Trigger gate ───────────────────────────────────────────────────────────
 
+    def should_trigger(self, last_user_speech: float) -> bool:
+        now = time.monotonic()
+        return (
+            (now - last_user_speech) >= self.min_silence_secs
+            and (now - self._last_triggered) >= self.check_cooldown
+        )
+
+    def mark_triggered(self) -> None:
+        self._last_triggered = time.monotonic()
+        self._rotation      += 1
+
+    # ── Prompt builder ─────────────────────────────────────────────────────────
+
+    def build_prompt(
+        self,
+        memory:       dict,
+        monitors:     list[str] | None = None,
+        recent_turns: list[str] | None = None,
+    ) -> str:
+        """
+        Build a context snapshot for Gemini.
+        Rotates through three focus areas so proactive messages don't repeat.
+        """
+        from memory.memory_manager import format_memory_for_prompt
+
+        now      = datetime.now()
+        hour     = now.hour
+        time_str = now.strftime("%A, %B %d, %Y — %I:%M %p")
+
+        # Time-of-day label
+        if   6  <= hour < 12:  period = "morning"
+        elif 12 <= hour < 18:  period = "afternoon"
+        elif 18 <= hour < 23:  period = "evening"
+        else:                  period = "late night"
+
+        mem_str = format_memory_for_prompt(memory) or "(no stored user data)"
+
+        # Rotating context focus (cycles every trigger)
+        focus_index = self._rotation % 3
+        if focus_index == 0:
+            focus = (
+                "Focus on the user's active projects or goals if any are stored. "
+                "Ask how something is going, or offer a relevant tip."
+            )
+        elif focus_index == 1:
+            focus = (
+                "Focus on the time of day and the user's wellbeing. "
+                "A warm check-in, a reminder to take a break, or something timely."
+            )
+        else:
+            focus = (
+                "Focus on something genuinely interesting or useful — "
+                "a fact, a suggestion, or a question based on what you know about this person."
+            )
+
