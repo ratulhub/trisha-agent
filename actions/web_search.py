@@ -84,3 +84,56 @@ def _ddg_search(query: str, max_results: int = 6) -> list[dict]:
     except ImportError:
         from duckduckgo_search import DDGS
 
+    results = []
+    with DDGS() as ddgs:
+        for r in ddgs.text(query, max_results=max_results):
+            results.append({
+                "title":   r.get("title",  ""),
+                "snippet": r.get("body",   ""),
+                "url":     r.get("href",   ""),
+            })
+    return results
+
+
+def _ddg_news(query: str, max_results: int = 8) -> list[dict]:
+    """DDG news search — returns actual articles, not website homepages."""
+    try:
+        from ddgs import DDGS
+    except ImportError:
+        from duckduckgo_search import DDGS
+
+    results = []
+    try:
+        with DDGS() as ddgs:
+            for r in ddgs.news(query, max_results=max_results):
+                results.append({
+                    "title":   r.get("title",  ""),
+                    "snippet": r.get("body",   ""),
+                    "url":     r.get("url",    ""),
+                    "source":  r.get("source", ""),
+                })
+    except Exception as e:
+        print(f"[WebSearch] ⚠️ DDG news() failed ({e}) — falling back to text search")
+        results = _ddg_search(query, max_results=max_results)
+    return results
+
+
+def _scrape_page_content(url: str, max_chars: int = 2000) -> str:
+    """Fast HTTP fetch of high-priority official page to extract structured text & tables."""
+    try:
+        headers = {
+            "User-Agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) "
+                "Chrome/124.0.0.0 Safari/537.36"
+            ),
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "en-US,en;q=0.9,bn;q=0.8",
+        }
+        resp = requests.get(url, headers=headers, timeout=8, allow_redirects=True)
+        if resp.status_code != 200 or not resp.text:
+            return ""
+        soup = BeautifulSoup(resp.text, "html.parser")
+        for tag in soup(["script", "style", "noscript", "svg", "header", "footer", "nav", "aside", "form"]):
+            tag.decompose()
+
