@@ -137,3 +137,38 @@ def _scrape_page_content(url: str, max_chars: int = 2000) -> str:
         for tag in soup(["script", "style", "noscript", "svg", "header", "footer", "nav", "aside", "form"]):
             tag.decompose()
 
+        tables = []
+        for table in soup.find_all("table")[:3]:
+            rows = []
+            for tr in table.find_all("tr")[:12]:
+                cells = [td.get_text(" ", strip=True) for td in tr.find_all(["th", "td"])]
+                if any(cells):
+                    rows.append(" | ".join(cells))
+            if rows:
+                tables.append("\n".join(rows))
+            table.decompose()
+
+        paras = []
+        for el in soup.find_all(["p", "li", "h1", "h2", "h3", "h4"]):
+            t = el.get_text(" ", strip=True)
+            if len(t) > 25 and not any(t == p for p in paras[-3:]):
+                paras.append(t)
+
+        out = []
+        if tables:
+            out.append("[Table Data]\n" + "\n\n".join(tables[:2]))
+        if paras:
+            out.append("[Content Snippets]\n• " + "\n• ".join(paras[:10]))
+
+        text = "\n\n".join(out).strip()
+        return text[:max_chars]
+    except Exception as e:
+        print(f"[WebSearch] Scrape error for {url}: {e}")
+        return ""
+
+
+def _rank_and_enrich_results(results: list[dict], domain: str = "", enrich: bool = True) -> list[dict]:
+    """
+    Ranks results prioritizing official domains (.edu, .gov, .edu.bd, exact domain match),
+    and enriches top candidate results with direct page scraping.
+    """
