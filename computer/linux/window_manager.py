@@ -77,3 +77,49 @@ class LinuxWindowManager:
                 pass
         return False
 
+    def close_window(self, window_id: str) -> bool:
+        if self.wmctrl:
+            try:
+                res = subprocess.run([self.wmctrl, "-i", "-c", window_id], capture_output=True, timeout=2)
+                return res.returncode == 0
+            except Exception:
+                pass
+
+        if self.xdotool:
+            try:
+                res = subprocess.run([self.xdotool, "windowclose", window_id], capture_output=True, timeout=2)
+                return res.returncode == 0
+            except Exception:
+                pass
+        return False
+
+    def get_screens(self) -> List[Screen]:
+        screens: List[Screen] = []
+        if self.xrandr:
+            try:
+                res = subprocess.run([self.xrandr, "--current"], capture_output=True, text=True, timeout=2)
+                if res.returncode == 0:
+                    idx = 1
+                    for line in res.stdout.splitlines():
+                        if " connected " in line:
+                            is_primary = "primary" in line
+                            parts = line.split()
+                            for part in parts:
+                                if "x" in part and "+" in part:
+                                    res_str = part.split("+")[0]
+                                    w, h = map(int, res_str.split("x"))
+                                    screens.append(Screen(
+                                        id=f"Screen_{idx}",
+                                        width=w,
+                                        height=h,
+                                        is_primary=is_primary,
+                                        scale_factor=1.0
+                                    ))
+                                    idx += 1
+                                    break
+            except Exception:
+                pass
+
+        if not screens:
+            screens.append(Screen(id="Primary", width=1920, height=1080, is_primary=True, scale_factor=1.0))
+        return screens
