@@ -131,3 +131,49 @@ class WindowsWindowManager:
             process_id=process_id
         )
 
+    def list_windows(self, include_hidden: bool = False) -> List[Window]:
+        self._ensure_desktop_access()
+        windows: List[Window] = []
+
+        def enum_proc(hwnd, lparam):
+            is_vis = user32.IsWindowVisible(hwnd)
+            if not include_hidden and not is_vis:
+                return 1
+
+            length = user32.GetWindowTextLengthW(hwnd)
+            if not include_hidden and length == 0:
+                return 1
+
+            win = self._get_window_info(hwnd)
+            if win:
+                if not include_hidden:
+                    # Filter out zero-size windows or Windows internal overlays
+                    if win.bounds["width"] > 0 and win.bounds["height"] > 0 and win.title:
+                        windows.append(win)
+                else:
+                    windows.append(win)
+            return 1
+
+        cb = WNDENUMPROC(enum_proc)
+        user32.EnumWindows(cb, 0)
+        return windows
+
+    def get_active_window(self) -> Optional[Window]:
+        self._ensure_desktop_access()
+        hwnd = user32.GetForegroundWindow()
+        if not hwnd:
+            return None
+        return self._get_window_info(hwnd)
+
+    def _resolve_hwnd(self, window_id_or_title: str) -> Optional[int]:
+        if not window_id_or_title:
+            return None
+            
+        # Try parsing as integer HWND
+        try:
+            hwnd = int(str(window_id_or_title), 0)
+            if user32.IsWindow(hwnd):
+                return hwnd
+        except (ValueError, TypeError):
+            pass
+
