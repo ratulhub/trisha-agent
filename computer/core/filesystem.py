@@ -309,3 +309,43 @@ class BaseFileSystemProvider(FileSystemProvider):
                         zf.write(src_path, os.path.basename(src_path))
             return dest_path
 
+        elif fmt in ("tar", "tar.gz", "tgz") or dest_path.endswith((".tar", ".tar.gz", ".tgz")):
+            mode = "w:gz" if (fmt in ("tar.gz", "tgz") or dest_path.endswith((".tar.gz", ".tgz"))) else "w"
+            with tarfile.open(dest_path, mode) as tf:
+                for src in sources:
+                    src_path = os.path.abspath(src)
+                    arcname = os.path.basename(src_path)
+                    tf.add(src_path, arcname=arcname)
+            return dest_path
+
+        raise ValueError(f"Unsupported archive format: {format}")
+
+    def extract_archive(self, archive_path: str, dest_dir: str) -> str:
+        arch_abs = os.path.abspath(archive_path)
+        dest_abs = os.path.abspath(dest_dir)
+        os.makedirs(dest_abs, exist_ok=True)
+
+        if zipfile.is_zipfile(arch_abs):
+            with zipfile.ZipFile(arch_abs, "r") as zf:
+                for member in zf.infolist():
+                    target = os.path.abspath(os.path.join(dest_abs, member.filename))
+                    if not target.startswith(dest_abs):
+                        raise PermissionError(f"Path traversal detected in archive: {member.filename}")
+                zf.extractall(dest_abs)
+            return dest_abs
+
+        elif tarfile.is_tarfile(arch_abs):
+            with tarfile.open(arch_abs, "r:*") as tf:
+                for member in tf.getmembers():
+                    target = os.path.abspath(os.path.join(dest_abs, member.name))
+                    if not target.startswith(dest_abs):
+                        raise PermissionError(f"Path traversal detected in tar: {member.name}")
+                tf.extractall(dest_abs)
+            return dest_abs
+
+        raise ValueError(f"File is not a valid zip or tar archive: {archive_path}")
+
+    def inspect_archive(self, archive_path: str) -> List[dict]:
+        arch_abs = os.path.abspath(archive_path)
+        items = []
+
