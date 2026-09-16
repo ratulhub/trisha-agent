@@ -248,3 +248,49 @@ def send_message(
     if not _PYAUTOGUI:
         return "PyAutoGUI is not installed — cannot control the desktop."
 
+    preview = message_text[:50] + ("…" if len(message_text) > 50 else "")
+    print(f"[SendMessage] 📨 {platform} → {receiver}: {preview}")
+    if player:
+        player.write_log(f"[msg] {platform} → {receiver}")
+
+    try:
+        handler = _resolve_platform(platform)
+        result  = handler(receiver, message_text)
+    except Exception as e:
+        result = f"Could not send message: {e}"
+
+    print(f"[SendMessage] {'✅' if 'sent' in result.lower() else '❌'} {result}")
+    if player:
+        player.write_log(f"[msg] {result}")
+
+    return result
+
+
+# ── Tool declaration (auto-discovered by core/action_loader.py) ──────────────
+TOOL = {
+    "name": "send_message",
+    "description": "Sends a text message via WhatsApp, Telegram, or other messaging platform.",
+    "parameters": {
+        "type": "OBJECT",
+        "properties": {
+            "receiver": {
+                "type": "STRING",
+                "description": "Recipient contact name"
+            },
+            "message_text": {
+                "type": "STRING",
+                "description": "The message to send"
+            },
+            "platform": {
+                "type": "STRING",
+                "description": "Platform: WhatsApp, Telegram, etc."
+            }
+        },
+        "required": [
+            "receiver",
+            "message_text",
+            "platform"
+        ]
+    },
+    "handler": send_message,
+}
