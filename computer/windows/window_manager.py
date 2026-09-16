@@ -86,3 +86,48 @@ class WindowsWindowManager:
             user32.GetWindowTextW(hwnd, buff, length + 1)
             title = buff.value.strip()
 
+        # Bounds
+        rect = wintypes.RECT()
+        user32.GetWindowRect(hwnd, ctypes.byref(rect))
+        bounds = {
+            "x": rect.left,
+            "y": rect.top,
+            "width": max(0, rect.right - rect.left),
+            "height": max(0, rect.bottom - rect.top)
+        }
+
+        # PID & app_name
+        pid = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        process_id = pid.value if pid.value != 0 else None
+        app_name = ""
+        if process_id:
+            try:
+                import psutil
+                app_name = psutil.Process(process_id).name()
+            except Exception:
+                pass
+
+        # State
+        if not user32.IsWindowVisible(hwnd):
+            state = WindowState.HIDDEN
+        elif user32.IsIconic(hwnd):
+            state = WindowState.MINIMIZED
+        elif user32.IsZoomed(hwnd):
+            state = WindowState.MAXIMIZED
+        else:
+            state = WindowState.NORMAL
+
+        active_hwnd = user32.GetForegroundWindow()
+        is_active = (hwnd == active_hwnd)
+
+        return Window(
+            id=str(hwnd),
+            title=title,
+            app_name=app_name,
+            is_active=is_active,
+            state=state,
+            bounds=bounds,
+            process_id=process_id
+        )
+
