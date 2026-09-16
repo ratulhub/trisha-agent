@@ -31,3 +31,42 @@ class ComputerProvider(ABC):
     def get_system_info(self) -> SystemInfo:
         pass
         
+    @abstractmethod
+    def get_screens(self) -> List[Screen]:
+        pass
+        
+    @abstractmethod
+    def list_applications(self) -> List[Application]:
+        """Returns a list of installed applications."""
+        pass
+
+    # ==========================================
+    # Window Management
+    # ==========================================
+    @abstractmethod
+    def list_windows(self) -> List[Window]:
+        pass
+
+    @abstractmethod
+    def get_active_window(self) -> Optional[Window]:
+        pass
+
+    @abstractmethod
+    def focus_window(self, window_id: str) -> bool:
+        pass
+
+    @abstractmethod
+    def close_window(self, window_id: str) -> bool:
+        pass
+
+    # ==========================================
+    # UI Automation
+    # ==========================================
+    @abstractmethod
+    def click(self, x: Optional[int] = None, y: Optional[int] = None, button: str = "left", double: bool = False):
+        pass
+        
+    @abstractmethod
+    def type_text(self, text: str, delay: float = 0.0):
+        pass
+        
