@@ -91,3 +91,46 @@ class WindowsUIAutomation:
         except Exception as e:
             raise UIAutomationError(f"Scroll failed: {e}")
 
+    def type_text(self, text: str, delay: float = 0.0):
+        if not self.pyautogui:
+            raise UIAutomationError("pyautogui is not installed")
+        try:
+            self.pyautogui.write(text, interval=delay)
+        except Exception as e:
+            raise UIAutomationError(f"Type text failed: {e}")
+
+    def press_key(self, key: str):
+        if not self.pyautogui:
+            raise UIAutomationError("pyautogui is not installed")
+        try:
+            self.pyautogui.press(key)
+        except Exception as e:
+            raise UIAutomationError(f"Press key failed: {e}")
+
+    def hotkey(self, *keys: str):
+        if not self.pyautogui:
+            raise UIAutomationError("pyautogui is not installed")
+        try:
+            self.pyautogui.hotkey(*keys)
+        except Exception as e:
+            raise UIAutomationError(f"Hotkey failed: {e}")
+
+    def get_clipboard(self) -> str:
+        """Read text from clipboard using native Win32 API with fallback."""
+        for _ in range(3):
+            if user32.OpenClipboard(None):
+                try:
+                    hMem = user32.GetClipboardData(CF_UNICODETEXT)
+                    if not hMem:
+                        return ""
+                    pMem = kernel32.GlobalLock(hMem)
+                    if not pMem:
+                        return ""
+                    try:
+                        return ctypes.c_wchar_p(pMem).value or ""
+                    finally:
+                        kernel32.GlobalUnlock(hMem)
+                finally:
+                    user32.CloseClipboard()
+            time.sleep(0.05)
+
