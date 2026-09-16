@@ -184,3 +184,47 @@ def _parse_flights_with_gemini(
         print(f"[FlightFinder] ⚠️ Gemini parse failed: {e}")
         return []
 
+def _format_spoken(
+    flights:     list[dict],
+    origin:      str,
+    destination: str,
+    date:        str,
+) -> str:
+    if not flights:
+        return (
+            f"I couldn't find any flights from {origin} to {destination} "
+            f"on {date}, sir. The page may not have loaded correctly."
+        )
+
+    lines = [f"Here are the top flights from {origin} to {destination} on {date}, sir."]
+
+    for i, f in enumerate(flights[:5], 1):
+        airline   = f.get("airline",   "Unknown airline")
+        departure = f.get("departure", "--:--")
+        arrival   = f.get("arrival",   "--:--")
+        duration  = f.get("duration",  "")
+        stops     = f.get("stops",     0)
+        price     = f.get("price",     "")
+        currency  = f.get("currency",  "")
+
+        stop_str  = "non-stop" if stops == 0 else f"{stops} stop{'s' if stops > 1 else ''}"
+        price_str = f"{price} {currency}".strip() if price else "price unavailable"
+        dur_str   = f", {duration}" if duration else ""
+
+        lines.append(
+            f"Option {i}: {airline}, departing {departure}, "
+            f"arriving {arrival}{dur_str}, {stop_str}, {price_str}."
+        )
+
+    # Cheapest — strip non-digits for comparison
+    priced = [f for f in flights if f.get("price")]
+    if priced:
+        cheapest = min(
+            priced,
+            key=lambda x: int(re.sub(r"[^\d]", "", str(x["price"])) or "999999"),
+        )
+        lines.append(
+            f"The cheapest option is {cheapest.get('airline')} "
+            f"at {cheapest.get('price')} {cheapest.get('currency', '')}."
+        )
+
