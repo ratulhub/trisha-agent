@@ -77,3 +77,50 @@ def _open_app(app_name: str) -> bool:
             time.sleep(2.5)
             return True
 
+        elif os_name == "mac":
+            result = subprocess.run(
+                ["open", "-a", app_name],
+                capture_output=True, text=True, timeout=10,
+            )
+            if result.returncode != 0:
+                result = subprocess.run(
+                    ["open", "-a", f"{app_name}.app"],
+                    capture_output=True, text=True, timeout=10,
+                )
+            time.sleep(2.5)
+            return result.returncode == 0
+
+        else: 
+            launched = False
+            for launcher in [
+                ["gtk-launch", app_name.lower()],
+                [app_name.lower()],
+            ]:
+                try:
+                    subprocess.Popen(
+                        launcher,
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                    )
+                    launched = True
+                    break
+                except FileNotFoundError:
+                    continue
+            time.sleep(2.5)
+            return launched
+
+    except Exception as e:
+        print(f"[SendMessage] ⚠️ Could not open {app_name}: {e}")
+        return False
+
+
+def _open_browser_url(url: str) -> bool:
+    import webbrowser
+    try:
+        webbrowser.open(url)
+        time.sleep(4.0) 
+        return True
+    except Exception as e:
+        print(f"[SendMessage] ⚠️ Could not open browser: {e}")
+        return False
+
