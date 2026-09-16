@@ -172,3 +172,45 @@ def _rank_and_enrich_results(results: list[dict], domain: str = "", enrich: bool
     Ranks results prioritizing official domains (.edu, .gov, .edu.bd, exact domain match),
     and enriches top candidate results with direct page scraping.
     """
+    def _domain_priority(r: dict) -> int:
+        u = r.get("url", "")
+        if not u:
+            return 0
+        netloc = urllib.parse.urlparse(u).netloc.lower()
+        score = 0
+        if domain and (domain.lower() in netloc):
+            score += 100
+        if any(netloc.endswith(ext) or (ext in netloc) for ext in (
+            ".edu", ".edu.bd", ".ac.bd", ".gov", ".gov.bd", ".org", ".ac"
+        )):
+            score += 50
+        if any(kw in u.lower() for kw in ("admission", "tuition", "fee", "requirement", "cse", "syllabus", "academics")):
+            score += 25
+        return score
+
+    ranked = sorted(results, key=_domain_priority, reverse=True)
+
+    if enrich and ranked:
+        for r in ranked[:2]:
+            if _domain_priority(r) >= 25 and not r.get("enriched"):
+                deep_text = _scrape_page_content(r["url"])
+                if deep_text:
+                    r["detailed_content"] = deep_text
+                    r["enriched"] = True
+    return ranked
+
+
+def _format_ddg(query: str, results: list[dict]) -> str:
+    if not results:
+        return f"No results found for: {query}"
+
+    lines = [f"Search results for: {query}\n"]
+    for i, r in enumerate(results, 1):
+        if r.get("title"):   lines.append(f"{i}. {r['title']}")
+        if r.get("snippet"): lines.append(f"   {r['snippet']}")
+        if r.get("detailed_content"):
+            lines.append(f"   [Detailed Page Content]:\n   {r['detailed_content']}")
+        if r.get("url"):     lines.append(f"   Source: {r['url']}")
+        lines.append("")
+    return "\n".join(lines).strip()
+
