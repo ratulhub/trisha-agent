@@ -234,3 +234,46 @@ def _scrape_video_info(video_id: str) -> dict:
             ("duration", r'"lengthSeconds":"(\d+)"'),
             ("likes",    r'"label":"([0-9,]+ likes)"'),
         ]:
+            match = re.search(pattern, html)
+            if match:
+                raw = match.group(1)
+                if key == "views":
+                    info[key] = f"{int(raw):,}"
+                elif key == "duration":
+                    secs = int(raw)
+                    info[key] = f"{secs // 60}:{secs % 60:02d}"
+                else:
+                    info[key] = raw
+
+        return info
+    except Exception as e:
+        print(f"[YouTube] ⚠️ Info scrape failed: {e}")
+        return {}
+
+
+def _scrape_trending(region: str = "TR", max_results: int = 8) -> list[dict]:
+    if not _REQUESTS_OK:
+        return []
+    url = f"https://www.youtube.com/feed/trending?gl={region.upper()}"
+    try:
+        r    = requests.get(url, headers=HEADERS, timeout=12)
+        html = r.text
+
+        titles   = re.findall(r'"title":\{"runs":\[\{"text":"([^"]+)"\}\]', html)
+        channels = re.findall(r'"ownerText":\{"runs":\[\{"text":"([^"]+)"', html)
+
+        results, seen = [], set()
+        for i, title in enumerate(titles):
+            if title in seen or len(title) < 5:
+                continue
+            seen.add(title)
+            channel = channels[i] if i < len(channels) else "Unknown"
+            results.append({"rank": len(results) + 1, "title": title, "channel": channel})
+            if len(results) >= max_results:
+                break
+
+        return results
+    except Exception as e:
+        print(f"[YouTube] ⚠️ Trending scrape failed: {e}")
+        return []
+
