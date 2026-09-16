@@ -132,3 +132,54 @@ class BaseFileSystemProvider(FileSystemProvider):
         max_size: Optional[int] = None,
         modified_after: Optional[float] = None,
         modified_before: Optional[float] = None
+    ) -> List[FileNode]:
+        results = []
+        for entry in self._fast_walk(directory, True):
+            if entry.is_dir():
+                continue
+            try:
+                stat = entry.stat()
+                size = stat.st_size
+                mtime = stat.st_mtime
+
+                if min_size is not None and size < min_size:
+                    continue
+                if max_size is not None and size > max_size:
+                    continue
+                if modified_after is not None and mtime < modified_after:
+                    continue
+                if modified_before is not None and mtime > modified_before:
+                    continue
+
+                results.append(self._create_node(entry))
+            except (OSError, ValueError):
+                continue
+        return results
+
+    def _extract_document_text(self, file_path: str, ext: str) -> str:
+        """Extract text from structured document formats (DOCX, PPTX, XLSX, PDF, etc.)."""
+        try:
+            if ext in ('.docx', '.docm'):
+                # Extract text from docx via zipfile xml parsing if docx not installed
+                try:
+                    with zipfile.ZipFile(file_path, 'r') as z:
+                        xml_content = z.read('word/document.xml')
+                        tree = ET.fromstring(xml_content)
+                        texts = [node.text for node in tree.iter() if node.text]
+                        return " ".join(texts)
+                except Exception:
+                    pass
+
+            elif ext in ('.pptx', '.pptm'):
+                try:
+                    import pptx
+                    prs = pptx.Presentation(file_path)
+                    text_runs = []
+                    for slide in prs.slides:
+                        for shape in slide.shapes:
+                            if hasattr(shape, "text"):
+                                text_runs.append(shape.text)
+                    return " ".join(text_runs)
+                except Exception:
+                    pass
+
