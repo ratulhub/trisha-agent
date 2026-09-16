@@ -216,3 +216,54 @@ class BaseFileSystemProvider(FileSystemProvider):
             if entry.is_dir():
                 continue
 
+            ext = os.path.splitext(entry.name)[1].lower()
+            if extensions and ext not in extensions:
+                continue
+
+            try:
+                if entry.stat().st_size > MAX_READ_SIZE:
+                    continue
+
+                content = ""
+                # Structured document handling
+                if ext in ('.docx', '.docm', '.pptx', '.pptm', '.xlsx', '.xlsm'):
+                    content = self._extract_document_text(entry.path, ext)
+                else:
+                    # Text / Code search
+                    with open(entry.path, 'r', encoding='utf-8', errors='ignore') as f:
+                        content = f.read()
+
+                if text_query_lower in content.lower():
+                    results.append(self._create_node(entry))
+            except (OSError, MemoryError):
+                continue
+
+        return results
+
+    def _native_search_content(self, directory: str, text_query: str, extensions: Optional[List[str]] = None) -> Optional[List[FileNode]]:
+        """Hook for fast native content search tools (e.g. ripgrep)."""
+        return None
+
+    def find_duplicates(self, directory: str, extensions: Optional[List[str]] = None) -> List[List[FileNode]]:
+        if extensions:
+            extensions = [ext.lower() if ext.startswith('.') else f".{ext.lower()}" for ext in extensions]
+
+        size_map: Dict[int, List[os.DirEntry]] = {}
+
+        # Pass 1: Group by file size
+        for entry in self._fast_walk(directory, True):
+            if entry.is_dir():
+                continue
+
+            ext = os.path.splitext(entry.name)[1].lower()
+            if extensions and ext not in extensions:
+                continue
+
+            try:
+                size = entry.stat().st_size
+                if size == 0:
+                    continue
+                size_map.setdefault(size, []).append(entry)
+            except OSError:
+                continue
+
