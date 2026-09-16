@@ -503,3 +503,47 @@ def _search_steam_appid(game_name: str) -> tuple[str | None, str | None]:
         req   = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=6) as resp:
             items = json.loads(resp.read().decode()).get("items", [])
+        if items:
+            best = items[0]
+            print(f"[GameUpdater] 🌐 Store API: {best['name']} ({best['id']})")
+            return str(best["id"]), best["name"]
+    except Exception as e:
+        print(f"[GameUpdater] ⚠️ AppID lookup failed: {e}")
+
+    return None, None
+
+def _update_steam_games(steam_path: Path, game_name: str = None) -> str:
+    if not _ensure_steam_running(steam_path):
+        return "Could not start Steam."
+
+    exe   = _steam_exe(steam_path)
+    games = _get_steam_games(steam_path)
+    if not games:
+        return "No Steam games found."
+
+    if game_name:
+        name_lower = game_name.lower()
+        targets    = [g for g in games if name_lower in g["name"].lower()]
+        if not targets:
+            available = ", ".join(g["name"] for g in games[:5])
+            return f"Game '{game_name}' not found. Installed: {available}..."
+    else:
+        targets = games
+
+    already_updated, already_running, update_started, errors = [], [], [], []
+
+    for game in targets:
+        state = game["state"]
+        name  = game["name"]
+        if state == 4:
+            already_updated.append(name)
+        elif state == 1026:
+            already_running.append(name)
+        else:
+            try:
+                _launch_steam_url(exe, f"steam://update/{game['id']}")
+                update_started.append(name)
+                time.sleep(0.3)
+            except Exception as e:
+                errors.append(f"{name}: {e}")
+
