@@ -134,3 +134,42 @@ class WindowsUIAutomation:
                     user32.CloseClipboard()
             time.sleep(0.05)
 
+        if self.pyperclip:
+            try:
+                return self.pyperclip.paste()
+            except Exception:
+                pass
+        return ""
+
+    def set_clipboard(self, text: str) -> bool:
+        """Write text to clipboard using native Win32 API with fallback."""
+        for _ in range(3):
+            if user32.OpenClipboard(None):
+                try:
+                    if not user32.EmptyClipboard():
+                        continue
+                    encoded = (text + "\0").encode("utf-16le")
+                    size = len(encoded)
+                    hMem = kernel32.GlobalAlloc(GHND, size)
+                    if not hMem:
+                        return False
+                    pMem = kernel32.GlobalLock(hMem)
+                    if not pMem:
+                        return False
+                    ctypes.memmove(pMem, encoded, size)
+                    kernel32.GlobalUnlock(hMem)
+                    if not user32.SetClipboardData(CF_UNICODETEXT, hMem):
+                        return False
+                    return True
+                finally:
+                    user32.CloseClipboard()
+            time.sleep(0.05)
+
+        if self.pyperclip:
+            try:
+                self.pyperclip.copy(text)
+                return True
+            except Exception:
+                pass
+        return False
+
