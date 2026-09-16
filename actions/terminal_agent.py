@@ -204,3 +204,44 @@ def terminal_agent(parameters: dict = None, player=None) -> str:
         target = params.get("directory") or params.get("cwd") or params.get("path") or ""
         return _execute_command(f"cd {target}")
 
+    # 3. Process Management
+    elif action in ("list_processes", "ps"):
+        if not _PROVIDER_AVAILABLE:
+            return "Computer provider unavailable."
+        provider = get_computer_provider()
+        processes = provider.list_processes()
+        return _format_processes(processes)
+
+    elif action in ("find_process", "search_process"):
+        query = params.get("query") or params.get("name") or params.get("pid") or ""
+        if not query:
+            return "Error: 'query' parameter is required for find_process."
+        if not _PROVIDER_AVAILABLE:
+            return "Computer provider unavailable."
+        provider = get_computer_provider()
+        matched = provider.find_processes(query)
+        return _format_processes(matched)
+
+    elif action in ("kill_process", "kill", "terminate"):
+        target = params.get("pid") or params.get("name") or params.get("target") or ""
+        force = bool(params.get("force", False))
+        if not target:
+            return "Error: 'pid' or 'name' parameter is required for kill_process."
+        if not _PROVIDER_AVAILABLE:
+            return "Computer provider unavailable."
+        provider = get_computer_provider()
+        success = provider.kill_process(target, force=force)
+        if success:
+            return f"Successfully terminated process: {target} (force={force})"
+        return f"Failed to terminate process or process not found: {target}"
+
+    # 4. Network Awareness
+    elif action in ("network_info", "ports", "connections"):
+        if not _PROVIDER_AVAILABLE:
+            return "Computer provider unavailable."
+        provider = get_computer_provider()
+        info = provider.get_network_info()
+        return _format_network_info(info)
+
+    return f"Error: Unknown terminal_agent action '{action}'"
+
