@@ -262,3 +262,48 @@ def _gemini_headlines(n: int = 5) -> tuple[list[str], str]:
         line = line.strip()
         if not line:
             continue
+        # Only accept lines that begin with a number — skips preamble/closing sentences
+        if not re.match(r'^[\d]+[.\)\-]', line):
+            continue
+        clean = re.sub(r'^[\d]+[.\)\-]\s*', '', line)
+        clean = re.sub(r'^\*+\s*',          '', clean).strip()
+        if clean and len(clean) > 10:
+            headlines.append(clean)
+
+    return headlines[:n], raw.strip()
+
+
+# ── Modes ──────────────────────────────────────────────────────────────────────
+
+def _search(query: str, domain: str = "") -> str:
+    """Default search — Gemini grounded, DDG fallback with official ranking."""
+    eff_query = f"site:{domain} {query}" if domain and "site:" not in query else query
+    try:
+        return _gemini_search(eff_query)
+    except Exception as e:
+        print(f"[WebSearch] ⚠️ Gemini failed ({e}) — trying DDG...")
+        results = _ddg_search(eff_query)
+        ranked = _rank_and_enrich_results(results, domain=domain)
+        return _format_ddg(eff_query, ranked)
+
+
+def _news(query: str) -> str:
+    """
+    Runs Gemini grounded search AND DDG news in parallel.
+    Returns whichever delivers a valid result first; cancels the other.
+    If Google Search quota is exhausted, uses DDG news directly.
+    """
+    import threading
+
+    ddg_query    = query if query else "world news today"
+    gemini_query = f"latest news today: {query}" if query else "top world news today"
+
+    if _is_gemini_quota_exhausted():
+        results = _ddg_news(ddg_query, max_results=8)
+        return _format_news(ddg_query, results)
+
+    result_box  = [None]   # first valid result lands here
+    lock        = threading.Lock()
+    done_evt    = threading.Event()
+    failures    = [0]
+
