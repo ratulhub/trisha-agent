@@ -269,3 +269,49 @@ def _schedule_linux(target_dt: datetime, task_name: str,
             return task_name
         print(f"[Reminder] ⚠️ systemd-run failed: {result.stderr.strip()}, trying 'at'")
 
+    if shutil.which("at"):
+        at_time = target_dt.strftime("%H:%M %Y-%m-%d")
+        cmd_str = f"{sys.executable} {script_path}\n"
+        result  = subprocess.run(
+            ["at", at_time],
+            input=cmd_str, capture_output=True, text=True,
+        )
+        if result.returncode == 0:
+            return task_name
+        print(f"[Reminder] ❌ at: {result.stderr.strip()}")
+        return ""
+
+    print("[Reminder] ❌ Neither systemd-run nor at found on this Linux system.")
+    return ""
+
+def reminder(
+    parameters: dict,
+    response=None,
+    player=None,
+    session_memory=None,
+) -> str:
+
+    date_str = parameters.get("date", "").strip()
+    time_str = parameters.get("time", "").strip()
+    message  = parameters.get("message", "Reminder").strip()
+
+    if not date_str or not time_str:
+        return "I need both a date and a time to set a reminder."
+
+    try:
+        target_dt = datetime.strptime(f"{date_str} {time_str}", "%Y-%m-%d %H:%M")
+    except ValueError:
+        return "I couldn't parse that date or time. Please use YYYY-MM-DD and HH:MM."
+
+    if target_dt <= datetime.now():
+        return "That time has already passed — I can't set a reminder in the past."
+
+    os_name    = _get_os()
+    safe_msg   = _sanitise(message)
+    task_name  = f"TRISHAReminder_{target_dt.strftime('%Y%m%d_%H%M%S')}"
+
+    try:
+        script_path = _write_notify_script(task_name, safe_msg, os_name)
+    except Exception as e:
+        return f"Could not prepare the reminder script: {e}"
+
