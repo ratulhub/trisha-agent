@@ -370,3 +370,50 @@ def _handle_get_info(parameters: dict, player, speak) -> str:
     ]
     result = "\n".join(lines)
 
+    if speak:
+        speak(f"Here's the video info, sir. {result.replace(chr(10), '. ')}")
+
+    return result
+
+
+def _handle_trending(parameters: dict, player, speak) -> str:
+    region = parameters.get("region", "TR").upper()
+
+    if player:
+        player.write_log(f"[YouTube] Trending: {region}")
+
+    trending = _scrape_trending(region=region, max_results=8)
+    if not trending:
+        return f"Could not fetch trending videos for region {region}, sir."
+
+    lines  = [f"Top trending videos in {region}:"]
+    lines += [f"{v['rank']}. {v['title']} — {v['channel']}" for v in trending]
+    result = "\n".join(lines)
+
+    if speak:
+        top3   = trending[:3]
+        spoken = "Here are the top trending videos, sir. " + ". ".join(
+            f"Number {v['rank']}: {v['title']} by {v['channel']}" for v in top3
+        )
+        speak(spoken)
+
+    return result
+
+_ACTION_MAP = {
+    "play":      _handle_play,
+    "summarize": _handle_summarize,
+    "get_info":  _handle_get_info,
+    "trending":  _handle_trending,
+}
+
+
+def youtube_video(
+    parameters:     dict,
+    response=None,
+    player=None,
+    session_memory=None,
+    speak=None,
+) -> str:
+    params = parameters or {}
+    action = params.get("action", "play").lower().strip()
+
