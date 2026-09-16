@@ -88,3 +88,45 @@ except Exception:
 message = {msg_literal}
 notified = False
 
+try:
+    from plyer import notification
+    notification.notify(title="J.A.R.V.I.S Reminder", message=message, timeout=15)
+    notified = True
+except Exception:
+    pass
+
+if not notified:
+    try:
+        import subprocess
+        script = 'display notification "{{}}" with title "J.A.R.V.I.S Reminder"'.format(
+            message.replace('"', '')
+        )
+        subprocess.run(["osascript", "-e", script], check=False)
+    except Exception:
+        pass
+"""
+
+    else:  # linux
+        notify_block = f"""
+message = {msg_literal}
+notified = False
+
+try:
+    from plyer import notification
+    notification.notify(title="J.A.R.V.I.S Reminder", message=message, timeout=15)
+    notified = True
+except Exception:
+    pass
+
+if not notified:
+    try:
+        import subprocess
+        subprocess.run(
+            ["notify-send", "--urgency=normal", "--expire-time=15000",
+             "J.A.R.V.I.S Reminder", message],
+            check=False
+        )
+    except Exception:
+        pass
+"""
+
