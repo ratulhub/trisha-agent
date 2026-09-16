@@ -267,3 +267,45 @@ class BaseFileSystemProvider(FileSystemProvider):
             except OSError:
                 continue
 
+        # Pass 2: Hash files with same size
+        duplicates = []
+        for size, entries in size_map.items():
+            if len(entries) < 2:
+                continue
+
+            hash_map: Dict[str, List[FileNode]] = {}
+            for entry in entries:
+                try:
+                    h = hashlib.md5()
+                    with open(entry.path, 'rb') as f:
+                        h.update(f.read(65536))
+                    file_hash = h.hexdigest()
+                    hash_map.setdefault(file_hash, []).append(self._create_node(entry))
+                except OSError:
+                    continue
+
+            for _, nodes in hash_map.items():
+                if len(nodes) > 1:
+                    duplicates.append(nodes)
+
+        return duplicates
+
+    def compress_archive(self, sources: List[str], dest_archive: str, format: str = "zip") -> str:
+        dest_path = os.path.abspath(dest_archive)
+        os.makedirs(os.path.dirname(dest_path), exist_ok=True)
+
+        fmt = format.lower()
+        if fmt == "zip" or dest_path.endswith(".zip"):
+            with zipfile.ZipFile(dest_path, "w", zipfile.ZIP_DEFLATED) as zf:
+                for src in sources:
+                    src_path = os.path.abspath(src)
+                    if os.path.isdir(src_path):
+                        for root, _, files in os.walk(src_path):
+                            for file in files:
+                                full_file = os.path.join(root, file)
+                                rel = os.path.relpath(full_file, os.path.dirname(src_path))
+                                zf.write(full_file, rel)
+                    elif os.path.isfile(src_path):
+                        zf.write(src_path, os.path.basename(src_path))
+            return dest_path
+
