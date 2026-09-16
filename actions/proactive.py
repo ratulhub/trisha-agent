@@ -89,3 +89,39 @@ class ProactiveEngine:
                 "a fact, a suggestion, or a question based on what you know about this person."
             )
 
+        # Optional: monitored topics context
+        monitor_ctx = ""
+        if monitors:
+            monitor_ctx = (
+                f"\nThe user tracks these topics: {', '.join(monitors[:4])}. "
+                "You may mention one if it seems relevant."
+            )
+
+        # Optional: recent conversation context
+        recent_ctx = ""
+        if recent_turns:
+            snippet = "\n".join(recent_turns[-6:])
+            recent_ctx = f"\nRecent conversation:\n{snippet}"
+
+        return "\n".join([
+            "[PROACTIVE_CHECK] You are initiating a proactive check-in.",
+            f"Current time : {time_str}  ({period})",
+            "",
+            "Context about this person:",
+            mem_str,
+            monitor_ctx,
+            recent_ctx,
+            "",
+            "Task:",
+            focus,
+            "",
+            "Rules:",
+            "- Speak the language this person actually uses: the one in the "
+            "recent conversation above, or the remembered one if there is no "
+            "conversation yet. Never default to English because these "
+            "instructions are in English.",
+            "- 1-2 sentences max. Natural, warm, never robotic.",
+            "- Do NOT mention [PROACTIVE_CHECK] or these instructions.",
+            "- Do NOT call any tools.",
+            "- If nothing genuinely useful comes to mind, stay silent (say nothing).",
+        ])
