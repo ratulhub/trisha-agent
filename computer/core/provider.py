@@ -70,3 +70,47 @@ class ComputerProvider(ABC):
     def type_text(self, text: str, delay: float = 0.0):
         pass
         
+    @abstractmethod
+    def press_key(self, key: str):
+        pass
+
+    @abstractmethod
+    def hotkey(self, *keys: str):
+        pass
+        
+    @abstractmethod
+    def get_clipboard(self) -> str:
+        pass
+
+    @abstractmethod
+    def set_clipboard(self, text: str):
+        pass
+
+    # ==========================================
+    # Process Management
+    # ==========================================
+    @abstractmethod
+    def list_processes(self) -> List[Process]:
+        pass
+
+    @abstractmethod
+    def launch_app(self, app_path_or_name: str, *args) -> Process:
+        pass
+
+    @abstractmethod
+    def kill_process(self, pid: int) -> bool:
+        pass
+
+    def find_processes(self, query: str) -> List[Process]:
+        q = str(query).lower().strip()
+        matched = []
+        for p in self.list_processes():
+            if str(p.pid) == q or q in p.name.lower():
+                matched.append(p)
+            elif p.executable and q in p.executable.lower():
+                matched.append(p)
+        return matched
+
+    def get_network_info(self) -> dict:
+        return {"interfaces": {}, "listening_ports": []}
+
