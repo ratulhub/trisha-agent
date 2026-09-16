@@ -54,3 +54,45 @@ def _nvml_gpu() -> float:
                 except Exception:
                     continue
 
+        if _nvml_lib is None:
+            _nvml_ok = False
+            return -1.0
+
+        dev = ctypes.c_void_p()
+        _nvml_lib.nvmlDeviceGetHandleByIndex_v2(0, ctypes.byref(dev))
+        u = _Util()
+        _nvml_lib.nvmlDeviceGetUtilizationRates(dev, ctypes.byref(u))
+        _nvml_ok = True
+        return float(u.gpu)
+    except Exception:
+        _nvml_ok = False
+        return -1.0
+
+
+def _get_gpu_usage() -> float:
+    # pynvml — subprocess-free, works everywhere if installed
+    try:
+        import pynvml  # type: ignore
+        pynvml.nvmlInit()
+        h = pynvml.nvmlDeviceGetHandleByIndex(0)
+        return float(pynvml.nvmlDeviceGetUtilizationRates(h).gpu)
+    except Exception:
+        pass
+
+    return _nvml_gpu()
+
+
+def _get_cpu_temp() -> float:
+    # psutil — works on Linux; occasionally Windows with proper drivers
+    try:
+        temps = psutil.sensors_temperatures()
+        for name in ["coretemp", "k10temp", "cpu_thermal", "acpitz",
+                     "cpu-thermal", "zenpower", "it8688"]:
+            if name in temps and temps[name]:
+                return temps[name][0].current
+        for entries in temps.values():
+            if entries:
+                return entries[0].current
+    except Exception:
+        pass
+
