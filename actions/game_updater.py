@@ -93,3 +93,41 @@ def _find_steam_windows() -> Path | None:
             return p
     return None
 
+
+def _find_steam_mac() -> Path | None:
+    for p in [
+        Path.home() / "Library" / "Application Support" / "Steam",
+        Path("/Applications/Steam.app/Contents/MacOS"),
+    ]:
+        if p.exists():
+            return p
+    return None
+
+
+def _find_steam_linux() -> Path | None:
+    for p in [
+        Path.home() / ".steam" / "steam",
+        Path.home() / ".steam" / "root",
+        Path.home() / ".local"  / "share" / "Steam",
+        Path("/usr/share/steam"),
+        Path("/opt/steam"),
+    ]:
+        if p.exists():
+            return p
+    return None
+
+
+def _steam_exe(steam_path: Path) -> Path:
+    if is_windows(): return steam_path / "steam.exe"
+    if is_mac():     return Path("/Applications/Steam.app/Contents/MacOS/steam_osx")
+    return steam_path / "steam.sh"
+
+
+def _launch_steam_url(exe: Path, url: str) -> None:
+    if is_mac():
+        subprocess.Popen(["open", url])
+    elif is_linux():
+        subprocess.Popen(["xdg-open", url])
+    else:
+        subprocess.Popen([str(exe), url])
+
