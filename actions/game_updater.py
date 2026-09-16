@@ -1007,3 +1007,45 @@ def game_updater(parameters: dict, player=None, speak=None) -> str:
                                 target=_watch_and_shutdown,
                                 kwargs={"steam_path": steam_path, "speak": speak},
                                 daemon=True
+                            ).start()
+                            msg += " Auto-shutdown enabled."
+                        if player: player.write_log(f"[GameUpdater] {msg[:100]}")
+                        if speak:  speak(msg)
+                        return msg
+                    else:
+                        results.append(
+                            f"Steam: {_update_steam_games(steam_path, game_name=game_name)}"
+                        )
+                else:
+                    if action == "install":
+                        results.append("Steam: Please specify a game name to install.")
+                    else:
+                        results.append(f"Steam: {_update_steam_games(steam_path)}")
+
+                if shutdown:
+                    threading.Thread(
+                        target=_watch_and_shutdown,
+                        kwargs={"steam_path": steam_path, "speak": speak},
+                        daemon=True
+                    ).start()
+                    results.append("Auto-shutdown enabled.")
+
+        if platform in ("epic", "both"):
+            if is_linux():
+                results.append(
+                    "Epic: Not natively supported on Linux. Use Heroic Launcher."
+                )
+            else:
+                epic_exe = _find_epic_exe()
+                if epic_exe:
+                    results.append(
+                        f"Epic: {_update_epic_games(epic_exe, game_name=game_name)}"
+                    )
+                else:
+                    results.append("Epic: Not installed.")
+
+        output = " | ".join(results) or "Nothing to do."
+        if player: player.write_log(f"[GameUpdater] {output[:100]}")
+        if speak:  speak(output)
+        return output
+
