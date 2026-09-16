@@ -315,3 +315,53 @@ def reminder(
     except Exception as e:
         return f"Could not prepare the reminder script: {e}"
 
+    try:
+        if os_name == "windows":
+            job_id = _schedule_windows(target_dt, task_name, script_path, safe_msg)
+        elif os_name == "mac":
+            job_id = _schedule_mac(target_dt, task_name, script_path)
+        else:
+            job_id = _schedule_linux(target_dt, task_name, script_path)
+    except Exception as e:
+        script_path.unlink(missing_ok=True)
+        print(f"[Reminder] ❌ Scheduling exception: {e}")
+        return "Something went wrong while scheduling the reminder."
+
+    if not job_id:
+        return "I couldn't register the reminder with the system scheduler."
+
+    if player:
+        player.write_log(f"[Reminder] ✅ {date_str} {time_str} — {safe_msg[:40]}")
+
+    friendly_time = target_dt.strftime("%B %d at %I:%M %p")
+    return f"Reminder set for {friendly_time}."
+
+
+# ── Tool declaration (auto-discovered by core/action_loader.py) ──────────────
+TOOL = {
+    "name": "reminder",
+    "description": "Sets a timed reminder using Task Scheduler.",
+    "parameters": {
+        "type": "OBJECT",
+        "properties": {
+            "date": {
+                "type": "STRING",
+                "description": "Date in YYYY-MM-DD format"
+            },
+            "time": {
+                "type": "STRING",
+                "description": "Time in HH:MM format (24h)"
+            },
+            "message": {
+                "type": "STRING",
+                "description": "Reminder message text"
+            }
+        },
+        "required": [
+            "date",
+            "time",
+            "message"
+        ]
+    },
+    "handler": reminder,
+}
