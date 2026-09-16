@@ -961,3 +961,49 @@ def game_updater(parameters: dict, player=None, speak=None) -> str:
                     results.append(f"Steam ({len(games)} games): {names}{suffix}.")
                 else:
                     results.append("Steam: No games found.")
+            else:
+                results.append("Steam: Not installed.")
+        if platform in ("epic", "both"):
+            if is_linux():
+                results.append("Epic: Not natively supported on Linux.")
+            else:
+                games = _get_epic_games()
+                if games:
+                    names  = ", ".join(g["name"] for g in games[:8])
+                    suffix = f" and {len(games) - 8} more" if len(games) > 8 else ""
+                    results.append(f"Epic ({len(games)} games): {names}{suffix}.")
+                else:
+                    results.append("Epic: No games found.")
+        return " | ".join(results) or "No platforms found."
+
+    if action == "download_status":
+        if platform in ("steam", "both"):
+            steam_path = _find_steam_path()
+            results.append(
+                _get_download_status(steam_path) if steam_path else "Steam: Not installed."
+            )
+        if platform in ("epic", "both"):
+            results.append("Epic download status not available directly.")
+        return " ".join(results)
+
+    if action in ("install", "update"):
+        if platform in ("steam", "both"):
+            steam_path = _find_steam_path()
+            if not steam_path:
+                results.append("Steam: Not installed.")
+            else:
+                if game_name:
+                    installed  = _get_steam_games(steam_path)
+                    name_lower = game_name.lower()
+                    is_installed = any(
+                        name_lower in g["name"].lower() for g in installed
+                    )
+                    if not is_installed:
+                        msg = _install_steam_game(
+                            steam_path, game_name=game_name, app_id=app_id
+                        )
+                        if shutdown:
+                            threading.Thread(
+                                target=_watch_and_shutdown,
+                                kwargs={"steam_path": steam_path, "speak": speak},
+                                daemon=True
