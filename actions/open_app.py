@@ -165,3 +165,42 @@ def _launch_macos(app_name: str) -> bool:
     except Exception as e:
         print(f"[open_app] Spotlight failed: {e}")
 
+    return False
+
+
+_LINUX_TERMINAL_FALLBACKS = [
+    "x-terminal-emulator", "gnome-terminal", "konsole", "xfce4-terminal",
+    "xterm", "lxterminal", "mate-terminal", "tilix", "alacritty", "kitty",
+]
+
+def _launch_linux(app_name: str) -> bool:
+
+    # terminal emulators: try common ones in order
+    if app_name in ("x-terminal-emulator", "gnome-terminal", "terminal"):
+        for term in _LINUX_TERMINAL_FALLBACKS:
+            if shutil.which(term):
+                try:
+                    subprocess.Popen([term], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    time.sleep(1.0)
+                    return True
+                except Exception:
+                    continue
+
+    binary = (
+        shutil.which(app_name) or
+        shutil.which(app_name.lower()) or
+        shutil.which(app_name.lower().replace(" ", "-")) or
+        shutil.which(app_name.lower().replace(" ", "_"))
+    )
+    if binary:
+        try:
+            subprocess.Popen(
+                [binary],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL
+            )
+            time.sleep(1.0)
+            return True
+        except Exception:
+            pass
+
