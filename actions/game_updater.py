@@ -686,3 +686,43 @@ def _find_epic_exe_windows() -> Path | None:
                 key = winreg.OpenKey(hive, key_path)
                 val, _ = winreg.QueryValueEx(key, "AppDataPath")
                 winreg.CloseKey(key)
+                exe = Path(val) / "Binaries" / "Win64" / "EpicGamesLauncher.exe"
+                if exe.exists():
+                    return exe
+            except Exception:
+                continue
+    except ImportError:
+        pass
+    for candidate in [
+        Path(os.environ.get("ProgramFiles(x86)", "")) / "Epic Games" / "Launcher" / "Portal" / "Binaries" / "Win64" / "EpicGamesLauncher.exe",
+        Path(os.environ.get("ProgramFiles", ""))       / "Epic Games" / "Launcher" / "Portal" / "Binaries" / "Win64" / "EpicGamesLauncher.exe",
+        Path(os.environ.get("LOCALAPPDATA", ""))        / "EpicGamesLauncher" / "Portal" / "Binaries" / "Win64" / "EpicGamesLauncher.exe",
+    ]:
+        if candidate.exists():
+            return candidate
+    return None
+
+
+def _find_epic_exe_mac() -> Path | None:
+    p = Path("/Applications/Epic Games Launcher.app/Contents/MacOS/EpicGamesLauncher")
+    return p if p.exists() else None
+
+
+def _find_epic_exe_linux() -> Path | None:
+    for c in [Path.home() / ".local" / "bin" / "heroic", Path("/usr/bin/heroic")]:
+        if c.exists():
+            return c
+    return None
+
+
+def _epic_manifests_path() -> Path | None:
+    if is_windows():
+        p = Path(os.environ.get("PROGRAMDATA", "C:/ProgramData")) \
+            / "Epic" / "EpicGamesLauncher" / "Data" / "Manifests"
+        return p if p.exists() else None
+    if is_mac():
+        p = Path.home() / "Library" / "Application Support" \
+            / "Epic" / "EpicGamesLauncher" / "Data" / "Manifests"
+        return p if p.exists() else None
+    return None  
+
