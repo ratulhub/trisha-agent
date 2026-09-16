@@ -307,3 +307,49 @@ def _news(query: str) -> str:
     done_evt    = threading.Event()
     failures    = [0]
 
+    def _store(r: str) -> None:
+        if r and len(r) > 60:
+            with lock:
+                if result_box[0] is None:
+                    result_box[0] = r
+            done_evt.set()
+        else:
+            with lock:
+                failures[0] += 1
+                if failures[0] >= 2:   # both failed — unblock caller
+                    done_evt.set()
+
+    def _try_gemini():
+        try:
+            _store(_gemini_search(gemini_query))
+        except Exception as e:
+            err_str = str(e)
+            if "429" in err_str or "RESOURCE_EXHAUSTED" in err_str:
+                _mark_gemini_quota_exhausted()
+                print("[WebSearch] 🌐 Google Search Grounding quota reached (429) — smoothly using DuckDuckGo.")
+            else:
+                print(f"[WebSearch] ⚠️ Gemini news notice: {e}")
+            _store("")
+
+    def _try_ddg():
+        try:
+            results = _ddg_news(ddg_query, max_results=8)
+            _store(_format_news(ddg_query, results))
+        except Exception as e:
+            print(f"[WebSearch] ⚠️ DDG news failed ({e})")
+            _store("")
+
+    threading.Thread(target=_try_gemini, daemon=True).start()
+    threading.Thread(target=_try_ddg,    daemon=True).start()
+
+    done_evt.wait(timeout=10.0)
+    return result_box[0] or f"No news found for: {query}"
+
+
+def _research(query: str, domain: str = "") -> str:
+    """
+    Deep dive — asks Gemini for a comprehensive answer with context.
+    Falls back to a wider DDG fetch with domain targeting & deep detail scraping.
+    """
+    eff_query = f"site:{domain} {query}" if domain and "site:" not in query else query
+    research_query = (
