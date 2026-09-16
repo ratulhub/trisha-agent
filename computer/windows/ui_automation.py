@@ -43,3 +43,51 @@ class WindowsUIAutomation:
         except ImportError:
             self.pyautogui = None
 
+        try:
+            import pyperclip
+            self.pyperclip = pyperclip
+        except ImportError:
+            self.pyperclip = None
+
+    def click(self, x: int = None, y: int = None, button: str = "left", double: bool = False):
+        if not self.pyautogui:
+            raise UIAutomationError("pyautogui is not installed")
+        try:
+            clicks = 2 if double else 1
+            if x is not None and y is not None:
+                self.pyautogui.click(x=x, y=y, button=button, clicks=clicks)
+            else:
+                self.pyautogui.click(button=button, clicks=clicks)
+        except Exception as e:
+            raise UIAutomationError(f"Click failed: {e}")
+
+    def move(self, x: int, y: int, duration: float = 0.2):
+        if not self.pyautogui:
+            raise UIAutomationError("pyautogui is not installed")
+        try:
+            self.pyautogui.moveTo(x=x, y=y, duration=duration)
+        except Exception as e:
+            raise UIAutomationError(f"Mouse move failed: {e}")
+
+    def drag(self, x1: int, y1: int, x2: int, y2: int, duration: float = 0.5):
+        if not self.pyautogui:
+            raise UIAutomationError("pyautogui is not installed")
+        try:
+            self.pyautogui.moveTo(x1, y1, duration=0.2)
+            self.pyautogui.dragTo(x2, y2, duration=duration, button="left")
+        except Exception as e:
+            raise UIAutomationError(f"Mouse drag failed: {e}")
+
+    def scroll(self, direction: str = "down", amount: int = 3):
+        if not self.pyautogui:
+            raise UIAutomationError("pyautogui is not installed")
+        try:
+            vertical = direction in ("up", "down")
+            clicks = amount if direction in ("up", "right") else -amount
+            if vertical:
+                self.pyautogui.scroll(clicks)
+            else:
+                self.pyautogui.hscroll(clicks)
+        except Exception as e:
+            raise UIAutomationError(f"Scroll failed: {e}")
+
