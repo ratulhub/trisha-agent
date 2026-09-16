@@ -411,3 +411,44 @@ def _handle_install_dialog(game_name: str) -> str:
                         app  = Application(backend="uia").connect(handle=hwnd)
                         win  = app.window(handle=hwnd)
                         rect = win.rectangle()
+                        if win.is_visible() and rect.width() > 300 and rect.height() > 200:
+                            all_text = " ".join(
+                                c.window_text() for c in win.descendants()
+                                if c.window_text()
+                            ).upper()
+                            if any(x in all_text for x in
+                                   ("C:", "D:", "E:", "F:", "INSTALL", "YÜKLE")):
+                                dialog = win
+                                break
+                    except Exception:
+                        continue
+            except Exception:
+                pass
+            if dialog:
+                break
+
+        if not dialog:
+            raise RuntimeError("Dialog not found")
+
+        dialog.set_focus()
+        time.sleep(0.4)
+        drive_selected  = _select_drive_in_dialog(dialog, drive_letter)
+        install_clicked = _click_button(
+            dialog, ["install", "yükle", "next", "ileri", "ok", "tamam"]
+        )
+
+        if install_clicked:
+            suffix = f"Selected {drive_label} and" if drive_selected else "Default drive used, but"
+            return f"{suffix} clicked Install for '{game_name}'."
+        return f"Please click Install manually in Steam for '{game_name}'."
+
+    except ImportError:
+        return _handle_install_dialog_pyautogui(game_name, best_drive)
+    except Exception as e:
+        print(f"[GameUpdater] ⚠️ pywinauto failed: {e}")
+        return _handle_install_dialog_pyautogui(game_name, best_drive)
+
+def _ensure_steam_running(steam_path: Path) -> bool:
+    if _is_steam_running():
+        return True
+
