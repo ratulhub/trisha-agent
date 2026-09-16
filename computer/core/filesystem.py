@@ -183,3 +183,36 @@ class BaseFileSystemProvider(FileSystemProvider):
                 except Exception:
                     pass
 
+            elif ext in ('.xlsx', '.xlsm'):
+                try:
+                    import openpyxl
+                    wb = openpyxl.load_workbook(file_path, read_only=True, data_only=True)
+                    text_runs = []
+                    for sheet in wb.worksheets:
+                        for row in sheet.iter_rows(values_only=True):
+                            for val in row:
+                                if val is not None:
+                                    text_runs.append(str(val))
+                    return " ".join(text_runs)
+                except Exception:
+                    pass
+        except Exception:
+            pass
+        return ""
+
+    def search_content(self, directory: str, text_query: str, extensions: Optional[List[str]] = None) -> List[FileNode]:
+        native_res = self._native_search_content(directory, text_query, extensions)
+        if native_res is not None:
+            return native_res
+
+        results = []
+        if extensions:
+            extensions = [ext.lower() if ext.startswith('.') else f".{ext.lower()}" for ext in extensions]
+
+        text_query_lower = text_query.lower()
+        MAX_READ_SIZE = 10 * 1024 * 1024  # 10MB limit
+
+        for entry in self._fast_walk(directory, True):
+            if entry.is_dir():
+                continue
+
