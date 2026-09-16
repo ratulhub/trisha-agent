@@ -444,3 +444,45 @@ def web_search(
             return _price(query)
         return _search(query, domain=domain)
 
+    except Exception as e:
+        print(f"[WebSearch] ❌ All backends failed: {e}")
+        return f"Search failed: {e}"
+
+
+# ── Tool declaration (auto-discovered by core/action_loader.py) ──────────────
+TOOL = {
+    "name": "web_search",
+    "description": "Searches the web with official source prioritization and deep detail page scraping. Use for current facts, events, prices, or topics. Modes: 'search' (default), 'news' (latest headlines), 'research' (deep comprehensive answer with page extraction), 'price' (product cost lookup), 'compare' (side-by-side comparison). Use 'domain' to restrict to official institution/organization websites.",
+    "parameters": {
+        "type": "OBJECT",
+        "properties": {
+            "query": {
+                "type": "STRING",
+                "description": "Search query or topic"
+            },
+            "domain": {
+                "type": "STRING",
+                "description": "Optional domain constraint (e.g. 'daffodilvarsity.edu.bd') to prioritize official websites via site:<domain>"
+            },
+            "mode": {
+                "type": "STRING",
+                "description": "search | news | research | price | compare"
+            },
+            "items": {
+                "type": "ARRAY",
+                "items": {
+                    "type": "STRING"
+                },
+                "description": "Items to compare (compare mode)"
+            },
+            "aspect": {
+                "type": "STRING",
+                "description": "Comparison aspect: price | specs | reviews | features"
+            }
+        },
+        "required": [
+            "query"
+        ]
+    },
+    "handler": web_search,
+}
