@@ -778,3 +778,47 @@ def _update_epic_games(epic_exe: Path, game_name: str = None) -> str:
         except Exception as e:
             return f"Epic update failed: {e}"
     else:
+        try:
+            if is_mac():
+                subprocess.Popen(["open", "-a", "Epic Games Launcher"])
+            elif is_linux():
+                if epic_exe:
+                    subprocess.Popen([str(epic_exe)])
+                else:
+                    return ("Epic Games is not natively supported on Linux. "
+                            "Consider using Heroic Launcher.")
+            else:
+
+                if _is_epic_running():
+                    for g in games[:10]:
+                        subprocess.Popen([str(epic_exe),
+                            f"com.epicgames.launcher://apps/{g['id']}?action=launch&silent=true"])
+                        time.sleep(0.5)
+                    return f"Triggered update check for {len(games)} Epic game(s)."
+                else:
+                    subprocess.Popen([str(epic_exe)])
+            count = len(games)
+            return (f"Epic Games Launcher opened. {count} game(s) will be checked."
+                    if count else "Epic Games Launcher opened.")
+        except Exception as e:
+            return f"Epic launch failed: {e}"
+
+def _schedule_daily_update(hour: int = 3, minute: int = 0) -> str:
+    if is_windows(): return _schedule_windows(hour, minute)
+    if is_mac():     return _schedule_mac(hour, minute)
+    return _schedule_linux(hour, minute)
+
+
+def _schedule_windows(hour: int, minute: int) -> str:
+    task_name   = "TRISHA_GameUpdater"
+    script_path = Path(__file__).resolve()
+    subprocess.run(["schtasks", "/Delete", "/TN", task_name, "/F"], capture_output=True, **_CNW)
+    for extra in (["/RL", "HIGHEST", "/RU", "SYSTEM"], []):
+        cmd    = ["schtasks", "/Create", "/TN", task_name,
+                  "/TR", f'"{sys.executable}" "{script_path}" --scheduled',
+                  "/SC", "DAILY", "/ST", f"{hour:02d}:{minute:02d}", "/F", *extra]
+        result = subprocess.run(cmd, capture_output=True, text=True, **_CNW)
+        if result.returncode == 0:
+            return f"Daily game update scheduled at {hour:02d}:{minute:02d}."
+    return f"Scheduling failed: {result.stderr.strip()}"
+
