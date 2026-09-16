@@ -349,3 +349,54 @@ class BaseFileSystemProvider(FileSystemProvider):
         arch_abs = os.path.abspath(archive_path)
         items = []
 
+        if zipfile.is_zipfile(arch_abs):
+            with zipfile.ZipFile(arch_abs, "r") as zf:
+                for info in zf.infolist():
+                    items.append({
+                        "name": info.filename,
+                        "size_bytes": info.file_size,
+                        "compressed_bytes": info.compress_size,
+                        "is_dir": info.is_dir(),
+                    })
+            return items
+
+        elif tarfile.is_tarfile(arch_abs):
+            with tarfile.open(arch_abs, "r:*") as tf:
+                for member in tf.getmembers():
+                    items.append({
+                        "name": member.name,
+                        "size_bytes": member.size,
+                        "is_dir": member.isdir(),
+                    })
+            return items
+
+        raise ValueError(f"File is not a valid zip or tar archive: {archive_path}")
+
+    def read_text_file(self, file_path: str, max_chars: int = 50000) -> str:
+        path_abs = os.path.abspath(file_path)
+        if not os.path.isfile(path_abs):
+            raise FileNotFoundError(f"File not found: {file_path}")
+        with open(path_abs, "r", encoding="utf-8", errors="replace") as f:
+            content = f.read(max_chars + 1)
+        if len(content) > max_chars:
+            return content[:max_chars] + f"\n\n... [Truncated after {max_chars} chars] ..."
+        return content
+
+    def write_text_file(self, file_path: str, content: str, overwrite: bool = True) -> bool:
+        path_abs = os.path.abspath(file_path)
+        if os.path.exists(path_abs) and not overwrite:
+            return False
+        os.makedirs(os.path.dirname(path_abs), exist_ok=True)
+        with open(path_abs, "w", encoding="utf-8", errors="replace") as f:
+            f.write(content)
+        return True
+
+    def delete_path(self, target_path: str) -> bool:
+        path_abs = os.path.abspath(target_path)
+        if not os.path.exists(path_abs):
+            return False
+        if os.path.isdir(path_abs):
+            shutil.rmtree(path_abs)
+        else:
+            os.remove(path_abs)
+        return True
