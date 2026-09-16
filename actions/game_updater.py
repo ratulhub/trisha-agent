@@ -364,3 +364,50 @@ def _handle_install_dialog_pyautogui(game_name: str, best_drive: dict) -> str:
         if install_win:
             break
 
+    if not install_win:
+        return f"Please select '{drive_label}' and click Install in Steam for '{game_name}'."
+
+    try:
+        install_win.activate()
+        time.sleep(0.4)
+    except Exception:
+        pass
+
+    wx, wy = install_win.left, install_win.top
+    ww, wh = install_win.width, install_win.height
+    pyautogui.click(wx + int(ww * 0.35), wy + int(wh * 0.45))
+    time.sleep(0.2)
+    pyautogui.typewrite(best_drive["letter"], interval=0.05)
+    time.sleep(0.2)
+    pyautogui.click(wx + int(ww * 0.72), wy + int(wh * 0.88))
+    return f"Attempted drive {drive_label} selection and Install click for '{game_name}'."
+
+
+def _handle_install_dialog(game_name: str) -> str:
+    best_drive = _find_best_drive()
+    if not best_drive:
+        return f"Install dialog opened for '{game_name}'. Could not detect drives."
+
+    drive_letter = best_drive["letter"]
+    drive_label  = f"{drive_letter}:"
+    print(f"[GameUpdater] 🏆 Target drive: {drive_label} ({best_drive['free_gb']:.1f} GB free)")
+
+    try:
+        from pywinauto import Application, findwindows
+        dialog = None
+
+        # NOTE: this drives Steam's native installer dialog by matching its
+        # on-screen button/title text, which is localized. We match English and
+        # Turkish labels (install/yükle, next/ileri, ok/tamam). On a Steam client
+        # set to another language the match simply fails and the automation
+        # reports it — it never crashes, and manual install still works.
+        for _ in range(40):
+            time.sleep(0.5)
+            try:
+                for hwnd in findwindows.find_windows(
+                    title_re=r"(?i)(install|yükle|steam)", visible_only=True
+                ):
+                    try:
+                        app  = Application(backend="uia").connect(handle=hwnd)
+                        win  = app.window(handle=hwnd)
+                        rect = win.rectangle()
