@@ -131,3 +131,54 @@ def _launch_steam_url(exe: Path, url: str) -> None:
     else:
         subprocess.Popen([str(exe), url])
 
+def _get_steam_libraries(steam_path: Path) -> list[Path]:
+    libraries = [steam_path / "steamapps"]
+    vdf_path  = steam_path / "steamapps" / "libraryfolders.vdf"
+    if not vdf_path.exists():
+        return libraries
+    try:
+        content = vdf_path.read_text(encoding="utf-8", errors="ignore")
+        for raw_path in re.findall(r'"path"\s+"([^"]+)"', content):
+            lib = Path(raw_path.replace("\\\\", "/")) / "steamapps"
+            if lib.exists() and lib not in libraries:
+                libraries.append(lib)
+    except Exception:
+        pass
+    return libraries
+
+
+def _get_steam_games(steam_path: Path) -> list[dict]:
+    games = []
+    for lib in _get_steam_libraries(steam_path):
+        for acf in lib.glob("appmanifest_*.acf"):
+            try:
+                content  = acf.read_text(encoding="utf-8", errors="ignore")
+                app_id   = re.search(r'"appid"\s+"(\d+)"',     content)
+                name     = re.search(r'"name"\s+"([^"]+)"',     content)
+                state    = re.search(r'"StateFlags"\s+"(\d+)"', content)
+                size     = re.search(r'"SizeOnDisk"\s+"(\d+)"', content)
+                if app_id and name:
+                    games.append({
+                        "id":    app_id.group(1),
+                        "name":  name.group(1),
+                        "state": int(state.group(1)) if state else 0,
+                        "size":  int(size.group(1))  if size  else 0,
+                        "lib":   str(lib),
+                        "acf":   str(acf),
+                    })
+            except Exception:
+                continue
+    return games
+
+def _is_steam_running() -> bool:
+    try:
+        if is_windows():
+            out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq steam.exe"],
+                                 capture_output=True, text=True, **_CNW).stdout
+            return "steam.exe" in out.lower()
+        proc = "steam_osx" if is_mac() else "steam"
+        return bool(subprocess.run(["pgrep", "-x", proc],
+                                   capture_output=True, text=True).stdout.strip())
+    except Exception:
+        return False
+
