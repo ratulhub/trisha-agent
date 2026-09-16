@@ -95,3 +95,50 @@ class MacOSUIAutomation:
             except Exception:
                 pass
 
+        script = f'tell application "System Events" to key code {key}'
+        try:
+            subprocess.run(["osascript", "-e", script], check=True)
+        except Exception as e:
+            raise UIAutomationError(f"Press key failed: {e}")
+
+    def hotkey(self, *keys: str):
+        if self.pyautogui:
+            try:
+                self.pyautogui.hotkey(*keys)
+                return
+            except Exception:
+                pass
+        raise UIAutomationError("Hotkey failed")
+
+    def get_clipboard(self) -> str:
+        if self.pyperclip:
+            try:
+                return self.pyperclip.paste()
+            except Exception:
+                pass
+
+        # pbpaste fallback
+        try:
+            res = subprocess.run(["pbpaste"], capture_output=True, text=True, timeout=2)
+            if res.returncode == 0:
+                return res.stdout
+        except Exception:
+            pass
+        return ""
+
+    def set_clipboard(self, text: str) -> bool:
+        if self.pyperclip:
+            try:
+                self.pyperclip.copy(text)
+                return True
+            except Exception:
+                pass
+
+        # pbcopy fallback
+        try:
+            p = subprocess.Popen(["pbcopy"], stdin=subprocess.PIPE, text=True)
+            p.communicate(input=text, timeout=2)
+            return True
+        except Exception:
+            pass
+        return False
