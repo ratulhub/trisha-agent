@@ -86,3 +86,49 @@ class BaseFileSystemProvider(FileSystemProvider):
         except Exception:
             size, ctime, mtime = 0, 0.0, 0.0
 
+        return FileNode(
+            path=os.path.abspath(entry.path),
+            name=entry.name,
+            is_dir=entry.is_dir(),
+            size_bytes=size,
+            created_at=ctime,
+            modified_at=mtime,
+            extension=os.path.splitext(entry.name)[1].lower() if not entry.is_dir() else ""
+        )
+
+    def _fast_walk(self, directory: str, recursive: bool = True) -> Generator[os.DirEntry, None, None]:
+        if not os.path.exists(directory):
+            return
+        try:
+            with os.scandir(directory) as it:
+                for entry in it:
+                    yield entry
+                    if recursive and entry.is_dir(follow_symlinks=False):
+                        yield from self._fast_walk(entry.path, recursive)
+        except (PermissionError, FileNotFoundError, OSError):
+            pass
+
+    def search_by_name(self, directory: str, pattern: str, recursive: bool = True) -> List[FileNode]:
+        # Check native fast search hook first
+        native_res = self._native_search_by_name(directory, pattern, recursive)
+        if native_res is not None:
+            return native_res
+
+        results = []
+        pat_lower = pattern.lower()
+        for entry in self._fast_walk(directory, recursive):
+            if fnmatch.fnmatch(entry.name.lower(), pat_lower):
+                results.append(self._create_node(entry))
+        return results
+
+    def _native_search_by_name(self, directory: str, pattern: str, recursive: bool = True) -> Optional[List[FileNode]]:
+        """Hook for platform-specific native indexes (e.g., Everything, Spotlight, plocate)."""
+        return None
+
+    def search_by_metadata(
+        self,
+        directory: str,
+        min_size: Optional[int] = None,
+        max_size: Optional[int] = None,
+        modified_after: Optional[float] = None,
+        modified_before: Optional[float] = None
