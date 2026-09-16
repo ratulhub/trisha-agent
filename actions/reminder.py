@@ -178,3 +178,52 @@ def _schedule_windows(target_dt: datetime, task_name: str,
         '</Task>'
     )
 
+    xml_path.write_text(xml_content, encoding="utf-16")
+
+    result = subprocess.run(
+        ["schtasks", "/Create", "/TN", task_name, "/XML", str(xml_path), "/F"],
+        capture_output=True, text=True, **_CNW,
+    )
+
+    try:
+        xml_path.unlink(missing_ok=True)
+    except Exception:
+        pass
+
+    if result.returncode != 0:
+        script_path.unlink(missing_ok=True)
+        err = (result.stderr or result.stdout).strip()
+        print(f"[Reminder] ❌ schtasks: {err}")
+        return ""  
+
+    return task_name
+
+
+def _schedule_mac(target_dt: datetime, task_name: str,
+                  script_path: Path) -> str:
+    agents_dir = Path.home() / "Library" / "LaunchAgents"
+    agents_dir.mkdir(parents=True, exist_ok=True)
+
+    label     = f"com.trisha.reminder.{task_name}"
+    plist_path = agents_dir / f"{label}.plist"
+
+    plist_content = f"""<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>             <string>{label}</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>{sys.executable}</string>
+    <string>{script_path}</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Year</key>   <integer>{target_dt.year}</integer>
+    <key>Month</key>  <integer>{target_dt.month}</integer>
+    <key>Day</key>    <integer>{target_dt.day}</integer>
+    <key>Hour</key>   <integer>{target_dt.hour}</integer>
+    <key>Minute</key> <integer>{target_dt.minute}</integer>
+  </dict>
+  <key>RunAtLoad</key>         <false/>
