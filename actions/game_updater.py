@@ -547,3 +547,50 @@ def _update_steam_games(steam_path: Path, game_name: str = None) -> str:
             except Exception as e:
                 errors.append(f"{name}: {e}")
 
+    parts = []
+    if update_started:
+        names  = ", ".join(update_started[:3])
+        suffix = f" and {len(update_started) - 3} more" if len(update_started) > 3 else ""
+        parts.append(f"Update started for: {names}{suffix}.")
+    if already_running:
+        parts.append(f"Already updating: {', '.join(already_running)}.")
+    if already_updated:
+        parts.append(
+            f"{already_updated[0]} is already up to date."
+            if game_name else
+            f"{len(already_updated)} game(s) already up to date."
+        )
+    if errors:
+        parts.append(f"Errors: {'; '.join(errors)}.")
+    return " ".join(parts) if parts else "No games to update."
+
+def _install_steam_game(steam_path: Path, game_name: str = None,
+                        app_id: str = None) -> str:
+    if not _ensure_steam_running(steam_path):
+        return "Could not start Steam."
+
+    exe             = _steam_exe(steam_path)
+    installed_games = _get_steam_games(steam_path)
+
+    already = None
+    if app_id:
+        already = next((g for g in installed_games if g["id"] == str(app_id)), None)
+    elif game_name:
+        name_lower = game_name.lower()
+        already    = next((g for g in installed_games
+                           if name_lower in g["name"].lower()), None)
+    else:
+        return "Please specify a game name or AppID."
+
+    if already:
+        state = already["state"]
+        name  = already["name"]
+        if state == 4:
+            return f"'{name}' is already installed and up to date."
+        if state == 1026:
+            return f"'{name}' is currently downloading or updating."
+        if state in (6, 516):
+            _launch_steam_url(exe, f"steam://update/{already['id']}")
+            return f"'{name}' has a pending update. Update started."
+        return f"'{name}' is already installed."
+
