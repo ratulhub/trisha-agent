@@ -87,3 +87,13 @@ class TestAgentTask(unittest.TestCase):
         self.assertIn("Verified Task Report", result)
         self.assertTrue(len(controller.ctx.observations) <= 2)
 
+    def test_heuristic_planning_compound_open_app(self):
+        controller = AgentTaskController(
+            goal="Open Chrome and summarize admission details for the CSE program at Daffodil International University.",
+            language="Bangla",
+        )
+        steps = controller._heuristic_plan(controller.ctx.goal)
+        self.assertGreaterEqual(len(steps), 2)
+        # Step 0 should launch Chrome
+        self.assertEqual(steps[0].action, "open_app")
+        self.assertEqual(steps[0].arguments.get("app_name"), "chrome")
