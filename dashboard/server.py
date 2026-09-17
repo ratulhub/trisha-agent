@@ -539,3 +539,21 @@ class DashboardServer:
 <body>
 <script>
   sessionStorage.setItem('trisha_token','{tok}');
+  sessionStorage.setItem('trisha_key','{key}');
+  localStorage.setItem('trisha_device_token','{dev_tok}');
+  setTimeout(function(){{location.replace('/')}},400);
+</script>
+<p>Connecting to TRISHA…</p>
+</body></html>""")
+
+        @app.post("/api/device-login")
+        async def device_login_ep(req: Request):
+            """Return a fresh auth token for a previously paired device token."""
+            try:
+                body = await req.json()
+            except Exception:
+                return JSONResponse({"ok": False}, status_code=400)
+            dev_tok = (body.get("device_token") or "").strip()
+            if not dev_tok or dev_tok not in self._device_sessions:
+                return JSONResponse({"ok": False}, status_code=401)
+            session_key = self._device_sessions[dev_tok]["session_key"]
