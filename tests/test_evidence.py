@@ -15,3 +15,21 @@ class TestEvidence(unittest.TestCase):
         d = item.to_dict()
         self.assertEqual(d["fact"], item.fact)
 
+    def test_evidence_extraction_from_observation(self):
+        controller = AgentTaskController(goal="Test extraction")
+        step = TaskStep(
+            index=0,
+            action="web_search",
+            arguments={"url": "https://example.com/admission"},
+        )
+        obs = (
+            "Official Admission Notice:\n"
+            "• Minimum GPA 2.50 in SSC and HSC\n"
+            "• Total Credits required: 148\n"
+            "Source: https://example.com/admission"
+        )
+        controller._extract_evidence(step, obs)
+        self.assertGreaterEqual(len(controller.ctx.evidence), 2)
+        self.assertTrue(any("GPA 2.50" in e.fact for e in controller.ctx.evidence))
+        self.assertTrue(any("148" in e.fact for e in controller.ctx.evidence))
+
