@@ -446,3 +446,21 @@ class DashboardServer:
                 dead.add(ws)
         self._clients -= dead
 
+    # ── FastAPI app ───────────────────────────────────────────────────────
+
+    def _build_app(self) -> "FastAPI":
+        app = FastAPI(docs_url=None, redoc_url=None)
+
+        def _auth(req: Request) -> bool:
+            tok = req.headers.get("authorization", "").removeprefix("Bearer ").strip()
+            return bool(tok) and tok in self._tokens
+
+        # serve CryptoJS from local cache, fallback to CDN redirect
+        @app.get("/static/crypto.js")
+        async def serve_crypto():
+            if _CRYPTOJS_FILE.exists():
+                return FileResponse(str(_CRYPTOJS_FILE),
+                                    media_type="application/javascript")
+            from fastapi.responses import RedirectResponse
+            return RedirectResponse(_CRYPTOJS_CDN)
+
