@@ -40,3 +40,19 @@ class TestWebResearch(unittest.TestCase):
         """
         mock_get.return_value = mock_resp
 
+        scraped = _scrape_page_content("https://daffodilvarsity.edu.bd/fees")
+        self.assertIn("[Table Data]", scraped)
+        self.assertIn("Admission Fee | 25000 BDT", scraped)
+        self.assertIn("merit waivers", scraped)
+
+    def test_format_ddg_with_detailed_content(self):
+        results = [{
+            "title": "DIU CSE Admission",
+            "snippet": "Short summary",
+            "detailed_content": "Deep extracted table and requirement details",
+            "url": "https://daffodilvarsity.edu.bd/admission",
+        }]
+        formatted = _format_ddg("query", results)
+        self.assertIn("[Detailed Page Content]", formatted)
+        self.assertIn("Deep extracted table", formatted)
+
