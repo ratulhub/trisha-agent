@@ -33,3 +33,23 @@ class TestComputerProvider(unittest.TestCase):
         self.assertIsNotNone(provider.filesystem)
         self.assertIsNotNone(provider.capabilities)
 
+    @patch('platform.system')
+    def test_get_computer_provider_unsupported(self, mock_system):
+        mock_system.return_value = 'UnknownOS'
+        with self.assertRaises(RuntimeError):
+            get_computer_provider()
+
+    def test_actual_system_provider(self):
+        # This will test the provider on the actual system running the tests
+        provider = get_computer_provider()
+        self.assertIsNotNone(provider)
+
+        # Test basic info
+        sys_info = provider.get_system_info()
+        self.assertTrue(sys_info.os_name)
+
+        # Check basic capabilities
+        self.assertIsNotNone(provider.capabilities)
+
+if __name__ == '__main__':
+    unittest.main()
