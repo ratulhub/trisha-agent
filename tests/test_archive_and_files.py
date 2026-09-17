@@ -34,3 +34,21 @@ class TestArchiveAndFiles(unittest.TestCase):
         created = self.provider.compress_archive([self.doc1, self.sub_dir], zip_path)
         self.assertTrue(os.path.isfile(created))
 
+        # Inspect
+        items = self.provider.inspect_archive(zip_path)
+        self.assertGreater(len(items), 0)
+        names = [it["name"] for it in items]
+        self.assertTrue(any("doc1.txt" in n for n in names))
+
+        # Extract
+        extract_dir = os.path.join(self.test_dir, "extracted")
+        res_dir = self.provider.extract_archive(zip_path, extract_dir)
+        self.assertTrue(os.path.isdir(res_dir))
+        self.assertTrue(os.path.isfile(os.path.join(res_dir, "doc1.txt")))
+
+    def test_provider_file_crud(self):
+        target_file = os.path.join(self.test_dir, "new_file.txt")
+        content = "Hello Trisha File CRUD 🚀"
+        written = self.provider.write_text_file(target_file, content)
+        self.assertTrue(written)
+
