@@ -43,3 +43,27 @@ class TestAgentTask(unittest.TestCase):
         )
         self.assertTrue(has_daffodil_domain)
 
+    def test_heuristic_planning_url_detection(self):
+        controller = AgentTaskController(goal="Research https://example.com/admission for details")
+        steps = controller._heuristic_plan(controller.ctx.goal)
+        self.assertEqual(steps[0].action, "browser_control")
+        self.assertEqual(steps[0].arguments.get("url"), "https://example.com/admission")
+
+    def test_step_verification(self):
+        controller = AgentTaskController(goal="Test goal")
+        step = TaskStep(index=0, action="web_search", arguments={"query": "test"})
+        
+        # Inadequate observation
+        self.assertFalse(controller._verify_step(step, ""))
+        self.assertFalse(controller._verify_step(step, "Too short"))
+        self.assertFalse(controller._verify_step(step, "Action 'web_search' crashed: connection failed"))
+
+        # Adequate observation
+        valid_obs = (
+            "CSE Admission Requirements:\n"
+            "• Minimum GPA 2.5 in SSC and HSC\n"
+            "• Mathematics and Physics required\n"
+            "• Total credits: 148 credits"
+        )
+        self.assertTrue(controller._verify_step(step, valid_obs))
+
