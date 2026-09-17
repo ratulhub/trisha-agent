@@ -10,3 +10,24 @@ class TestWindowsFileSystemProvider(unittest.TestCase):
         # Create a temporary directory structure for testing
         self.test_dir = tempfile.mkdtemp()
 
+        # File 1: txt file with specific content
+        self.file1_path = os.path.join(self.test_dir, "test1.txt")
+        with open(self.file1_path, "w", encoding="utf-8") as f:
+            f.write("Hello World! This is a test file for search_content.")
+
+        # File 2: python file
+        self.file2_path = os.path.join(self.test_dir, "script.py")
+        with open(self.file2_path, "w", encoding="utf-8") as f:
+            f.write("print('Hello from python')")
+
+        # File 3: duplicate of File 1
+        self.file3_path = os.path.join(self.test_dir, "test1_copy.txt")
+        shutil.copy2(self.file1_path, self.file3_path)
+
+        # Subdir with a file
+        self.subdir = os.path.join(self.test_dir, "sub")
+        os.makedirs(self.subdir)
+        self.file4_path = os.path.join(self.subdir, "data.json")
+        with open(self.file4_path, "w", encoding="utf-8") as f:
+            f.write('{"key": "value"}')
+
