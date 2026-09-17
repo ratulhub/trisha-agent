@@ -596,3 +596,13 @@ class DashboardServer:
                     self._wake_callback()
             return JSONResponse({"ok": True})
 
+        @app.post("/api/wake")
+        async def wake_ep(req: Request):
+            if not _auth(req):
+                return JSONResponse({"error": "Unauthorized"}, status_code=401)
+            if self._wake_callback:
+                self._wake_callback()
+            return JSONResponse({"ok": True})
+
+        # ── Phone mic real-time audio → Gemini Live ──────────────────────────
+
