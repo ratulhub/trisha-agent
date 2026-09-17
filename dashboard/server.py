@@ -160,3 +160,23 @@ def _ensure_network_access(port: int) -> None:
                 f'netsh advfirewall firewall add rule '
                 f'name="{port_rule}" protocol=TCP dir=in '
                 f'localport={port} action=allow'
+            )
+        if need_prog:
+            bat_lines.append(
+                f'netsh advfirewall firewall add rule '
+                f'name="{prog_rule}" dir=in action=allow '
+                f'program="{py_exe}" enable=yes'
+            )
+
+        bat_body = "\r\n".join(bat_lines) + "\r\n"
+        fd, bat_path = tempfile.mkstemp(suffix=".bat", prefix="trisha_fw_")
+        try:
+            os.write(fd, bat_body.encode("mbcs"))   # Windows cmd.exe expects ANSI
+            os.close(fd)
+        except Exception:
+            try:
+                os.close(fd)
+            except Exception:
+                pass
+            return
+
