@@ -43,3 +43,21 @@ class TestTaskGraph(unittest.TestCase):
         ]
         graph = create_simple_graph("Test Sequential", steps)
 
+        # Check edges
+        self.assertEqual(len(graph.nodes), 2)
+        self.assertEqual(graph.nodes['step_1'].dependencies, ['step_0'])
+
+        # Execute
+        asyncio.run(self.executor.execute_graph(graph))
+
+        self.assertTrue(graph.is_complete())
+        self.assertEqual(graph.nodes['step_0'].status, NodeStatus.COMPLETED)
+        self.assertEqual(graph.nodes['step_1'].status, NodeStatus.COMPLETED)
+
+        # Verify persistence
+        saved_graphs = self.executor.list_saved_graphs()
+        self.assertTrue(len(saved_graphs) == 1)
+
+        loaded = self.executor.load_graph(saved_graphs[0])
+        self.assertTrue(loaded.is_complete())
+
