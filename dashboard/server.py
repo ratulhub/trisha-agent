@@ -708,3 +708,15 @@ class DashboardServer:
                 pass
             return JSONResponse({"files": files})
 
+        @app.get("/uploads/{filename}")
+        async def download_file(filename: str, token: str = ""):
+            # Auth via query param — browser <a download> can't send custom headers
+            tok = token.strip()
+            if not tok or tok not in self._tokens:
+                return JSONResponse({"error": "Unauthorized"}, status_code=401)
+            safe = re.sub(r'[/\\]', '', filename)
+            path = self._uploads_dir / safe
+            if not path.exists() or not path.is_file():
+                return JSONResponse({"error": "Not found"}, status_code=404)
+            return FileResponse(str(path), filename=safe)
+
