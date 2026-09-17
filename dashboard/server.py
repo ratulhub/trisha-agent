@@ -126,3 +126,16 @@ def _ensure_network_access(port: int) -> None:
             except Exception:
                 return False
 
+        def _network_is_public() -> bool:
+            try:
+                r = subprocess.run(
+                    ["powershell", "-NoProfile", "-NonInteractive", "-Command",
+                     "(Get-NetConnectionProfile | "
+                     "Where-Object {$_.NetworkCategory -eq 'Public'} | "
+                     "Measure-Object).Count"],
+                    capture_output=True, text=True, timeout=6,
+                )
+                return r.stdout.strip() not in ("", "0")
+            except Exception:
+                return False
+
