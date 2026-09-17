@@ -720,3 +720,21 @@ class DashboardServer:
                 return JSONResponse({"error": "Not found"}, status_code=404)
             return FileResponse(str(path), filename=safe)
 
+        @app.websocket("/ws")
+        async def ws_ep(websocket: WebSocket, token: str = ""):
+            tok = token.strip()
+            if not tok or tok not in self._tokens:
+                await websocket.close(code=4001)
+                return
+            await websocket.accept()
+            self._clients.add(websocket)
+            for entry in self._history[-50:]:
+                try:
+                    await websocket.send_json(entry)
+                except Exception:
+                    break
+            try:
+                while True:
+                    data = await websocket.receive_json()
+                    if data.get("type") == "command":
+                        enc = data.get("enc", "")
