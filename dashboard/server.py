@@ -632,3 +632,16 @@ class DashboardServer:
                     {"type": "sys", "text": "Phone microphone stopped."}
                 ))
 
+        # ── File sharing ──────────────────────────────────────────────────────
+
+        def _safe_filename(raw: str) -> str:
+            name = Path(raw).name                          # strip path components
+            name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', '_', name).strip(". ")
+            return name or "upload"
+
+        if _UPLOAD_OK:
+            @app.post("/api/upload")
+            async def upload_file(req: Request, file: UploadFile = FastAPIFile(...)):
+                if not _auth(req):
+                    return JSONResponse({"error": "Unauthorized"}, status_code=401)
+
