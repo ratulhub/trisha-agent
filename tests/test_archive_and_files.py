@@ -69,3 +69,26 @@ class TestArchiveAndFiles(unittest.TestCase):
         })
         self.assertIn("Successfully wrote", write_res)
 
+        # 2. Read file via agent
+        read_res = filesystem_agent({
+            "action": "read_file",
+            "file_path": file_path
+        })
+        self.assertIn("Agent created content", read_res)
+
+        # 3. Compress via agent
+        dest_zip = os.path.join(self.test_dir, "agent_archive.zip")
+        comp_res = filesystem_agent({
+            "action": "compress",
+            "sources": [file_path],
+            "destination": dest_zip
+        })
+        self.assertIn("Successfully created archive", comp_res)
+
+        # 4. Inspect via agent
+        inspect_res = filesystem_agent({
+            "action": "inspect_archive",
+            "archive_path": dest_zip
+        })
+        self.assertIn("agent_test.txt", inspect_res)
+
