@@ -738,3 +738,15 @@ class DashboardServer:
                     data = await websocket.receive_json()
                     if data.get("type") == "command":
                         enc = data.get("enc", "")
+                        t   = self._decrypt(tok, enc) if enc else (data.get("text") or "").strip()
+                        if t:
+                            await self._command_queue.put(t)
+                            if self._wake_callback:
+                                self._wake_callback()
+            except WebSocketDisconnect:
+                pass
+            finally:
+                self._clients.discard(websocket)
+
+        return app
+
