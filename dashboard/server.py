@@ -18,3 +18,20 @@ import string
 import time
 from pathlib import Path
 
+_DEPS_OK = False
+try:
+    from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Request
+    from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
+    import uvicorn
+    _DEPS_OK = True
+except ImportError:
+    pass
+
+# python-multipart is required for file uploads — optional dependency
+_UPLOAD_OK = False
+try:
+    from fastapi import UploadFile, File as FastAPIFile
+    _UPLOAD_OK = True
+except Exception:
+    pass
+
