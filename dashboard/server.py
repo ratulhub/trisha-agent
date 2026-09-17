@@ -410,3 +410,19 @@ class DashboardServer:
             return f"{self._ip}:{PORT + 1}"
         return f"{self._ip}:{PORT}"
 
+    def _aes_key(self, session_key: str) -> bytes:
+        if session_key not in self._aes_cache:
+            self._aes_cache[session_key] = _derive_key(session_key)
+        return self._aes_cache[session_key]
+
+    def _decrypt(self, token: str, enc_b64: str) -> str | None:
+        sk = self._token_keys.get(token)
+        if not sk:
+            return None
+        try:
+            return _decrypt_cbc(self._aes_key(sk), enc_b64)
+        except Exception:
+            return None
+
+    # ── callbacks ────────────────────────────────────────────────────────
+
