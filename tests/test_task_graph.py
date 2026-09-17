@@ -100,3 +100,16 @@ class TestTaskGraph(unittest.TestCase):
         )
         graph.add_node(node)
 
+        asyncio.run(self.executor.execute_graph(graph))
+
+        self.assertTrue(graph.is_complete())
+        self.assertEqual(graph.nodes['fail_step'].status, NodeStatus.FAILED)
+        self.assertEqual(graph.nodes['fail_step'].retry_count, 2)
+
+    def test_resume_failed_or_interrupted_graph(self):
+        graph = TaskGraph(graph_id="resume_test", goal="Test Resume")
+        # Step 1 succeeds
+        node1 = TaskNode(id="n1", type=NodeType.ACTION, action="success")
+        # Step 2 was "running" when system crashed
+        node2 = TaskNode(id="n2", type=NodeType.ACTION, action="success", dependencies=["n1"])
+
