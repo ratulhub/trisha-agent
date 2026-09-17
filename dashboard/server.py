@@ -499,3 +499,19 @@ class DashboardServer:
             return JSONResponse({"ok": False, "error": "Invalid or expired key"},
                                 status_code=401)
 
+        @app.get("/auto-login")
+        async def auto_login(key: str = ""):
+            """QR code target — validates one-time key, creates session, redirects phone."""
+            now = time.time()
+            if not key or key not in self._pending_keys or self._pending_keys[key] <= now:
+                return HTMLResponse("""<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width">
+<style>
+  body{background:#07090f;color:#dde3ed;font-family:sans-serif;
+       display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center}
+  h2{color:#f87171;margin-bottom:12px}p{color:#5e6a7e;font-size:14px}
+</style></head>
+<body><div><h2>Link Expired</h2>
+<p>Press <strong style="color:#dde3ed">Remote Control</strong> in TRISHA to get a new QR code.</p>
+</div></body></html>""")
+
