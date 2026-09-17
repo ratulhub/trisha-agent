@@ -89,3 +89,15 @@ def _decrypt_cbc(aes_key: bytes, enc_b64: str) -> str:
     unpadder = sym_pad.PKCS7(128).unpadder()
     return (unpadder.update(padded) + unpadder.finalize()).decode('utf-8')
 
+
+# ── CryptoJS (auto-download once, served locally) ─────────────────────────────
+_CRYPTOJS_CDN  = ("https://cdnjs.cloudflare.com/ajax/libs/"
+                  "crypto-js/4.2.0/crypto-js.min.js")
+_CRYPTOJS_FILE = STATIC_DIR / "crypto-js.min.js"
+
+
+def _ensure_network_access(port: int) -> None:
+    """Cross-platform, best-effort: open port in the OS firewall for LAN access.
+
+    Runs in a background thread — never blocks uvicorn startup.
+
