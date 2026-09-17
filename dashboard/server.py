@@ -270,3 +270,14 @@ def _ensure_network_access(port: int) -> None:
                 pass
         return False
 
+    try:  # ufw
+        r = subprocess.run(["ufw", "status"], capture_output=True, text=True, timeout=5)
+        if "active" in r.stdout.lower():
+            if _privileged(["ufw", "allow", f"{port}/tcp"]):
+                print(f"[Dashboard] ufw: port {port} allowed.")
+            else:
+                print(f"[Dashboard] Run manually:  sudo ufw allow {port}/tcp")
+            return
+    except FileNotFoundError:
+        pass
+
