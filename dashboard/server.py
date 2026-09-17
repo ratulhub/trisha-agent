@@ -357,3 +357,23 @@ def _local_ip() -> str:
     except Exception:
         pass
 
+    return "127.0.0.1"
+
+
+def _read(name: str) -> str:
+    return (STATIC_DIR / name).read_text(encoding="utf-8")
+
+
+# ── DashboardServer ───────────────────────────────────────────────────────────
+
+class DashboardServer:
+
+    def __init__(self):
+        self._ip                          = _local_ip()
+        self._tokens: set[str]            = set()
+        self._token_keys: dict[str, str]  = {}   # auth_token → session_key
+        self._aes_cache:  dict[str, bytes]= {}   # session_key → AES bytes
+        self._clients: set[WebSocket]     = set()
+        self._history: list[dict]         = []
+        self._command_queue               = asyncio.Queue()
+        self._wake_callback               = None
