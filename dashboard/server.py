@@ -101,3 +101,28 @@ def _ensure_network_access(port: int) -> None:
 
     Runs in a background thread — never blocks uvicorn startup.
 
+    Windows : writes a .bat file, runs it elevated via Windows ShellExecuteW
+              (native UAC dialog, guaranteed to appear). One-time setup.
+    macOS   : osascript admin dialog if the Application Firewall is on.
+    Linux   : pkexec GUI → sudo -n → prints manual command as fallback.
+    """
+    import sys, subprocess, os, tempfile, threading
+
+    # ── Windows ──────────────────────────────────────────────────────────────
+    if sys.platform == "win32":
+        import ctypes, time
+
+        port_rule = f"TRISHA Dashboard Port {port}"
+        prog_rule  = "TRISHA Dashboard Python"
+        py_exe     = sys.executable
+
+        def _netsh_rule_exists(name: str) -> bool:
+            try:
+                r = subprocess.run(
+                    ["netsh", "advfirewall", "firewall", "show", "rule", f"name={name}"],
+                    capture_output=True, text=True, timeout=5,
+                )
+                return r.returncode == 0 and "No rules match" not in r.stdout
+            except Exception:
+                return False
+
