@@ -97,3 +97,24 @@ class TestAgentTask(unittest.TestCase):
         # Step 0 should launch Chrome
         self.assertEqual(steps[0].action, "open_app")
         self.assertEqual(steps[0].arguments.get("app_name"), "chrome")
+        # Step 1 or 2 should research the target domain
+        has_domain_step = any(
+            "daffodilvarsity.edu.bd" in str(s.arguments)
+            for s in steps[1:]
+        )
+        self.assertTrue(has_domain_step)
+
+    def test_open_app_step_verification(self):
+        controller = AgentTaskController(goal="Test goal")
+        step = TaskStep(index=0, action="open_app", arguments={"app_name": "chrome"})
+        # Concise success message should pass verification for open_app
+        self.assertTrue(controller._verify_step(step, "Opened Chrome."))
+        self.assertFalse(controller._verify_step(step, "Failed to open application: not found"))
+
+    def test_public_entry_point_empty_goal(self):
+        res = agent_task(parameters={"goal": ""})
+        self.assertIn("Please specify a goal", res)
+
+
+if __name__ == "__main__":
+    unittest.main()
