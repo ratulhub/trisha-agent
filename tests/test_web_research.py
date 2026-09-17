@@ -56,3 +56,19 @@ class TestWebResearch(unittest.TestCase):
         self.assertIn("[Detailed Page Content]", formatted)
         self.assertIn("Deep extracted table", formatted)
 
+    @patch("actions.web_search._gemini_search")
+    def test_domain_query_rewriting(self, mock_gemini):
+        mock_gemini.return_value = "Mocked grounded answer"
+        _search("CSE requirements", domain="daffodilvarsity.edu.bd")
+        # Ensure site: was prepended to the query
+        mock_gemini.assert_called_with("site:daffodilvarsity.edu.bd CSE requirements")
+
+    @patch("actions.web_search._search")
+    def test_web_search_entry_point(self, mock_s):
+        mock_s.return_value = "Search result string"
+        res = web_search(parameters={"query": "test query", "domain": "example.edu"})
+        self.assertEqual(res, "Search result string")
+
+
+if __name__ == "__main__":
+    unittest.main()
