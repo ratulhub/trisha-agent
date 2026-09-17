@@ -29,3 +29,21 @@ class GreetingHelper:
         self.greeted = True
         return greeting
 
+
+class TestGreetingProtocol(unittest.TestCase):
+    def test_prompt_txt_contains_greeting_protocol(self):
+        prompt_path = Path(__file__).resolve().parent.parent / "core" / "prompt.txt"
+        self.assertTrue(prompt_path.exists())
+        content = prompt_path.read_text(encoding="utf-8")
+        self.assertIn("CULTURAL GREETING PROTOCOL", content)
+        self.assertIn("Assalamu Alaikum", content)
+        self.assertIn("আসসালামু আলাইকুম", content)
+        self.assertIn("Hello dear, Ratul", content)
+        self.assertIn("Anti-Repetition Rule", content)
+
+    def test_prompt_txt_contains_anti_laziness_mandate(self):
+        prompt_path = Path(__file__).resolve().parent.parent / "core" / "prompt.txt"
+        content = prompt_path.read_text(encoding="utf-8")
+        self.assertIn("ANTI-LAZINESS & FULL TASK COMPLETION MANDATE", content)
+        self.assertIn("আমি বের করে দিচ্ছি", content)
+
