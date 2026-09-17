@@ -52,3 +52,20 @@ class TestArchiveAndFiles(unittest.TestCase):
         written = self.provider.write_text_file(target_file, content)
         self.assertTrue(written)
 
+        read_content = self.provider.read_text_file(target_file)
+        self.assertEqual(read_content, content)
+
+        deleted = self.provider.delete_path(target_file)
+        self.assertTrue(deleted)
+        self.assertFalse(os.path.exists(target_file))
+
+    def test_filesystem_agent_tool_actions(self):
+        # 1. Write file via agent
+        file_path = os.path.join(self.test_dir, "agent_test.txt")
+        write_res = filesystem_agent({
+            "action": "write_file",
+            "file_path": file_path,
+            "content": "Agent created content"
+        })
+        self.assertIn("Successfully wrote", write_res)
+
