@@ -29,3 +29,23 @@ class TestTerminalAgent(unittest.TestCase):
         cd_res = terminal_agent({"action": "set_cwd", "directory": target})
         self.assertIn(target, cd_res)
 
+        # Restore original cwd
+        workspace = str(Path(__file__).resolve().parent.parent)
+        terminal_agent({"action": "set_cwd", "directory": workspace})
+
+    def test_list_and_find_processes(self):
+        ps_res = terminal_agent({"action": "list_processes"})
+        self.assertIn("processes", ps_res.lower())
+        self.assertIn("PID:", ps_res)
+
+        find_res = terminal_agent({"action": "find_process", "query": "python"})
+        self.assertIn("python", find_res.lower())
+
+    def test_network_info(self):
+        net_res = terminal_agent({"action": "network_info"})
+        self.assertIn("Network Interfaces", net_res)
+        self.assertIn("Listening Ports", net_res)
+
+
+if __name__ == "__main__":
+    unittest.main()
