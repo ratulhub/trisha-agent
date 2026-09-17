@@ -31,3 +31,15 @@ class TestAgentTask(unittest.TestCase):
         self.assertEqual(controller.ctx.current_step_index, 0)
         self.assertEqual(controller.ctx.max_steps, 6)
 
+    def test_heuristic_planning_domain_detection(self):
+        controller = AgentTaskController(goal="Check Daffodil university CSE admission requirements")
+        steps = controller._heuristic_plan(controller.ctx.goal)
+        self.assertGreater(len(steps), 0)
+        # Check domain parameter is passed to web_search or browser_control
+        has_daffodil_domain = any(
+            s.arguments.get("domain") == "daffodilvarsity.edu.bd" or
+            "daffodilvarsity.edu.bd" in s.arguments.get("url", "")
+            for s in steps
+        )
+        self.assertTrue(has_daffodil_domain)
+
