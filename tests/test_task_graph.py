@@ -113,3 +113,25 @@ class TestTaskGraph(unittest.TestCase):
         # Step 2 was "running" when system crashed
         node2 = TaskNode(id="n2", type=NodeType.ACTION, action="success", dependencies=["n1"])
 
+        graph.add_node(node1)
+        graph.add_node(node2)
+
+        # Simulate partial execution and crash
+        node1.status = NodeStatus.COMPLETED
+        node2.status = NodeStatus.RUNNING
+        self.executor.save_graph(graph)
+
+        # Resume
+        resumed_graph = self.executor.resume_graph("resume_test")
+        self.assertIsNotNone(resumed_graph)
+        self.assertEqual(resumed_graph.nodes['n2'].status, NodeStatus.PENDING)  # Reset to pending
+
+        # Finish execution
+        asyncio.run(self.executor.execute_graph(resumed_graph))
+
+        self.assertTrue(resumed_graph.is_complete())
+        self.assertEqual(resumed_graph.nodes['n1'].status, NodeStatus.COMPLETED)
+        self.assertEqual(resumed_graph.nodes['n2'].status, NodeStatus.COMPLETED)
+
+if __name__ == '__main__':
+    unittest.main()
