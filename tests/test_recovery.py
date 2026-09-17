@@ -26,3 +26,25 @@ class TestRecovery(unittest.TestCase):
             rationale="Crawl site",
         )
 
+        # Execute recovery
+        recovered = controller._recover_step(step)
+        self.assertTrue(recovered)
+        self.assertIn("GPA 2.50", step.observation)
+        self.assertEqual(step.retries, 1)
+
+    def test_max_retries_budget(self):
+        controller = AgentTaskController(goal="Test retry limit")
+        step = TaskStep(
+            index=0,
+            action="web_search",
+            arguments={"query": "non-existent-keyword-xyz-999"},
+        )
+        step.retries = 2  # Already reached max_retries_per_step (default 2)
+
+        recovered = controller._recover_step(step)
+        self.assertFalse(recovered)
+        self.assertGreater(step.retries, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
