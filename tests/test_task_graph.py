@@ -80,3 +80,23 @@ class TestTaskGraph(unittest.TestCase):
         self.assertIn('group_0_step_0', graph.nodes['group_1_step_0'].dependencies)
         self.assertIn('group_0_step_1', graph.nodes['group_1_step_0'].dependencies)
 
+        # Execute (should take ~0.5 seconds because first group runs parallel)
+        import time
+        start_time = time.time()
+        asyncio.run(self.executor.execute_graph(graph))
+        duration = time.time() - start_time
+
+        self.assertTrue(graph.is_complete())
+        self.assertLess(duration, 0.9)  # Proves parallel execution (2 * 0.5 would be > 1.0)
+
+    def test_retry_on_failure(self):
+        graph = TaskGraph(graph_id="retry_test", goal="Test Retry")
+        node = TaskNode(
+            id="fail_step",
+            type=NodeType.ACTION,
+            action="fail",
+            parameters={"value": "test"},
+            max_retries=2
+        )
+        graph.add_node(node)
+
