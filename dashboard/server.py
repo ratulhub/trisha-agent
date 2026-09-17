@@ -377,3 +377,21 @@ class DashboardServer:
         self._history: list[dict]         = []
         self._command_queue               = asyncio.Queue()
         self._wake_callback               = None
+        self._connect_callback            = None
+        self._pending_keys: dict[str, float] = {}
+        self._device_sessions: dict[str, dict] = {}  # device_token → {session_key}
+        self._phone_audio_queue: asyncio.Queue    = asyncio.Queue(maxsize=200)
+        self._uploads_dir                 = UPLOADS_DIR
+        self._login_html                  = _read("login.html")
+        self._app_html                    = _read("app.html")
+        self.app                          = self._build_app()
+
+    # ── one-time key management ───────────────────────────────────────────
+
+    def new_key(self, expiry_secs: int = 600) -> str:
+        now = time.time()
+        self._pending_keys = {k: v for k, v in self._pending_keys.items() if v > now}
+        key = ''.join(secrets.choice(_KEY_CHARS) for _ in range(6))
+        self._pending_keys[key] = now + expiry_secs
+        return key
+
