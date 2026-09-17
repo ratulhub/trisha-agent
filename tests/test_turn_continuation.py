@@ -41,3 +41,25 @@ class TestTurnContinuation(unittest.TestCase):
         self.assertIn("Verified Task Report", final_answer)
         self.assertIn("https://daffodilvarsity.edu.bd/admission", final_answer)
 
+    @patch("actions.agent_task.AgentTaskController._execute_step")
+    def test_no_empty_promise_output(self, mock_exec):
+        """
+        Verifies that the final output never contains empty promises
+        like 'আমি বের করে দিচ্ছি' without actual information.
+        """
+        mock_exec.return_value = (
+            "CSE Admission Requirements:\n"
+            "• GPA 2.50 in SSC and HSC\n"
+            "• Physics and Mathematics mandatory\n"
+            "Source: https://daffodilvarsity.edu.bd"
+        )
+        controller = AgentTaskController(goal="Find CSE admission info")
+        result = controller.run()
+
+        self.assertNotIn("আমি বের করে দিচ্ছি", result)
+        self.assertNotIn("Let me check that for you", result)
+        self.assertIn("GPA 2.50", result)
+
+
+if __name__ == "__main__":
+    unittest.main()
