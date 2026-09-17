@@ -29,3 +29,31 @@ class TestWindowsWindowManager(unittest.TestCase):
             self.assertTrue(bool(active.id))
             self.assertTrue(active.is_active)
 
+    def test_get_screens(self):
+        screens = self.wm.get_screens()
+        self.assertIsInstance(screens, list)
+        self.assertGreater(len(screens), 0)
+        first_screen = screens[0]
+        self.assertIsInstance(first_screen, Screen)
+        self.assertGreater(first_screen.width, 0)
+        self.assertGreater(first_screen.height, 0)
+
+
+class TestWindowsUIAutomation(unittest.TestCase):
+    def setUp(self):
+        if platform.system() != "Windows":
+            self.skipTest("Requires Windows")
+        self.ui = WindowsUIAutomation()
+
+    def test_clipboard_roundtrip(self):
+        original = self.ui.get_clipboard()
+        test_payload = "Trisha Universal Agent - Automated Test Payload 🚀 12345"
+        try:
+            success = self.ui.set_clipboard(test_payload)
+            self.assertTrue(success, "set_clipboard should return True on success")
+            retrieved = self.ui.get_clipboard()
+            self.assertEqual(retrieved, test_payload)
+        finally:
+            if original:
+                self.ui.set_clipboard(original)
+
