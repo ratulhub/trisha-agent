@@ -46,3 +46,20 @@ class TestBrowserResearch(unittest.TestCase):
         cleaned = _clean_html_to_sections(SAMPLE_HTML, query="CSE admission requirements tuition")
         # Ensure title extracted
         self.assertIn("Title: Daffodil International University", cleaned)
+        # Ensure script and footer stripped
+        self.assertNotIn("tracking script", cleaned)
+        self.assertNotIn("Copyright 2026", cleaned)
+        # Ensure structured tables extracted
+        self.assertIn("--- Structured Tables ---", cleaned)
+        self.assertIn("B.Sc. in CSE (Day) | 148 | 8,50,000 BDT", cleaned)
+        # Ensure key sections extracted
+        self.assertIn("Admission Requirements", cleaned)
+        self.assertIn("Tuition Fees & Waiver", cleaned)
+
+    def test_extract_info_page_with_direct_html(self):
+        info = extract_info_page(query="tuition fee", html=SAMPLE_HTML)
+        self.assertIn("Structured Tables", info)
+        self.assertIn("8,50,000 BDT", info)
+
+    @patch("actions.browser_control._fetch_page_text")
+    def test_research_site_crawl_bounded_depth(self, mock_fetch):
