@@ -63,3 +63,25 @@ class TestWindowsFileSystemProvider(unittest.TestCase):
         duplicates = self.provider.find_duplicates(self.test_dir)
         self.assertEqual(len(duplicates), 1)
 
+        group = duplicates[0]
+        self.assertEqual(len(group), 2)
+        names = [r.name for r in group]
+        self.assertIn("test1.txt", names)
+        self.assertIn("test1_copy.txt", names)
+
+    def test_search_by_metadata(self):
+        # All files should be small
+        results = self.provider.search_by_metadata(self.test_dir, max_size=1024)
+        self.assertEqual(len(results), 4)
+
+    def test_search_everything(self):
+        output = filesystem_agent({
+            "action": "search_everything",
+            "text_query": "script",
+            "directory": self.test_dir
+        })
+        self.assertIn("Global Search Results", output)
+        self.assertIn("script.py", output)
+
+if __name__ == '__main__':
+    unittest.main()
