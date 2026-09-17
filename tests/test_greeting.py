@@ -47,3 +47,26 @@ class TestGreetingProtocol(unittest.TestCase):
         self.assertIn("ANTI-LAZINESS & FULL TASK COMPLETION MANDATE", content)
         self.assertIn("আমি বের করে দিচ্ছি", content)
 
+    def test_greeting_selection_bangla(self):
+        helper = GreetingHelper(user_name="Ratul")
+        greeting = helper.select_greeting("ড্যাফোডিল ইউনিভার্সিটির সিএসই ভর্তি তথ্য বলুন")
+        self.assertEqual(greeting, "আসসালামু আলাইকুম")
+
+    def test_greeting_selection_english(self):
+        helper = GreetingHelper(user_name="Ratul")
+        greeting = helper.select_greeting("Can you check Daffodil University admission?")
+        self.assertEqual(greeting, "Hello dear, Ratul")
+
+    def test_greeting_no_repetition_in_session(self):
+        helper = GreetingHelper(user_name="Ratul")
+        # First turn: greets
+        g1 = helper.select_greeting("Hello Trisha")
+        self.assertEqual(g1, "Hello dear, Ratul")
+
+        # Second turn: should NOT repeat greeting
+        g2 = helper.select_greeting("What is the tuition fee?")
+        self.assertEqual(g2, "")
+
+
+if __name__ == "__main__":
+    unittest.main()
