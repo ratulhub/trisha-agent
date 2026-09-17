@@ -666,3 +666,23 @@ class DashboardServer:
                                 fout.close()
                                 dest.unlink(missing_ok=True)
                                 return JSONResponse(
+                                    {"error": f"File too large (max {MAX_UPLOAD_MB} MB)"},
+                                    status_code=413,
+                                )
+                            fout.write(chunk)
+                except Exception as exc:
+                    try:
+                        dest.unlink(missing_ok=True)
+                    except Exception:
+                        pass
+                    return JSONResponse({"error": str(exc)}, status_code=500)
+
+                asyncio.create_task(self.broadcast({
+                    "type": "file_received",
+                    "name": dest.name,
+                    "size": size,
+                    "saved_to": str(self._uploads_dir),
+                }))
+                return JSONResponse({"ok": True, "name": dest.name, "size": size})
+        else:
+            @app.post("/api/upload")
