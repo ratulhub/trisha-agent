@@ -28,3 +28,21 @@ SAMPLE_HTML = """
         <h2>Tuition Fees & Waiver</h2>
         <p>Total cost for B.Sc. in CSE (148 credits) is approximately 8,50,000 BDT. Up to 100% scholarship is offered based on SSC/HSC results.</p>
         
+        <table border="1">
+            <tr><th>Program</th><th>Total Credits</th><th>Total Cost</th></tr>
+            <tr><td>B.Sc. in CSE (Day)</td><td>148</td><td>8,50,000 BDT</td></tr>
+            <tr><td>B.Sc. in Software Engineering</td><td>145</td><td>7,90,000 BDT</td></tr>
+        </table>
+    </main>
+    <footer><p>Copyright 2026 Daffodil International University</p></footer>
+    <script>console.log("tracking script");</script>
+</body>
+</html>
+"""
+
+
+class TestBrowserResearch(unittest.TestCase):
+    def test_clean_html_to_sections(self):
+        cleaned = _clean_html_to_sections(SAMPLE_HTML, query="CSE admission requirements tuition")
+        # Ensure title extracted
+        self.assertIn("Title: Daffodil International University", cleaned)
