@@ -306,3 +306,16 @@ def _ensure_network_access(port: int) -> None:
     except FileNotFoundError:
         pass  # no iptables means firewall is probably off — nothing to do
 
+
+def _ensure_crypto_js() -> None:
+    if _CRYPTOJS_FILE.exists():
+        return
+    try:
+        import urllib.request
+        print("[Dashboard] Downloading CryptoJS (one-time setup)…")
+        urllib.request.urlretrieve(_CRYPTOJS_CDN, str(_CRYPTOJS_FILE))
+        print("[Dashboard] CryptoJS cached — will serve locally from now on.")
+    except Exception as e:
+        print(f"[Dashboard] CryptoJS download failed: {e}")
+        print(f"[Dashboard] Encryption will fall back to CDN load on client.")
+
