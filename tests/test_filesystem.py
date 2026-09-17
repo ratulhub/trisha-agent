@@ -31,3 +31,16 @@ class TestWindowsFileSystemProvider(unittest.TestCase):
         with open(self.file4_path, "w", encoding="utf-8") as f:
             f.write('{"key": "value"}')
 
+        self.provider = WindowsFileSystemProvider()
+
+    def tearDown(self):
+        shutil.rmtree(self.test_dir)
+
+    def test_search_by_name(self):
+        # Search for .txt files
+        results = self.provider.search_by_name(self.test_dir, "*.txt")
+        self.assertEqual(len(results), 2)
+        names = [r.name for r in results]
+        self.assertIn("test1.txt", names)
+        self.assertIn("test1_copy.txt", names)
+
