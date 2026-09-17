@@ -772,3 +772,23 @@ class DashboardServer:
             print("[Dashboard] Run:  pip install fastapi 'uvicorn[standard]' cryptography")
             return
 
+        # Firewall setup runs in a thread — uvicorn starts immediately,
+        # no waiting for UAC dialogs or subprocess timeouts.
+        asyncio.get_event_loop().run_in_executor(None, _ensure_network_access, PORT)
+
+        use_ssl  = self._ssl_enabled()
+        ssl_key  = BASE_DIR / "config" / "certs" / "trisha.key"
+        ssl_cert = BASE_DIR / "config" / "certs" / "trisha.crt"
+
+        if use_ssl:
+            asyncio.create_task(self._serve_alias())
+
+        cfg = uvicorn.Config(
+            self.app, host="0.0.0.0", port=PORT, log_level="warning",
+            **({"ssl_keyfile": str(ssl_key), "ssl_certfile": str(ssl_cert)} if use_ssl else {}),
+        )
+
+        proto = "https" if use_ssl else "http"
+        print(f"[Dashboard] {proto}://{self._ip}:{PORT}")
+        print("[Dashboard] Press 'Remote Control' in TRISHA UI to get the QR code.")
+        await uvicorn.Server(cfg).serve()
