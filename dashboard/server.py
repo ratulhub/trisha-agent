@@ -515,3 +515,27 @@ class DashboardServer:
 <p>Press <strong style="color:#dde3ed">Remote Control</strong> in TRISHA to get a new QR code.</p>
 </div></body></html>""")
 
+            del self._pending_keys[key]
+            tok     = secrets.token_urlsafe(32)
+            dev_tok = secrets.token_urlsafe(32)
+            self._tokens.add(tok)
+            self._token_keys[tok] = key
+            self._aes_key(key)
+            self._device_sessions[dev_tok] = {"session_key": key}
+
+            if self._connect_callback:
+                self._connect_callback()
+            asyncio.create_task(self.broadcast(
+                {"type": "sys", "text": "Remote connection established via QR code."}
+            ))
+
+            return HTMLResponse(f"""<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width">
+<style>
+  body{{background:#07090f;color:#dde3ed;font-family:sans-serif;
+       display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center}}
+  p{{color:#5e6a7e;font-size:14px}}
+</style></head>
+<body>
+<script>
+  sessionStorage.setItem('trisha_token','{tok}');
