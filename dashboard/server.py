@@ -340,3 +340,20 @@ def _local_ip() -> str:
         except Exception:
             pass
 
+    # Method 2: hostname resolution (works offline on most systems)
+    try:
+        ip = socket.gethostbyname(socket.gethostname())
+        if not ip.startswith("127."):
+            return ip
+    except Exception:
+        pass
+
+    # Method 3: enumerate all interfaces (fully offline, no external deps)
+    try:
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            ip = info[4][0]
+            if not ip.startswith("127.") and not ip.startswith("169.254."):
+                return ip
+    except Exception:
+        pass
+
