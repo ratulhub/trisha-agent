@@ -152,3 +152,18 @@
     <button class="btn btn-send" onclick="doSend()">SEND</button>
   </footer>
 
+  <script>
+    // ── Auth — bearer token ───────────────────────────────────────────────────
+    const _authToken  = sessionStorage.getItem('trisha_token');
+    const _sessionKey = sessionStorage.getItem('trisha_key');
+
+    if (!_authToken) {
+      location.replace('/login');
+    }
+
+    function _authHeader() { return { 'Authorization': `Bearer ${_authToken}` }; }
+    function _authFetch(url, opts = {}) {
+      opts.headers = Object.assign({}, opts.headers, _authHeader());
+      return fetch(url, opts);
+    }
+
