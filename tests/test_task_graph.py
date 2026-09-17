@@ -26,3 +26,20 @@ class DummyHandlers:
 
 
 class TestTaskGraph(unittest.TestCase):
+    def setUp(self):
+        self.test_dir = tempfile.mkdtemp()
+        self.executor = TaskGraphExecutor(persistence_dir=Path(self.test_dir))
+        self.executor.register_handler('success', DummyHandlers.success_action)
+        self.executor.register_handler('fail', DummyHandlers.fail_action)
+        self.executor.register_handler('slow', DummyHandlers.slow_action)
+
+    def tearDown(self):
+        shutil.rmtree(self.test_dir)
+
+    def test_simple_sequential_graph(self):
+        steps = [
+            {'action': 'success', 'parameters': {'value': '1'}},
+            {'action': 'success', 'parameters': {'value': '2'}}
+        ]
+        graph = create_simple_graph("Test Sequential", steps)
+
