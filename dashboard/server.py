@@ -750,3 +750,25 @@ class DashboardServer:
 
         return app
 
+    # ── serve ─────────────────────────────────────────────────────────────
+
+    async def _serve_alias(self) -> None:
+        """Second HTTPS server on PORT+1 sharing the same app and in-memory state.
+        Chrome HTTPS-upgrades any bare IP:PORT the user types, so this port also needs TLS.
+        User types IP:8001 → Chrome tries https → self-signed cert warning → accept once → done."""
+        ssl_key  = BASE_DIR / "config" / "certs" / "trisha.key"
+        ssl_cert = BASE_DIR / "config" / "certs" / "trisha.crt"
+        asyncio.get_event_loop().run_in_executor(None, _ensure_network_access, PORT + 1)
+        cfg = uvicorn.Config(
+            self.app, host="0.0.0.0", port=PORT + 1, log_level="warning",
+            ssl_keyfile=str(ssl_key), ssl_certfile=str(ssl_cert),
+        )
+        print(f"[Dashboard] Manual entry:  {self._ip}:{PORT + 1}  (type in browser, accept cert once)")
+        await uvicorn.Server(cfg).serve()
+
+    async def serve(self) -> None:
+        if not _DEPS_OK:
+            print("[Dashboard] fastapi/uvicorn not installed — dashboard disabled.")
+            print("[Dashboard] Run:  pip install fastapi 'uvicorn[standard]' cryptography")
+            return
+
