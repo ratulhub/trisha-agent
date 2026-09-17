@@ -645,3 +645,24 @@ class DashboardServer:
                 if not _auth(req):
                     return JSONResponse({"error": "Unauthorized"}, status_code=401)
 
+                safe = _safe_filename(file.filename or "upload")
+                dest = self._uploads_dir / safe
+                stem, suffix = Path(safe).stem, Path(safe).suffix
+                counter = 1
+                while dest.exists():
+                    dest = self._uploads_dir / f"{stem}_{counter}{suffix}"
+                    counter += 1
+
+                size = 0
+                max_bytes = MAX_UPLOAD_MB * 1024 * 1024
+                try:
+                    with open(dest, "wb") as fout:
+                        while True:
+                            chunk = await file.read(65536)
+                            if not chunk:
+                                break
+                            size += len(chunk)
+                            if size > max_bytes:
+                                fout.close()
+                                dest.unlink(missing_ok=True)
+                                return JSONResponse(
