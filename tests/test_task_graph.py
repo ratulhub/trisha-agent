@@ -61,3 +61,22 @@ class TestTaskGraph(unittest.TestCase):
         loaded = self.executor.load_graph(saved_graphs[0])
         self.assertTrue(loaded.is_complete())
 
+    def test_parallel_graph_execution(self):
+        # Group 0: Two steps run in parallel
+        # Group 1: One step runs after group 0 finishes
+        steps = [
+            [
+                {'action': 'slow', 'parameters': {}},
+                {'action': 'slow', 'parameters': {}}
+            ],
+            [
+                {'action': 'success', 'parameters': {'value': 'final'}}
+            ]
+        ]
+        graph = create_parallel_graph("Test Parallel", steps)
+
+        self.assertEqual(len(graph.nodes), 3)
+        # Check dependencies for group 1 step
+        self.assertIn('group_0_step_0', graph.nodes['group_1_step_0'].dependencies)
+        self.assertIn('group_0_step_1', graph.nodes['group_1_step_0'].dependencies)
+
