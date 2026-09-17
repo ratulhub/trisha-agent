@@ -33,3 +33,27 @@ class TestEvidence(unittest.TestCase):
         self.assertTrue(any("GPA 2.50" in e.fact for e in controller.ctx.evidence))
         self.assertTrue(any("148" in e.fact for e in controller.ctx.evidence))
 
+    def test_evidence_synthesis_ordering_and_sources(self):
+        controller = AgentTaskController(goal="Admission summary")
+        controller.ctx.evidence.append(EvidenceItem(
+            fact="• Requirement: GPA 2.50 in SSC & HSC",
+            source="https://example.com/page1",
+        ))
+        controller.ctx.evidence.append(EvidenceItem(
+            fact="• Cost: 8,50,000 BDT",
+            source="https://example.com/page2",
+        ))
+        controller.ctx.observations = [
+            "Requirement: GPA 2.50 https://example.com/page1",
+            "Cost: 8,50,000 BDT https://example.com/page2",
+        ]
+
+        synthesized = controller._synthesize_result()
+        self.assertIn("GPA 2.50", synthesized)
+        self.assertIn("8,50,000 BDT", synthesized)
+        self.assertIn("https://example.com/page1", synthesized)
+        self.assertIn("https://example.com/page2", synthesized)
+
+
+if __name__ == "__main__":
+    unittest.main()
