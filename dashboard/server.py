@@ -606,3 +606,29 @@ class DashboardServer:
 
         # ── Phone mic real-time audio → Gemini Live ──────────────────────────
 
+        @app.websocket("/ws/phone-audio")
+        async def phone_audio_ws(websocket: WebSocket, token: str = ""):
+            tok = token.strip()
+            if not tok or tok not in self._tokens:
+                await websocket.close(code=4001)
+                return
+            await websocket.accept()
+            asyncio.create_task(self.broadcast(
+                {"type": "sys", "text": "Phone microphone live."}
+            ))
+            try:
+                while True:
+                    data = await websocket.receive_bytes()
+                    try:
+                        self._phone_audio_queue.put_nowait(
+                            {"data": data, "mime_type": "audio/pcm"}
+                        )
+                    except asyncio.QueueFull:
+                        pass  # drop frame rather than block
+            except WebSocketDisconnect:
+                pass
+            finally:
+                asyncio.create_task(self.broadcast(
+                    {"type": "sys", "text": "Phone microphone stopped."}
+                ))
+
