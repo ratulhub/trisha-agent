@@ -67,3 +67,23 @@ class TestAgentTask(unittest.TestCase):
         )
         self.assertTrue(controller._verify_step(step, valid_obs))
 
+    @patch("actions.agent_task._get_api_key", return_value="")
+    @patch("actions.agent_task.AgentTaskController._execute_step")
+    def test_bounded_execution_and_step_limit(self, mock_exec, mock_key):
+        mock_exec.return_value = (
+            "Observation details:\n"
+            "• Admission fee is 25000 BDT\n"
+            "• Tuition per credit is 3500 BDT\n"
+            "Source: https://example.com"
+        )
+        player = MagicMock()
+        controller = AgentTaskController(
+            goal="Find CSE tuition fee",
+            max_steps=2,
+            player=player,
+        )
+        result = controller.run()
+        self.assertEqual(controller.ctx.state, TaskStateEnum.COMPLETED)
+        self.assertIn("Verified Task Report", result)
+        self.assertTrue(len(controller.ctx.observations) <= 2)
+
