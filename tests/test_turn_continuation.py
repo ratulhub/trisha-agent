@@ -8,3 +8,23 @@ from actions.agent_task import (
     StepStatusEnum,
 )
 
+
+class TestTurnContinuation(unittest.TestCase):
+    @patch("actions.agent_task.AgentTaskController._execute_step")
+    def test_multi_step_synchronous_completion(self, mock_exec):
+        """
+        Verifies that agent_task runs all planned steps to completion
+        within a single tool call invocation without yielding or aborting turns.
+        """
+        step_outputs = [
+            "Step 1: Found official admission link https://daffodilvarsity.edu.bd/admission",
+            "Step 2: Found CSE requirement: Minimum GPA 2.50 in SSC and HSC",
+            "Step 3: Found tuition fee: Total 8,50,000 BDT for 148 credits",
+        ]
+        mock_exec.side_effect = step_outputs
+
+        controller = AgentTaskController(
+            goal="Daffodil University CSE admission requirements and tuition fee",
+            max_steps=5,
+        )
+
