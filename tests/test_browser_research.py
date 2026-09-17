@@ -63,3 +63,22 @@ class TestBrowserResearch(unittest.TestCase):
 
     @patch("actions.browser_control._fetch_page_text")
     def test_research_site_crawl_bounded_depth(self, mock_fetch):
+        # Homepage with links
+        home_html = """
+        <html><body>
+            <a href="/admission">Admission & Requirements</a>
+            <a href="/cse-tuition">CSE Tuition Fees</a>
+            <a href="/unrelated">Unrelated Page</a>
+        </body></html>
+        """
+        detail_html = """
+        <html><body>
+            <h2>Admission Details</h2>
+            <p>Requirements: GPA 2.5 in SSC and HSC with Math.</p>
+        </body></html>
+        """
+        def fake_fetch(url, timeout=10):
+            if "admission" in url or "tuition" in url:
+                return url, detail_html
+            return url, home_html
+
