@@ -210,3 +210,24 @@ def _ensure_network_access(port: int) -> None:
                 0,          # SW_HIDE (run without a visible cmd window)
             )
             if int(ret) > 32:
+                # ShellExecuteW returns immediately; bat finishes in ~1 second.
+                # Sleep briefly so the rules are in place before the first retry.
+                time.sleep(2)
+                print(f"[Dashboard] Network setup complete — port {port} is open.")
+                print("[Dashboard] Refresh your phone browser to connect.")
+            else:
+                print("[Dashboard] Setup was not allowed.")
+                print("[Dashboard] Phone connections may fail until TRISHA is run as Administrator.")
+        except Exception as e:
+            print(f"[Dashboard] Firewall setup error: {e}")
+        finally:
+            # Cleanup after the bat has had time to run
+            def _cleanup(path: str) -> None:
+                time.sleep(5)
+                try:
+                    os.unlink(path)
+                except Exception:
+                    pass
+            threading.Thread(target=_cleanup, args=(bat_path,), daemon=True).start()
+        return
+
