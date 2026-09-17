@@ -35,3 +35,23 @@ try:
 except Exception:
     pass
 
+BASE_DIR    = Path(__file__).resolve().parent.parent
+STATIC_DIR  = Path(__file__).parent / "static"
+PORT        = 8000
+MAX_UPLOAD_MB = 500
+
+
+def _make_uploads_dir() -> Path:
+    """Return (and create) the cross-platform uploads folder."""
+    for candidate in [
+        Path.home() / "Downloads" / "TRISHA Uploads",
+        Path.home() / "Documents" / "TRISHA Uploads",
+        BASE_DIR / "uploads",
+    ]:
+        try:
+            candidate.mkdir(parents=True, exist_ok=True)
+            return candidate
+        except Exception:
+            pass
+    return BASE_DIR / "uploads"
+
