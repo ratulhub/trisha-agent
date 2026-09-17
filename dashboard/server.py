@@ -231,3 +231,20 @@ def _ensure_network_access(port: int) -> None:
             threading.Thread(target=_cleanup, args=(bat_path,), daemon=True).start()
         return
 
+    # ── macOS ─────────────────────────────────────────────────────────────────
+    if sys.platform == "darwin":
+        fw_ctl = "/usr/libexec/ApplicationFirewall/socketfilterfw"
+        try:
+            r = subprocess.run(
+                [fw_ctl, "--getglobalstate"], capture_output=True, text=True, timeout=5,
+            )
+            if "disabled" in r.stdout.lower():
+                return  # firewall off — nothing to do
+
+            py = sys.executable
+            listed = subprocess.run(
+                [fw_ctl, "--listapps"], capture_output=True, text=True, timeout=5,
+            )
+            if py in listed.stdout:
+                return  # already allowed
+
