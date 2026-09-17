@@ -195,3 +195,18 @@ def _ensure_network_access(port: int) -> None:
         except Exception:
             pass
 
+        # ── ShellExecuteW: native UAC elevation (most reliable on Windows) ────
+        # ShellExecuteW with verb "runas" always shows the UAC dialog regardless
+        # of UAC level settings. Non-blocking — uvicorn is already running.
+        print("[Dashboard] One-time network setup required.")
+        print("[Dashboard] >>> A Windows security dialog will appear — click 'Yes' <<<")
+        try:
+            ret = ctypes.windll.shell32.ShellExecuteW(
+                None,       # hwnd  (no parent window)
+                "runas",    # verb  (request elevation)
+                bat_path,   # file  (our .bat)
+                None,       # params
+                None,       # working dir
+                0,          # SW_HIDE (run without a visible cmd window)
+            )
+            if int(ret) > 32:
