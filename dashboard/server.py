@@ -395,3 +395,18 @@ class DashboardServer:
         self._pending_keys[key] = now + expiry_secs
         return key
 
+    @staticmethod
+    def _ssl_enabled() -> bool:
+        certs = BASE_DIR / "config" / "certs"
+        return (certs / "trisha.key").exists() and (certs / "trisha.crt").exists()
+
+    def get_url(self) -> str:
+        proto = "https" if self._ssl_enabled() else "http"
+        return f"{proto}://{self._ip}:{PORT}"
+
+    def get_manual_url(self) -> str:
+        """URL for manual browser entry. When HTTPS active, points to alias port (also HTTPS)."""
+        if self._ssl_enabled():
+            return f"{self._ip}:{PORT + 1}"
+        return f"{self._ip}:{PORT}"
+
