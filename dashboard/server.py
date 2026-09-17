@@ -1,0 +1,20 @@
+"""
+dashboard/server.py — TRISHA Local HTTP Dashboard
+
+Plain HTTP on port 8000 (no SSL warnings, no firewall issues).
+Security at the application layer: AES-256-CBC with session-key-derived key.
+CryptoJS is auto-downloaded once and served locally — no CDN needed after that.
+
+Install deps:  pip install fastapi "uvicorn[standard]" cryptography
+"""
+
+import asyncio
+import base64
+import hashlib
+import re
+import secrets
+import socket
+import string
+import time
+from pathlib import Path
+
