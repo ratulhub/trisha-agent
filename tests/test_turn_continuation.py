@@ -28,3 +28,16 @@ class TestTurnContinuation(unittest.TestCase):
             max_steps=5,
         )
 
+        # Force a 3-step plan
+        controller._generate_plan()
+        # Run synchronous loop
+        final_answer = controller.run()
+
+        # Check that it reached COMPLETED state
+        self.assertEqual(controller.ctx.state, TaskStateEnum.COMPLETED)
+        # Check that all planned steps were processed
+        self.assertGreaterEqual(len(controller.ctx.observations), 2)
+        # Verify the answer synthesizes the collected details
+        self.assertIn("Verified Task Report", final_answer)
+        self.assertIn("https://daffodilvarsity.edu.bd/admission", final_answer)
+
