@@ -66,3 +66,26 @@ def _get_gemini_key() -> str | None:
     except Exception:
         return None
 
+_KEY_CHARS = [c for c in (string.ascii_uppercase + string.digits)
+              if c not in ('O', 'I', 'L', '0', '1')]
+
+# ── AES-256-CBC ───────────────────────────────────────────────────────────────
+_AES_SALT = b'TRISHA-DASHBOARD-v1'
+
+
+def _derive_key(session_key: str) -> bytes:
+    """SHA-256(sessionKey‖salt) → 32-byte AES-256 key (microseconds, no PBKDF2 needed)."""
+    return hashlib.sha256(session_key.encode('utf-8') + _AES_SALT).digest()
+
+
+def _decrypt_cbc(aes_key: bytes, enc_b64: str) -> str:
+    """Decrypt base64(IV[16] ‖ ciphertext) with AES-256-CBC + PKCS7."""
+    from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+    from cryptography.hazmat.primitives import padding as sym_pad
+    raw      = base64.b64decode(enc_b64)
+    iv, ct   = raw[:16], raw[16:]
+    dec      = Cipher(algorithms.AES(aes_key), modes.CBC(iv)).decryptor()
+    padded   = dec.update(ct) + dec.finalize()
+    unpadder = sym_pad.PKCS7(128).unpadder()
+    return (unpadder.update(padded) + unpadder.finalize()).decode('utf-8')
+
