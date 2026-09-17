@@ -44,3 +44,22 @@ class TestWindowsFileSystemProvider(unittest.TestCase):
         self.assertIn("test1.txt", names)
         self.assertIn("test1_copy.txt", names)
 
+        # Search for .py file
+        results = self.provider.search_by_name(self.test_dir, "*.py")
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0].name, "script.py")
+
+    def test_search_content(self):
+        # Search for "search_content"
+        results = self.provider.search_content(self.test_dir, "search_content")
+        self.assertEqual(len(results), 2)
+
+        # Search with extension filter
+        results = self.provider.search_content(self.test_dir, "Hello", extensions=[".py"])
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0].name, "script.py")
+
+    def test_find_duplicates(self):
+        duplicates = self.provider.find_duplicates(self.test_dir)
+        self.assertEqual(len(duplicates), 1)
+
