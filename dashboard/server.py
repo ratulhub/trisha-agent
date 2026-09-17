@@ -426,3 +426,23 @@ class DashboardServer:
 
     # ── callbacks ────────────────────────────────────────────────────────
 
+    def set_wake_callback(self, fn) -> None:
+        self._wake_callback = fn
+
+    def set_connect_callback(self, fn) -> None:
+        self._connect_callback = fn
+
+    # ── broadcast ────────────────────────────────────────────────────────
+
+    async def broadcast(self, msg: dict) -> None:
+        self._history.append(msg)
+        if len(self._history) > 300:
+            self._history = self._history[-300:]
+        dead: set[WebSocket] = set()
+        for ws in list(self._clients):
+            try:
+                await ws.send_json(msg)
+            except Exception:
+                dead.add(ws)
+        self._clients -= dead
+
