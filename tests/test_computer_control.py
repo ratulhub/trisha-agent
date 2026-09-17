@@ -57,3 +57,14 @@ class TestWindowsUIAutomation(unittest.TestCase):
             if original:
                 self.ui.set_clipboard(original)
 
+
+class TestComputerControlAction(unittest.TestCase):
+    def setUp(self):
+        if platform.system() != "Windows":
+            self.skipTest("Requires Windows")
+
+    def test_action_list_windows(self):
+        result = computer_control({"action": "list_windows"})
+        self.assertIsInstance(result, str)
+        self.assertTrue("Open Windows" in result or "No open windows found" in result)
+
