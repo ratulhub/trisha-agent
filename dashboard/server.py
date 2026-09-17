@@ -569,3 +569,30 @@ class DashboardServer:
             return JSONResponse({"ok": True, "token": tok, "key": session_key})
 
         @app.post("/api/revoke-devices")
+        async def revoke_devices(req: Request):
+            """Invalidate all persistent device tokens (admin action)."""
+            if not _auth(req):
+                return JSONResponse({"error": "Unauthorized"}, status_code=401)
+            count = len(self._device_sessions)
+            self._device_sessions.clear()
+            return JSONResponse({"ok": True, "revoked": count})
+
+        @app.post("/api/command")
+        async def command(req: Request):
+            if not _auth(req):
+                return JSONResponse({"error": "Unauthorized"}, status_code=401)
+            body  = await req.json()
+            token = req.headers.get("authorization", "").removeprefix("Bearer ").strip()
+            enc   = body.get("enc", "")
+            if enc:
+                text = self._decrypt(token, enc)
+                if text is None:
+                    return JSONResponse({"error": "Decryption failed"}, status_code=400)
+            else:
+                text = (body.get("text") or "").strip()
+            if text:
+                await self._command_queue.put(text)
+                if self._wake_callback:
+                    self._wake_callback()
+            return JSONResponse({"ok": True})
+
