@@ -68,3 +68,23 @@ class TestComputerControlAction(unittest.TestCase):
         self.assertIsInstance(result, str)
         self.assertTrue("Open Windows" in result or "No open windows found" in result)
 
+    def test_action_get_active_window(self):
+        result = computer_control({"action": "get_active_window"})
+        self.assertIsInstance(result, str)
+        self.assertTrue("Active Window:" in result or "No active window detected" in result)
+
+    def test_action_clipboard(self):
+        test_text = "Trisha Action Control Clipboard Verification"
+        set_res = computer_control({"action": "set_clipboard", "text": test_text})
+        self.assertIn("Copied to clipboard", set_res)
+
+        get_res = computer_control({"action": "copy"})
+        self.assertEqual(get_res, test_text)
+
+    def test_action_unknown(self):
+        result = computer_control({"action": "invalid_unknown_action_xyz"})
+        self.assertIn("Unknown action", result)
+
+
+if __name__ == "__main__":
+    unittest.main()
