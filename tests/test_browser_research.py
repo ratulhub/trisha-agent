@@ -82,3 +82,26 @@ class TestBrowserResearch(unittest.TestCase):
                 return url, detail_html
             return url, home_html
 
+        mock_fetch.side_effect = fake_fetch
+
+        report = research_site_crawl(
+            url="https://daffodilvarsity.edu.bd",
+            topic="CSE admission requirements",
+            max_depth=1,
+            max_pages=3,
+        )
+
+        self.assertIn("RESEARCH REPORT", report)
+        self.assertIn("Pages Explored", report)
+        self.assertIn("Requirements: GPA 2.5", report)
+
+    def test_browser_control_action_dispatch(self):
+        # Test extract_info dispatch with url parameter
+        with patch("actions.browser_control.extract_info_page") as mock_extract:
+            mock_extract.return_value = "Extracted information"
+            res = browser_control(parameters={"action": "extract_info", "url": "https://example.com", "query": "test"})
+            self.assertEqual(res, "Extracted information")
+
+
+if __name__ == "__main__":
+    unittest.main()
