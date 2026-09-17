@@ -319,3 +319,24 @@ def _ensure_crypto_js() -> None:
         print(f"[Dashboard] CryptoJS download failed: {e}")
         print(f"[Dashboard] Encryption will fall back to CDN load on client.")
 
+
+_ensure_crypto_js()
+
+
+# ── helpers ───────────────────────────────────────────────────────────────────
+
+def _local_ip() -> str:
+    """Return the best LAN-facing IPv4 address, no internet required."""
+    # Method 1: route trick (fast, works when internet is available)
+    for probe in ("8.8.8.8", "1.1.1.1", "192.168.1.1"):
+        try:
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            s.settimeout(0.5)
+            s.connect((probe, 80))
+            ip = s.getsockname()[0]
+            s.close()
+            if not ip.startswith("127."):
+                return ip
+        except Exception:
+            pass
+
