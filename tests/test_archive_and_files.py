@@ -92,3 +92,22 @@ class TestArchiveAndFiles(unittest.TestCase):
         })
         self.assertIn("agent_test.txt", inspect_res)
 
+        # 5. Extract via agent
+        out_dir = os.path.join(self.test_dir, "agent_extracted")
+        ext_res = filesystem_agent({
+            "action": "extract",
+            "archive_path": dest_zip,
+            "destination": out_dir
+        })
+        self.assertIn("Successfully extracted", ext_res)
+
+        # 6. Delete via agent
+        del_res = filesystem_agent({
+            "action": "delete_file",
+            "file_path": file_path
+        })
+        self.assertIn("Successfully deleted", del_res)
+
+
+if __name__ == "__main__":
+    unittest.main()
