@@ -1878,3 +1878,18 @@
   const fileInput = document.getElementById('fileInput');
   const dropNote  = document.getElementById('dropNote');
 
+  drop.addEventListener('click', function(){
+    if (window.pyBridge && window.pyBridge.openFileDialog){
+      window.pyBridge.openFileDialog();
+    } else {
+      fileInput.click();
+    }
+  });
+
+  ['dragenter','dragover'].forEach(function(ev){
+    drop.addEventListener(ev, function(e){
+      e.preventDefault();
+      drop.classList.add('over');
+    });
+  });
+
