@@ -795,3 +795,22 @@
     flex:1;
   }
 
+  .ditem{
+    display:grid;
+    grid-template-columns:auto 1fr auto;
+    align-items:center;
+    gap:.9rem;
+    padding:.85rem 0;
+    border:0;
+    border-bottom:1px solid var(--hair3);
+    background:transparent;
+    cursor:pointer;
+    text-align:left;
+    width:100%;
+    color:var(--ink-soft);
+    transition:.3s cubic-bezier(.2,.8,.2,1);
+    position:relative;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .ditem:last-child{border-bottom:0}
+
