@@ -442,3 +442,17 @@
     line-height:.9;
   }
 
+  .hl-a, .hl-b{
+    grid-area:1/1;
+    font-family:var(--serif);
+    font-weight:700;
+    font-size:clamp(2.6rem, 7.8vmin, 5.2rem);
+    letter-spacing:-.045em;
+    font-variation-settings:"opsz" 96;
+    transition:
+      opacity .55s cubic-bezier(.2,.8,.2,1),
+      transform .55s cubic-bezier(.2,.8,.2,1);
+    will-change:opacity, transform;
+    white-space:nowrap;
+  }
+
