@@ -1946,3 +1946,20 @@
     new ResizeObserver(scheduleResize).observe(document.querySelector('.columns'));
   }
 
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  renderSys();
+
+  sizeCanvas();
+  requestAnimationFrame(function(){
+    sizeCanvas();
+    requestAnimationFrame(loop);
+  });
+
+  setTimeout(sizeCanvas, 80);
+  setTimeout(sizeCanvas, 320);
+  if (document.fonts && document.fonts.ready){
+    document.fonts.ready.then(sizeCanvas);
+  }
+
