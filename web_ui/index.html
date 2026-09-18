@@ -1701,3 +1701,18 @@
     overlay.classList.remove('on');
   }
 
+  function toggleDrawer(){
+    if (drawer.classList.contains('on')) closeDrawer();
+    else openDrawer();
+  }
+
+  burger.addEventListener('click', toggleDrawer);
+  drawerClose.addEventListener('click', closeDrawer);
+  overlay.addEventListener('click', closeDrawer);
+
+  function pulse(el){
+    el.classList.remove('pulse');
+    void el.offsetWidth;
+    el.classList.add('pulse');
+  }
+
