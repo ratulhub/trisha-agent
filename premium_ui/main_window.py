@@ -12,3 +12,23 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QSize, QTimer
 from PySide6.QtGui import QIcon, QFont, QColor, QDragEnterEvent, QDropEvent
 
+from .brand_config import BRAND
+from .audio_visualizer import FlowingVisualizer
+from .task_visualizer import MissionCard
+
+
+class Sidebar(QFrame):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setFixedWidth(200)
+        self.setStyleSheet(f"""
+            QFrame {{
+                background-color: {BRAND['BRAND_LIGHT']};
+                border-right: 1px solid #e2e8f0;
+            }}
+            QPushButton {{
+                text-align: left;
+                padding: 10px 16px;
+                border: none;
+                border-radius: 6px;
+                color: #475569;
