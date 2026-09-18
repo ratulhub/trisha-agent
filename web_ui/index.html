@@ -1642,3 +1642,24 @@
     }
   };
 
+  window.setMutedState = function(isMuted){
+    setListening(!isMuted);
+  };
+
+  window.addEntry = addEntry;
+
+  /* ============================================================
+     CORE / RECORD / MODE
+     ============================================================ */
+  const coreBtn = document.getElementById('coreBtn'), coreVal = document.getElementById('coreVal');
+  const recBtn  = document.getElementById('recBtn'),  recVal  = document.getElementById('recVal');
+  const protoBtn = document.getElementById('protoBtn');
+
+  coreBtn.addEventListener('click', function(){
+    coreOn = !coreOn;
+    coreBtn.classList.toggle('on', coreOn);
+    coreBtn.classList.toggle('acc', coreOn);
+    coreVal.textContent = coreOn ? 'Active' : 'Paused';
+    addEntry('sys', 'Core ' + (coreOn ? 'activated' : 'paused') + '.', 'Core');
+  });
+
