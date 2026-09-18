@@ -296,3 +296,24 @@ class TrishaWebWindow(QMainWindow):
         js_reply = f"if (typeof addEntry === 'function') addEntry('ai', 'Got it. I have indexed {json.dumps(base_name)} and am ready to process it.');"
         self.web_view.page().runJavaScript(js_reply)
 
+    def _handle_drawer_action(self, key: str):
+        if key == "remote":
+            cb = self.ui_controller.on_remote_clicked
+            if callable(cb):
+                res = cb()
+                if res:
+                    if isinstance(res, (list, tuple)):
+                        url, key_str, auto_url, manual = res
+                        self.ui_controller.write_log(f"SYS: Remote Pairing Key: {key_str}")
+                        self.ui_controller.write_log(f"SYS: Connect on phone: {auto_url}")
+                    else:
+                        self.ui_controller.write_log(f"SYS: Remote Pairing Key: {res}")
+        elif key == "fullscreen":
+            self._handle_toggle_fullscreen()
+        elif key == "shortcut":
+            self._create_desktop_shortcut()
+        elif key == "autostart":
+            self._toggle_autostart()
+        elif key == "customise":
+            self.ui_controller.write_log("SYS: Assistant configuration loaded from config/api_keys.json.")
+        elif key == "morning":
