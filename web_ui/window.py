@@ -117,3 +117,25 @@ class TrishaWebWindow(QMainWindow):
     content_sig = Signal(str, str)
     mute_sig = Signal(bool)
 
+    def __init__(self, ui_controller: "TrishaHTMLUI", face_path: str = "face.png"):
+        super().__init__()
+        self.ui_controller = ui_controller
+        self._start_time = time.time()
+        self._last_net_bytes = self._get_net_bytes()
+        self._last_net_time = time.time()
+
+        self.setWindowTitle("TRISHA")
+        self.resize(1280, 820)
+        self.setMinimumSize(940, 580)
+
+        # Set window icon
+        if face_path and os.path.exists(face_path):
+            self.setWindowIcon(QIcon(face_path))
+
+        # Central widget with zero margin
+        container = QWidget(self)
+        self.setCentralWidget(container)
+        layout = QVBoxLayout(container)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+
