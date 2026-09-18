@@ -634,3 +634,27 @@
   }
   .cmd-wrap input::placeholder{color:var(--ink-faint);font-style:italic}
 
+  .send{
+    flex:none;
+    width:1.5rem;height:1.5rem;
+    border:0;
+    border-radius:50%;
+    background:transparent;
+    color:var(--ink-soft);
+    cursor:pointer;
+    display:grid;
+    place-items:center;
+    padding:0;
+    transition:.28s cubic-bezier(.2,.8,.2,1);
+  }
+  .send:hover{color:var(--accent);transform:translateX(.18rem)}
+  .send:active{transform:translateX(.18rem) scale(.94)}
+  .send svg{width:.95rem;height:.95rem}
+  .send svg path{
+    stroke:currentColor;
+    stroke-width:2.2;
+    fill:none;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+  }
+
