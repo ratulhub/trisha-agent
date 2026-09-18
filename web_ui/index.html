@@ -1500,3 +1500,31 @@
     renderSys();
   };
 
+  /* ============================================================
+     JOURNAL
+     ============================================================ */
+  const logEl    = document.getElementById('log');
+  const logCount = document.getElementById('logCount');
+  let entries = 0;
+
+  const SEED = [
+    { k:'ai',  text:'Whenever you need me. Good luck with your work!' },
+    { k:'sys', tag:'Trisha', text:'Executive OS Assistant online — ready and listening.' }
+  ];
+
+  function addEntry(kind, text, tag){
+    const el = document.createElement('div');
+
+    if (kind === 'sys'){
+      el.className = 'msg sys';
+      el.innerHTML =
+        '<span class="who">' + esc(tag || 'System') + '</span>' +
+        '<span class="txt"><span class="tag">[' + esc(tag || 'System') + ']</span> ' + esc(text) + '</span>';
+    } else {
+      el.className = 'msg ' + kind;
+      const who = kind === 'you' ? 'You' : 'Trisha';
+      el.innerHTML =
+        '<span class="who">' + who + '</span>' +
+        '<span class="txt">' + esc(text) + '</span>';
+    }
+
