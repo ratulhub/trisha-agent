@@ -95,3 +95,21 @@ class MissionCard(QFrame):
         self.lbl_header = QLabel("MISSION")
         self.lbl_header.setStyleSheet("color: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: 1px;")
 
+        self.lbl_goal = QLabel(mission_goal)
+        self.lbl_goal.setWordWrap(True)
+        self.lbl_goal.setStyleSheet("color: #0f172a; font-size: 15px; font-weight: 600;")
+
+        layout.addWidget(self.lbl_header)
+        layout.addWidget(self.lbl_goal)
+
+        # Separator
+        sep = QFrame()
+        sep.setFrameShape(QFrame.Shape.HLine)
+        sep.setStyleSheet("color: #f1f5f9;")
+        layout.addWidget(sep)
+
+        # Steps container
+        self.steps_layout = QVBoxLayout()
+        self.steps_layout.setSpacing(4)
+        layout.addLayout(self.steps_layout)
+
