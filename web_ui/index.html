@@ -1538,3 +1538,27 @@
     addEntry(kind, text, tag);
   };
 
+  window.writeLogFromPython = function(rawText){
+    const str = String(rawText || '').trim();
+    if (!str) return;
+
+    if (str.startsWith('User: ') || str.startsWith('You: ')){
+      addEntry('you', str.replace(/^(User|You):\s*/, ''));
+    } else if (str.startsWith('Trisha: ') || str.startsWith('TRISHA: ')){
+      addEntry('ai', str.replace(/^(Trisha|TRISHA):\s*/, ''));
+    } else if (str.startsWith('SYS: ')){
+      addEntry('sys', str.replace(/^SYS:\s*/, ''), 'System');
+    } else if (str.startsWith('ERR: ')){
+      addEntry('sys', str.replace(/^ERR:\s*/, ''), 'Error');
+    } else if (str.startsWith('[')) {
+      const match = str.match(/^\[(.*?)\]\s*(.*)/);
+      if (match) {
+        addEntry('sys', match[2], match[1]);
+      } else {
+        addEntry('sys', str, 'System');
+      }
+    } else {
+      addEntry('sys', str, 'System');
+    }
+  };
+
