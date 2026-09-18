@@ -47,3 +47,21 @@ class PremiumTrishaUI:
     def muted(self) -> bool:
         return self._muted
 
+    @muted.setter
+    def muted(self, v: bool):
+        self._muted = v
+
+    @property
+    def current_file(self) -> Optional[str]:
+        return self._current_file
+
+    @property
+    def on_text_command(self):
+        return self._on_text_command
+
+    @on_text_command.setter
+    def on_text_command(self, cb):
+        self._on_text_command = cb
+
+    # Stubs for other callbacks (Voice, Device change, etc.)
+    @property
