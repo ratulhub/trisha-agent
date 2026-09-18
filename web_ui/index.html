@@ -1663,3 +1663,23 @@
     addEntry('sys', 'Core ' + (coreOn ? 'activated' : 'paused') + '.', 'Core');
   });
 
+  recBtn.addEventListener('click', function(){
+    recOn = !recOn;
+    recBtn.classList.toggle('on', recOn);
+    recBtn.classList.toggle('warn', recOn);
+    recVal.textContent = recOn ? 'Recording' : 'Paused';
+    addEntry('sys', 'Session recording ' + (recOn ? 'started' : 'paused') + '.', 'Record');
+  });
+
+  protoBtn.addEventListener('click', function(){
+    addEntry('sys', 'Executive mode active — all autonomous systems nominal.', 'System');
+  });
+
+  /* ============================================================
+     DRAWER
+     ============================================================ */
+  const burger      = document.getElementById('burger');
+  const drawer      = document.getElementById('drawer');
+  const overlay     = document.getElementById('overlay');
+  const drawerClose = document.getElementById('drawerClose');
+
