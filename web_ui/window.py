@@ -35,3 +35,13 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+
+class DragDropWebView(QWebEngineView):
+    """QWebEngineView with native Windows Explorer drag-and-drop file support."""
+
+    def dragEnterEvent(self, e):
+        if e.mimeData().hasUrls():
+            e.acceptProposedAction()
+        else:
+            super().dragEnterEvent(e)
+
