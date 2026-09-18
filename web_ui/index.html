@@ -863,3 +863,24 @@
   .ditem:hover .dicon{opacity:1}
   .ditem:hover .dlabel{transform:translateX(.22rem)}
 
+  .ditem.on{color:var(--ink)}
+  .ditem.on .dicon{opacity:1}
+  .ditem.on.acc{color:var(--accent)}
+  .ditem.on.acc .dval{color:var(--accent)}
+  .ditem.on.ok{color:var(--ok)}
+  .ditem.on.ok .dval{color:var(--ok)}
+  .ditem.on .dval{color:var(--ink-soft)}
+
+  .ditem.pulse .dicon{animation:dPulse .4s ease}
+  @keyframes dPulse{
+    0%{transform:scale(1)}
+    50%{transform:scale(1.28)}
+    100%{transform:scale(1)}
+  }
+
+  /* ================== SCROLLBARS ================== */
+  ::-webkit-scrollbar{width:.32rem;height:.32rem}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--hair2);border-radius:999px}
+  ::-webkit-scrollbar-thumb:hover{background:var(--hair)}
+
