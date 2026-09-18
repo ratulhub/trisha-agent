@@ -849,3 +849,17 @@
     text-overflow:ellipsis;
   }
 
+  .dval{
+    font-family:var(--mono);
+    font-size:.54rem;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    transition:color .3s ease;
+    white-space:nowrap;
+  }
+
+  .ditem:hover{color:var(--ink)}
+  .ditem:hover .dicon{opacity:1}
+  .ditem:hover .dlabel{transform:translateX(.22rem)}
+
