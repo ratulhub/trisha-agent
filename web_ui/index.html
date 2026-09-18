@@ -1220,3 +1220,17 @@
       <span class="dlabel">Plugin settings</span>
     </button>
 
+  </nav>
+
+</aside>
+
+<script>
+(function(){
+  "use strict";
+
+  const $ = s => document.querySelector(s);
+  const TAU = Math.PI * 2;
+  const clamp = (v,a,b) => v < a ? a : v > b ? b : v;
+  const pad = n => String(n).padStart(2,'0');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
