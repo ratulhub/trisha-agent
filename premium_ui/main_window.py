@@ -114,3 +114,29 @@ class ChatArea(QScrollArea):
         self.layout.addWidget(widget)
         QTimer.singleShot(50, lambda: self.verticalScrollBar().setValue(self.verticalScrollBar().maximum()))
 
+
+class CommandComposer(QFrame):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setStyleSheet("""
+            QFrame {
+                background-color: #ffffff;
+                border: 1px solid #cbd5e1;
+                border-radius: 24px;
+            }
+        """)
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(16, 8, 8, 8)
+
+        self.input_field = QLineEdit()
+        self.input_field.setPlaceholderText("What should I do for you?")
+        self.input_field.setStyleSheet("""
+            QLineEdit {
+                border: none;
+                background: transparent;
+                font-size: 15px;
+                color: #0f172a;
+            }
+        """)
+        layout.addWidget(self.input_field)
+
