@@ -140,3 +140,18 @@ class CommandComposer(QFrame):
         """)
         layout.addWidget(self.input_field)
 
+        self.btn_send = QPushButton("Send")
+        self.btn_send.setStyleSheet(f"""
+            QPushButton {{
+                background-color: {BRAND['BRAND_COLOR']};
+                color: white;
+                border-radius: 16px;
+                padding: 8px 16px;
+                font-weight: 600;
+            }}
+            QPushButton:hover {{
+                background-color: {BRAND['BRAND_ACCENT']};
+            }}
+        """)
+        layout.addWidget(self.btn_send)
+
