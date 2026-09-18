@@ -86,3 +86,24 @@ class TrishaHTMLUI:
 
     # ── Thread-Safe Action Methods ────────────────────────────────────────────
 
+    def set_audio_level(self, level: float) -> None:
+        """Feed a 0.0–1.0 live audio level to the HTML wave canvas visualizer."""
+        try:
+            self._win.audio_sig.emit(float(level))
+        except Exception:
+            pass
+
+    def set_state(self, state: str, amp: float = 0.0) -> None:
+        """Update the voice/assistant state: LISTENING, SPEAKING, THINKING, SLEEPING, IDLE."""
+        try:
+            self._win.state_sig.emit(str(state))
+        except Exception:
+            pass
+
+    def write_log(self, text: str) -> None:
+        """Append an entry into the Journal."""
+        try:
+            self._win.log_sig.emit(str(text))
+        except Exception:
+            pass
+
