@@ -84,3 +84,25 @@ class FlowingVisualizer(QWidget):
         if w <= 0 or h <= 0:
             return
 
+        # Render background (transparent/canvas)
+        painter.fillRect(event.rect(), Qt.GlobalColor.transparent)
+
+        # Ribbon rendering
+        # Draw multiple bezier curves overlaying each other
+        for r_i in range(self._num_ribbons):
+            path = QPainterPath()
+
+            # Ribbon specific properties
+            ribbon_offset = r_i * 0.5         # phase offset
+            freq = 2.0 + (r_i * 0.5)          # spatial frequency
+            amp_mod = 1.0 - (r_i * 0.1)       # amplitude decays for inner ribbons
+
+            # Subtly shift color per ribbon to create depth
+            alpha = int(255 * (0.8 - (r_i * 0.1)))
+            if self.mode == "ERROR":
+                c = QColor("#e11d48")
+            elif self.mode in ["LISTENING", "SPEAKING"] and r_i % 2 == 1:
+                c = QColor(self._accent_color)
+            else:
+                c = QColor(self._base_color)
+
