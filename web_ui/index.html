@@ -1770,3 +1770,19 @@
     }catch(e){ }
   }
 
+  /* ============================================================
+     INTERACTION
+     ============================================================ */
+  function toggleListeningFromUser(){
+    if (window.pyBridge && window.pyBridge.toggleMute){
+      window.pyBridge.toggleMute();
+    } else {
+      setListening(!listening);
+    }
+  }
+
+  center.addEventListener('click', function(e){
+    if (e.target.closest('input, button')) return;
+    toggleListeningFromUser();
+  });
+
