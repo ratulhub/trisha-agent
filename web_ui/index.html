@@ -1927,3 +1927,22 @@
     }
   }
 
+  /* ============================================================
+     BOOT
+     ============================================================ */
+  let resizeRaf = null;
+  function scheduleResize(){
+    if (resizeRaf) return;
+    resizeRaf = requestAnimationFrame(function(){
+      resizeRaf = null;
+      sizeCanvas();
+    });
+  }
+
+  window.addEventListener('resize', scheduleResize);
+  window.addEventListener('orientationchange', scheduleResize);
+  if (window.ResizeObserver){
+    new ResizeObserver(scheduleResize).observe(wrap);
+    new ResizeObserver(scheduleResize).observe(document.querySelector('.columns'));
+  }
+
