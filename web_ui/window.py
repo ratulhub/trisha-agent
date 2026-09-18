@@ -66,3 +66,19 @@ class TrishaBridge(QObject):
     drawer_action_sig = Signal(str)
     capabilities_sig = Signal()
 
+    @Slot(str)
+    def onTextCommand(self, text: str):
+        self.text_command_sig.emit(str(text).strip())
+
+    @Slot()
+    def onInterrupt(self):
+        self.interrupt_sig.emit()
+
+    @Slot()
+    def toggleMute(self):
+        self.toggle_mute_sig.emit()
+
+    @Slot()
+    def toggleFullscreen(self):
+        self.toggle_fullscreen_sig.emit()
+
