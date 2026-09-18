@@ -617,3 +617,20 @@
   }
   .cmd-wrap:focus-within{border-color:var(--ink)}
 
+  .cmd-wrap input{
+    flex:1;
+    min-width:0;
+    border:0;
+    background:transparent;
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:1rem;
+    letter-spacing:-.008em;
+    color:var(--ink);
+    outline:none;
+    padding:.35rem 0;
+    font-variation-settings:"opsz" 22;
+    user-select:text;
+  }
+  .cmd-wrap input::placeholder{color:var(--ink-faint);font-style:italic}
+
