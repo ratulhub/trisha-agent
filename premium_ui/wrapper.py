@@ -65,3 +65,22 @@ class PremiumTrishaUI:
 
     # Stubs for other callbacks (Voice, Device change, etc.)
     @property
+    def on_remote_clicked(self): return lambda *a: None
+    @on_remote_clicked.setter
+    def on_remote_clicked(self, cb): pass
+
+    @property
+    def on_interrupt(self): return lambda *a: None
+    @on_interrupt.setter
+    def on_interrupt(self, cb): pass
+
+    @property
+    def on_voice_change(self): return lambda *a: None
+    @on_voice_change.setter
+    def on_voice_change(self, cb): pass
+
+    @property
+    def on_audio_device_change(self): return lambda *a: None
+    @on_audio_device_change.setter
+    def on_audio_device_change(self, cb): pass
+
