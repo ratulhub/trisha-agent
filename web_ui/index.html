@@ -1349,3 +1349,13 @@
       if (any) ctx.fill();
     }
 
+    ctx.fillStyle = "rgba(" + ACC + ",0.96)";
+    ctx.beginPath();
+
+    let caps = false;
+    for (let i = 0; i < COLS; i++){
+      const lit = amps[i] * ROWS;
+      const n   = Math.floor(lit);
+      const fr  = lit - n;
+      if (n >= ROWS || fr < 0.08) continue;
+
