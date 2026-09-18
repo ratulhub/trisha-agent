@@ -1839,3 +1839,23 @@
     addEntry('you', v);
     cmdInput.value = '';
 
+    if (window.pyBridge && window.pyBridge.onTextCommand){
+      window.pyBridge.onTextCommand(v);
+    } else {
+      setTimeout(function(){
+        const replies = [
+          'On it — running that now.',
+          'Understood. Fetching the result.',
+          'Done. Anything else you need?',
+          'Give me a second.'
+        ];
+        addEntry('ai', replies[Math.floor(Math.random() * replies.length)]);
+      }, 620 + Math.random() * 420);
+    }
+  }
+
+  sendBtn.addEventListener('click', submitCommand);
+  cmdInput.addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ e.preventDefault(); submitCommand(); }
+  });
+
