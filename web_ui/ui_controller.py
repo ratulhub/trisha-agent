@@ -107,3 +107,21 @@ class TrishaHTMLUI:
         except Exception:
             pass
 
+    def show_content(self, title: str, text: str) -> None:
+        """Display an action/agent result or report in the on-screen panel/journal."""
+        try:
+            self._win.content_sig.emit(str(title), str(text))
+        except Exception:
+            pass
+
+    def notify_phone_connected(self) -> None:
+        self.write_log("SYS: Remote device connected.")
+
+    def wait_for_api_key(self) -> None:
+        """API key gate check."""
+        while not self._ready:
+            time.sleep(0.1)
+
+    def prompt_reconfig(self) -> None:
+        self.write_log("SYS: Authentication error — please verify API keys in config/api_keys.json.")
+
