@@ -1893,3 +1893,19 @@
     });
   });
 
+  ['dragleave','drop'].forEach(function(ev){
+    drop.addEventListener(ev, function(e){
+      e.preventDefault();
+      drop.classList.remove('over');
+    });
+  });
+
+  drop.addEventListener('drop', function(e){
+    const files = e.dataTransfer && e.dataTransfer.files;
+    if (files && files.length) handleFiles(files);
+  });
+
+  fileInput.addEventListener('change', function(){
+    if (fileInput.files.length) handleFiles(fileInput.files);
+  });
+
