@@ -125,3 +125,26 @@ class TrishaHTMLUI:
     def prompt_reconfig(self) -> None:
         self.write_log("SYS: Authentication error — please verify API keys in config/api_keys.json.")
 
+    def show_confirm(self, title: str, detail: str) -> None:
+        self.write_log(f"SYS: [CONFIRM REQUIRED] {title} — {detail}")
+
+    def hide_confirm(self) -> None:
+        pass
+
+    def show_camera_frame(self, img_bytes: bytes) -> None:
+        pass
+
+    def start_camera_stream(self) -> None:
+        self.write_log("SYS: Camera stream started.")
+
+    def stop_camera_stream(self) -> None:
+        self.write_log("SYS: Camera stream stopped.")
+
+    def start_speaking(self) -> None:
+        self.set_state("SPEAKING")
+
+    def stop_speaking(self) -> None:
+        if not self.muted:
+            self.set_state("LISTENING")
+        else:
+            self.set_state("IDLE")
