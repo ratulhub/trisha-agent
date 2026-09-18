@@ -200,3 +200,19 @@ class TrishaMainWindow(QMainWindow):
         self.lbl_status.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lbl_status.setStyleSheet("color: #64748b; font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;")
 
+        self.visualizer = FlowingVisualizer()
+        self.visualizer.setFixedSize(260, 260)
+
+        vis_layout.addWidget(self.lbl_status)
+        vis_layout.addWidget(self.visualizer, alignment=Qt.AlignmentFlag.AlignCenter)
+        vis_layout.addStretch()
+
+        upper_layout.addWidget(vis_container)
+        content_layout.addWidget(upper_widget, stretch=1)
+
+        # 2b. Lower section (Composer)
+        composer_container = QWidget()
+        composer_container.setFixedHeight(100)
+        composer_layout = QVBoxLayout(composer_container)
+        composer_layout.setContentsMargins(40, 10, 40, 30)
+
