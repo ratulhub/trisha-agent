@@ -1683,3 +1683,21 @@
   const overlay     = document.getElementById('overlay');
   const drawerClose = document.getElementById('drawerClose');
 
+  function openDrawer(){
+    burger.classList.add('on');
+    burger.setAttribute('aria-expanded', 'true');
+    burger.setAttribute('aria-label', 'Close menu');
+    drawer.classList.add('on');
+    drawer.setAttribute('aria-hidden', 'false');
+    overlay.classList.add('on');
+  }
+
+  function closeDrawer(){
+    burger.classList.remove('on');
+    burger.setAttribute('aria-expanded', 'false');
+    burger.setAttribute('aria-label', 'Open menu');
+    drawer.classList.remove('on');
+    drawer.setAttribute('aria-hidden', 'true');
+    overlay.classList.remove('on');
+  }
+
