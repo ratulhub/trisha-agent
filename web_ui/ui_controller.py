@@ -33,3 +33,25 @@ class TrishaHTMLUI:
     with real-time system metrics, audio visualizer, and agent controls.
     """
 
+    def __init__(self, face_path: str = "face.png", size=None):
+        self._app = QApplication.instance() or QApplication(sys.argv)
+        self._app.setStyle("Fusion")
+        self._win = TrishaWebWindow(ui_controller=self, face_path=face_path)
+        self.root = _RootShim(self._app)
+
+        # State & callbacks
+        self._muted: bool = False
+        self._current_file: Optional[str] = None
+        self._assistant_name: str = "Trisha"
+        self._ready: bool = True
+
+        # Callbacks assigned by main.py
+        self.on_text_command: Optional[Callable[[str], None]] = None
+        self.on_remote_clicked: Optional[Callable[[], Optional[str]]] = None
+        self.on_interrupt: Optional[Callable[[], None]] = None
+        self.on_voice_change: Optional[Callable[..., None]] = None
+        self.on_audio_device_change: Optional[Callable[..., None]] = None
+        self.get_plugins: Optional[Callable[[], list]] = None
+        self.get_plugin_settings: Optional[Callable[[], dict]] = None
+        self.request_say: Optional[Callable[[str], None]] = None
+
