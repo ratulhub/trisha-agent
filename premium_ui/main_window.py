@@ -32,3 +32,18 @@ class Sidebar(QFrame):
                 border: none;
                 border-radius: 6px;
                 color: #475569;
+                font-size: 14px;
+                font-weight: 500;
+                background: transparent;
+            }}
+            QPushButton:hover {{
+                background-color: #f1f5f9;
+                color: #0f172a;
+            }}
+            QPushButton:checked {{
+                background-color: #e0e7ff;
+                color: {BRAND['BRAND_COLOR']};
+                font-weight: 600;
+            }}
+        """)
+
