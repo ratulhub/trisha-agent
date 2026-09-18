@@ -1483,3 +1483,20 @@
     memVal.textContent = Math.round(sys.mem) + '%';
     memBar.style.width = clamp(sys.mem, 2, 100) + '%';
 
+    netVal.textContent = sys.net.toFixed(1) + 'MB/s';
+    netBar.style.width = clamp(sys.net / 4 * 100, 3, 100) + '%';
+
+    upVal.textContent   = pad(Math.floor(sys.up / 60)) + ':' + pad(sys.up % 60);
+    procVal.textContent = sys.proc;
+  }
+
+  // Real system metrics updater exposed to Python
+  window.updateSystemMetrics = function(cpu, mem, net, proc, up){
+    sys.cpu  = clamp(Number(cpu) || sys.cpu, 0, 100);
+    sys.mem  = clamp(Number(mem) || sys.mem, 0, 100);
+    sys.net  = Math.max(0, Number(net) || sys.net);
+    sys.proc = Math.max(1, Number(proc) || sys.proc);
+    sys.up   = Math.max(0, Number(up) || sys.up);
+    renderSys();
+  };
+
