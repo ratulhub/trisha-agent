@@ -191,3 +191,22 @@ class TrishaWebWindow(QMainWindow):
         self.audio_timer.timeout.connect(self._flush_audio_level)
         self.audio_timer.start()
 
+    def _get_net_bytes(self) -> int:
+        try:
+            io = psutil.net_io_counters()
+            return io.bytes_sent + io.bytes_recv
+        except Exception:
+            return 0
+
+    def _update_telemetry(self):
+        try:
+            cpu = psutil.cpu_percent()
+            mem = psutil.virtual_memory().percent
+            now = time.time()
+            dt = max(now - self._last_net_time, 0.1)
+            current_bytes = self._get_net_bytes()
+            net_delta = max(0, current_bytes - self._last_net_bytes)
+            self._last_net_bytes = current_bytes
+            self._last_net_time = now
+            net_mb = (net_delta / (1024 * 1024)) / dt
+
