@@ -113,3 +113,22 @@ class MissionCard(QFrame):
         self.steps_layout.setSpacing(4)
         layout.addLayout(self.steps_layout)
 
+        self.step_widgets = {}
+
+    def set_steps(self, steps_data: list[dict]):
+        """Accepts [{'id': 's1', 'title': 'Search files', 'state': 'P'}, ...]"""
+        # Clear existing
+        for i in reversed(range(self.steps_layout.count())):
+            w = self.steps_layout.itemAt(i).widget()
+            if w:
+                w.deleteLater()
+        self.step_widgets.clear()
+
+        for s in steps_data:
+            row = TaskStepRow(s['title'], s['state'])
+            self.steps_layout.addWidget(row)
+            self.step_widgets[s['id']] = row
+
+    def update_step(self, step_id: str, new_title: str, new_state: str):
+        if step_id in self.step_widgets:
+            self.step_widgets[step_id].update_step(new_title, new_state)
