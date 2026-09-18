@@ -139,3 +139,20 @@ class TrishaWebWindow(QMainWindow):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
 
+        # WebEngine setup with native drag and drop
+        self.web_view = DragDropWebView(container)
+        layout.addWidget(self.web_view)
+
+        # WebEngine settings for smooth rendering & local file access
+        settings = self.web_view.settings()
+        settings.setAttribute(QWebEngineSettings.WebAttribute.JavascriptEnabled, True)
+        settings.setAttribute(QWebEngineSettings.WebAttribute.LocalContentCanAccessRemoteUrls, True)
+        settings.setAttribute(QWebEngineSettings.WebAttribute.LocalContentCanAccessFileUrls, True)
+        settings.setAttribute(QWebEngineSettings.WebAttribute.ScrollAnimatorEnabled, True)
+
+        # WebChannel Bridge
+        self.channel = QWebChannel(self)
+        self.bridge = TrishaBridge(self)
+        self.channel.registerObject("pyBridge", self.bridge)
+        self.web_view.page().setWebChannel(self.channel)
+
