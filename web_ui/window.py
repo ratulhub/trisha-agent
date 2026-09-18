@@ -240,3 +240,22 @@ class TrishaWebWindow(QMainWindow):
         js = f"if (window.setAppState) window.setAppState({json.dumps(state)});"
         self.web_view.page().runJavaScript(js)
 
+    @Slot(str, str)
+    def _on_content(self, title: str, body: str):
+        js = f"if (window.showContentReport) window.showContentReport({json.dumps(title)}, {json.dumps(body)});"
+        self.web_view.page().runJavaScript(js)
+
+    @Slot(bool)
+    def _on_mute_change(self, is_muted: bool):
+        js = f"if (window.setMutedState) window.setMutedState({str(is_muted).lower()});"
+        self.web_view.page().runJavaScript(js)
+
+    # ── Bridge Action Handlers ───────────────────────────────────────────────
+
+    def _handle_text_command(self, text: str):
+        if not text:
+            return
+        cb = self.ui_controller.on_text_command
+        if callable(cb):
+            cb(text)
+
