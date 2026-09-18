@@ -544,3 +544,19 @@
   }
   .tag{color:var(--accent);font-weight:500}
 
+  /* ================== FILES ================== */
+  .files{flex:none}
+
+  .drop{
+    display:flex;
+    align-items:center;
+    gap:.8rem;
+    padding:.85rem 0;
+    border-top:1px solid var(--hair3);
+    border-bottom:1px solid var(--hair3);
+    cursor:pointer;
+    transition:.3s cubic-bezier(.2,.8,.2,1);
+  }
+  .drop:hover{border-color:var(--hair)}
+  .drop.over{border-color:var(--accent);background:rgba(232,69,28,.04)}
+
