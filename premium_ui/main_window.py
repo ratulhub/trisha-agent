@@ -100,3 +100,17 @@ class ChatArea(QScrollArea):
             """)
             self.layout.addWidget(lbl, alignment=Qt.AlignmentFlag.AlignRight)
         else:
+            lbl.setStyleSheet("""
+                color: #0f172a;
+                font-size: 15px;
+                line-height: 1.6;
+            """)
+            self.layout.addWidget(lbl)
+
+        # Auto scroll down
+        QTimer.singleShot(50, lambda: self.verticalScrollBar().setValue(self.verticalScrollBar().maximum()))
+
+    def add_widget(self, widget: QWidget):
+        self.layout.addWidget(widget)
+        QTimer.singleShot(50, lambda: self.verticalScrollBar().setValue(self.verticalScrollBar().maximum()))
+
