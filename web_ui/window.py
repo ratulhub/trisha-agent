@@ -259,3 +259,24 @@ class TrishaWebWindow(QMainWindow):
         if callable(cb):
             cb(text)
 
+    def _handle_interrupt(self):
+        cb = self.ui_controller.on_interrupt
+        if callable(cb):
+            cb()
+
+    def _handle_toggle_mute(self):
+        self.ui_controller.muted = not self.ui_controller.muted
+
+    def _handle_toggle_fullscreen(self):
+        if self.isFullScreen():
+            self.showNormal()
+        else:
+            self.showFullScreen()
+
+    def _handle_files_loaded(self, paths_str: str):
+        if not paths_str:
+            return
+        paths = [p.strip() for p in paths_str.split(";") if p.strip()]
+        if paths:
+            self._handle_native_files_dropped(paths)
+
