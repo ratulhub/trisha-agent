@@ -1963,3 +1963,25 @@
     document.fonts.ready.then(sizeCanvas);
   }
 
+  /* ============================================================
+     QWEBCHANNEL BRIDGE INITIALIZATION
+     ============================================================ */
+  let qtRetries = 0;
+  function initQtChannel(){
+    if (typeof QWebChannel !== "undefined" && typeof qt !== "undefined" && qt.webChannelTransport){
+      new QWebChannel(qt.webChannelTransport, function(channel){
+        window.pyBridge = channel.objects.pyBridge;
+        console.log("TRISHA: PySide6 WebChannel Bridge connected.");
+      });
+    } else if (qtRetries < 30) {
+      qtRetries++;
+      setTimeout(initQtChannel, 100);
+    }
+  }
+  initQtChannel();
+
+})();
+</script>
+
+</body>
+</html>
