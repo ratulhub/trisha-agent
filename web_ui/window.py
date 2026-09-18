@@ -82,3 +82,19 @@ class TrishaBridge(QObject):
     def toggleFullscreen(self):
         self.toggle_fullscreen_sig.emit()
 
+    @Slot(str)
+    def onFilesLoaded(self, paths: str):
+        self.files_loaded_sig.emit(str(paths).strip())
+
+    @Slot()
+    def openFileDialog(self):
+        parent = self.parent() if isinstance(self.parent(), QWidget) else None
+        file_path, _ = QFileDialog.getOpenFileName(
+            parent,
+            "Select File for Trisha",
+            str(Path.home()),
+            "All Supported Files (*.*);;Images (*.png *.jpg *.jpeg *.webp);;Documents (*.pdf *.txt *.md *.py *.csv *.json)"
+        )
+        if file_path and hasattr(self.parent(), "_handle_native_files_dropped"):
+            self.parent()._handle_native_files_dropped([file_path])
+
