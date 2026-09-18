@@ -1448,3 +1448,21 @@
       lvlEl.textContent = (sum / Math.max(1, COLS)).toFixed(2);
     }
 
+    requestAnimationFrame(loop);
+  }
+
+  /* ============================================================
+     CLOCK
+     ============================================================ */
+  const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const MON  = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  const clockEl = document.getElementById('clock');
+  const dateEl  = document.getElementById('date');
+
+  function tickClock(){
+    const d = new Date();
+    clockEl.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    dateEl.textContent  = DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear();
+  }
+
