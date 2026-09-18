@@ -216,3 +216,24 @@ class TrishaMainWindow(QMainWindow):
         composer_layout = QVBoxLayout(composer_container)
         composer_layout.setContentsMargins(40, 10, 40, 30)
 
+        self.composer = CommandComposer()
+        composer_layout.addWidget(self.composer)
+
+        content_layout.addWidget(composer_container)
+        main_layout.addWidget(content_container, stretch=1)
+
+        # Initial state setup
+        self._add_greeting()
+
+    def _add_greeting(self):
+        self.chat.add_message(f"Good day, {BRAND['OWNER_NAME']}.\nI am {BRAND['TRISHA_NAME']}. How can I assist you today?")
+
+    def set_agent_status(self, mode: str, text: str, amplitude: float = 0.0):
+        self.lbl_status.setText(text)
+        self.visualizer.set_state(mode, amplitude)
+
+    def display_mission(self, goal: str, steps: list):
+        card = MissionCard(goal)
+        card.set_steps(steps)
+        self.chat.add_widget(card)
+        return card
