@@ -98,3 +98,22 @@ class TrishaBridge(QObject):
         if file_path and hasattr(self.parent(), "_handle_native_files_dropped"):
             self.parent()._handle_native_files_dropped([file_path])
 
+    @Slot(str)
+    def onDrawerAction(self, key: str):
+        self.drawer_action_sig.emit(str(key).strip())
+
+    @Slot()
+    def onCapabilitiesClick(self):
+        self.capabilities_sig.emit()
+
+
+class TrishaWebWindow(QMainWindow):
+    """Main window displaying the exact TRISHA HTML UI inside Chromium WebEngine."""
+
+    # Thread-safe signals for background threads to update UI safely
+    log_sig = Signal(str)
+    state_sig = Signal(str)
+    audio_sig = Signal(float)
+    content_sig = Signal(str, str)
+    mute_sig = Signal(bool)
+
