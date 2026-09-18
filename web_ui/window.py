@@ -210,3 +210,18 @@ class TrishaWebWindow(QMainWindow):
             self._last_net_time = now
             net_mb = (net_delta / (1024 * 1024)) / dt
 
+            procs = len(psutil.pids())
+            uptime = int(now - self._start_time)
+
+            js = f"if (window.updateSystemMetrics) window.updateSystemMetrics({cpu:.1f}, {mem:.1f}, {net_mb:.1f}, {procs}, {uptime});"
+            self.web_view.page().runJavaScript(js)
+        except Exception:
+            pass
+
+    def _flush_audio_level(self):
+        if self._pending_audio_level > 0.001:
+            lvl = self._pending_audio_level
+            self._pending_audio_level = 0.0
+            js = f"if (window.setAudioLevel) window.setAudioLevel({lvl:.3f});"
+            self.web_view.page().runJavaScript(js)
+
