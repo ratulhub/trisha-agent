@@ -119,3 +119,21 @@
   }
   .burger:active{ transform:scale(.95); }
 
+  .burger span{
+    position:absolute;
+    left:.44rem;
+    height:1px;
+    background:var(--ink);
+    transition:
+      transform .42s cubic-bezier(.32,.72,.24,1),
+      width .3s cubic-bezier(.32,.72,.24,1);
+  }
+  .burger span:nth-child(1){
+    width:1.05rem;
+    transform:translateY(-.19rem);
+  }
+  .burger span:nth-child(2){
+    width:.7rem;
+    transform:translateY(.19rem);
+  }
+
