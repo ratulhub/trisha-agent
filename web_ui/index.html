@@ -1466,3 +1466,20 @@
     dateEl.textContent  = DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear();
   }
 
+  /* ============================================================
+     SYSTEM
+     ============================================================ */
+  const sys = { cpu: 7, mem: 75, net: 1.2, proc: 302, up: 72 };
+
+  const cpuVal = document.getElementById('cpuVal'), cpuBar = document.getElementById('cpuBar');
+  const memVal = document.getElementById('memVal'), memBar = document.getElementById('memBar');
+  const netVal = document.getElementById('netVal'), netBar = document.getElementById('netBar');
+  const upVal  = document.getElementById('upVal'),  procVal = document.getElementById('procVal');
+
+  function renderSys(){
+    cpuVal.textContent = Math.round(sys.cpu) + '%';
+    cpuBar.style.width = clamp(sys.cpu, 2, 100) + '%';
+
+    memVal.textContent = Math.round(sys.mem) + '%';
+    memBar.style.width = clamp(sys.mem, 2, 100) + '%';
+
