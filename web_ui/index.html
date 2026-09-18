@@ -1327,3 +1327,25 @@
     }
     ctx.fill();
 
+    for (let j = 1; j <= ROWS; j++){
+      const f     = ROWS > 1 ? (j - 1) / (ROWS - 1) : 0;
+      const rad   = R0 * (1 - 0.36 * f);
+      const alpha = 0.92 - 0.58 * f;
+
+      ctx.fillStyle = "rgba(" + INK + "," + alpha.toFixed(3) + ")";
+      ctx.beginPath();
+
+      let any = false;
+      const y1 = cy - j * PITCH;
+      const y2 = cy + j * PITCH;
+
+      for (let i = 0; i < COLS; i++){
+        if (amps[i] * ROWS < j) continue;
+        const x = x0 + i * PITCH;
+        ctx.moveTo(x + rad, y1); ctx.arc(x, y1, rad, 0, TAU);
+        ctx.moveTo(x + rad, y2); ctx.arc(x, y2, rad, 0, TAU);
+        any = true;
+      }
+      if (any) ctx.fill();
+    }
+
