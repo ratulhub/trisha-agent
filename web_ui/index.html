@@ -1234,3 +1234,23 @@
   const pad = n => String(n).padStart(2,'0');
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+  // ── PySide6 Qt WebChannel Bridge Initialization ─────────────────────────
+  window.pyBridge = null;
+  if (typeof QWebChannel !== "undefined") {
+    new QWebChannel(qt.webChannelTransport, function(channel) {
+      window.pyBridge = channel.objects.pyBridge;
+      console.log("[Bridge] PySide6 WebChannel initialized");
+    });
+  }
+
+  /* ============================================================
+     CANVAS — dot matrix wave
+     ============================================================ */
+  const INK = "22,21,15";
+  const ACC = "232,69,28";
+  const COLS_TARGET = 68;
+
+  const wrap   = document.getElementById('waveWrap');
+  const canvas = document.getElementById('wave');
+  const ctx    = canvas.getContext('2d');
+
