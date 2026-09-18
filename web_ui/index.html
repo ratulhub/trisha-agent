@@ -1608,3 +1608,25 @@
   function setListening(on){
     listening = on;
 
+    app.classList.toggle('on', on);
+    micBtn.classList.toggle('on', on);
+    micBtn.classList.toggle('acc', on);
+    micVal.textContent = on ? 'Active' : 'Muted';
+
+    if (on) initMic();
+    else micLive = false;
+  }
+
+  window.setAppState = function(state){
+    const s = String(state || '').toUpperCase();
+    const hlb = document.querySelector('.hl-b');
+    if (s === 'LISTENING'){
+      if (hlb) hlb.innerHTML = 'Listening<span class="hl-dot">.</span>';
+      setListening(true);
+    } else if (s === 'SPEAKING'){
+      if (hlb) hlb.innerHTML = 'Speaking<span class="hl-dot">.</span>';
+      app.classList.add('on');
+      micVal.textContent = 'Speaking';
+    } else if (s === 'THINKING'){
+      if (hlb) hlb.innerHTML = 'Thinking<span class="hl-dot">.</span>';
+      app.classList.add('on');
