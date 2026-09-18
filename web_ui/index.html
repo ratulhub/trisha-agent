@@ -761,3 +761,19 @@
     border-radius:.35rem;
     cursor:pointer;
     padding:0;
+    color:var(--ink-soft);
+    transition:.32s cubic-bezier(.2,.8,.2,1);
+  }
+  .drawer-close:hover{
+    color:var(--ink);
+    border-color:rgba(22,21,15,.34);
+    transform:rotate(90deg);
+  }
+  .drawer-close svg{width:.72rem;height:.72rem;display:block}
+  .drawer-close svg path{
+    stroke:currentColor;
+    stroke-width:1.6;
+    fill:none;
+    stroke-linecap:round;
+  }
+
