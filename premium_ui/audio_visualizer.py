@@ -106,3 +106,20 @@ class FlowingVisualizer(QWidget):
             else:
                 c = QColor(self._base_color)
 
+            c.setAlpha(alpha)
+
+            # Extremely thin stroke
+            pen_width = 1.2 if r_i == 0 else 0.8
+            pen = QPen(c, pen_width)
+            pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+            painter.setPen(pen)
+
+            # Generate spline points
+            points = []
+            segment_w = w / (self._points_per_ribbon - 1)
+
+            for i in range(self._points_per_ribbon):
+                x = i * segment_w
+                # Sine wave mixed with noise/phase
+                nx = x / w
+
