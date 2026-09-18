@@ -32,3 +32,24 @@ class BrandConfig:
         self._data = self.DEFAULTS.copy()
         self._load_from_file()
 
+    def _load_from_file(self):
+        try:
+            if self.config_path.exists():
+                data = json.loads(self.config_path.read_text(encoding="utf-8"))
+                # Map config keys to brand keys
+                self._data["OWNER_NAME"] = data.get("user_name") or data.get("owner_name") or self.DEFAULTS["OWNER_NAME"]
+                self._data["CREATOR_NAME"] = data.get("creator_name") or self.DEFAULTS["CREATOR_NAME"]
+                self._data["TRISHA_NAME"] = data.get("assistant_name") or self.DEFAULTS["TRISHA_NAME"]
+                self._data["BRAND_COLOR"] = data.get("ui_color") or self.DEFAULTS["BRAND_COLOR"]
+        except Exception:
+            pass
+
+    def __getitem__(self, key: str) -> str:
+        return self._data.get(key, self.DEFAULTS.get(key, ""))
+
+    def get(self, key: str, default: str = "") -> str:
+        return self._data.get(key, default)
+
+
+# Singleton instance
+BRAND = BrandConfig()
