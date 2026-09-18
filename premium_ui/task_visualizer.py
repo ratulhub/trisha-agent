@@ -62,3 +62,18 @@ class TaskStepRow(QWidget):
         layout.addWidget(self.lbl_title)
         layout.addStretch()
 
+    def update_step(self, title: str, state: str):
+        self.lbl_title.setText(title)
+        self.dot.set_state(state)
+        if state == "P":
+            self.lbl_title.setStyleSheet("color: #94a3b8; font-size: 13px; font-weight: 400;")
+        elif state == "R":
+            self.lbl_title.setStyleSheet("color: #0f172a; font-size: 13px; font-weight: 600;")
+        elif state == "S":
+            self.lbl_title.setStyleSheet("color: #64748b; font-size: 13px; font-weight: 500;")
+        elif state == "F":
+            self.lbl_title.setStyleSheet("color: #b91c1c; font-size: 13px; font-weight: 600;")
+
+
+class MissionCard(QFrame):
+    """Card containing the live task execution graph."""
