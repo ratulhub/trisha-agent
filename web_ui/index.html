@@ -560,3 +560,26 @@
   .drop:hover{border-color:var(--hair)}
   .drop.over{border-color:var(--accent);background:rgba(232,69,28,.04)}
 
+  .drop svg{
+    flex:none;
+    width:1.1rem;height:1.1rem;
+    transition:transform .3s cubic-bezier(.2,.8,.2,1);
+  }
+  .drop:hover svg{transform:translateY(-.14rem)}
+  .drop svg path{
+    stroke:var(--accent);
+    stroke-width:1.8;
+    fill:none;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+  }
+
+  .drop-copy{min-width:0;flex:1}
+  .drop-copy b{
+    display:block;
+    font-family:var(--serif);
+    font-weight:600;
+    font-size:.88rem;
+    letter-spacing:-.012em;
+    color:var(--ink);
+    margin-bottom:.15rem;
