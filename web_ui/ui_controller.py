@@ -67,3 +67,22 @@ class TrishaHTMLUI:
     # ── Polyfill Properties used by main.py ───────────────────────────────────
 
     @property
+    def muted(self) -> bool:
+        return self._muted
+
+    @muted.setter
+    def muted(self, v: bool):
+        self._muted = bool(v)
+        self._win.mute_sig.emit(self._muted)
+        self.write_log(f"SYS: Microphone {'muted' if self._muted else 'active'}.")
+
+    @property
+    def current_file(self) -> Optional[str]:
+        return self._current_file
+
+    @property
+    def assistant_name(self) -> str:
+        return self._assistant_name
+
+    # ── Thread-Safe Action Methods ────────────────────────────────────────────
+
