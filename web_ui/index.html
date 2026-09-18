@@ -98,3 +98,24 @@
     white-space:nowrap;
   }
 
+  /* ---------- premium hamburger ---------- */
+  .burger{
+    position:relative;
+    width:2rem;
+    height:2rem;
+    flex:none;
+    background:transparent;
+    border:1px solid var(--hair);
+    border-radius:.35rem;
+    cursor:pointer;
+    padding:0;
+    margin-left:.15rem;
+    transition:.3s cubic-bezier(.2,.8,.2,1);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .burger:hover{
+    border-color:rgba(22,21,15,.36);
+    background:rgba(255,255,255,.5);
+  }
+  .burger:active{ transform:scale(.95); }
+
