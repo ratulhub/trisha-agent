@@ -422,3 +422,23 @@
   .act.on.acc .act-label::before{background:var(--accent);border-color:var(--accent)}
   .act.on.warn .act-label::before{background:var(--warn);border-color:var(--warn)}
 
+  /* ================== CENTER — voice UI ================== */
+  .center{
+    position:relative;
+    min-height:0;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:clamp(1.2rem, 3.4vmin, 2.6rem);
+    cursor:pointer;
+  }
+
+  .headline{
+    display:grid;
+    place-items:center;
+    text-align:center;
+    line-height:.9;
+  }
+
