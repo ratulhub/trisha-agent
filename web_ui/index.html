@@ -456,3 +456,18 @@
     white-space:nowrap;
   }
 
+  .hl-a{opacity:1;transform:none}
+  .hl-b{opacity:0;transform:translateY(.42em)}
+
+  .app.on .hl-a{opacity:0;transform:translateY(-.42em)}
+  .app.on .hl-b{opacity:1;transform:none}
+
+  .hl-dot{color:var(--accent)}
+
+  .wave-wrap{
+    width:100%;
+    max-width:44rem;
+    height:clamp(4.5rem, 14vmin, 8.5rem);
+    position:relative;
+  }
+
