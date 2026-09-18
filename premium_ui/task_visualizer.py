@@ -47,3 +47,18 @@ class TaskDot(QWidget):
             p.setBrush(c)
             p.drawEllipse(2, 2, 12, 12)
 
+
+class TaskStepRow(QWidget):
+    def __init__(self, title: str, state="P", parent=None):
+        super().__init__(parent)
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(0, 4, 0, 4)
+
+        self.dot = TaskDot(state)
+        self.lbl_title = QLabel(title)
+        self.lbl_title.setStyleSheet("color: #334155; font-size: 13px; font-weight: 500;")
+
+        layout.addWidget(self.dot)
+        layout.addWidget(self.lbl_title)
+        layout.addStretch()
+
