@@ -1305,3 +1305,25 @@
     const cy = Math.round(H / 2);
     const x0 = (W - (COLS - 1) * PITCH) / 2;
 
+    const grad = ctx.createLinearGradient(0, 0, W, 0);
+    grad.addColorStop(0,    "rgba(" + INK + ",0)");
+    grad.addColorStop(0.16, "rgba(" + INK + ",0.16)");
+    grad.addColorStop(0.84, "rgba(" + INK + ",0.16)");
+    grad.addColorStop(1,    "rgba(" + INK + ",0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, cy, W, 1);
+
+    const gRad = PITCH * 0.09;
+    ctx.fillStyle = "rgba(" + INK + ",0.055)";
+    ctx.beginPath();
+    for (let j = 1; j <= ROWS; j++){
+      const y1 = cy - j * PITCH;
+      const y2 = cy + j * PITCH;
+      for (let i = 0; i < COLS; i++){
+        const x = x0 + i * PITCH;
+        ctx.moveTo(x + gRad, y1); ctx.arc(x, y1, gRad, 0, TAU);
+        ctx.moveTo(x + gRad, y2); ctx.arc(x, y2, gRad, 0, TAU);
+      }
+    }
+    ctx.fill();
+
