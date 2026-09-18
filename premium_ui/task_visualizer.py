@@ -32,3 +32,18 @@ class TaskDot(QWidget):
         }
         c = color_map.get(self.state, QColor("#e2e8f0"))
 
+        if self.state in ("P", "X"):
+            p.setPen(QPen(c, 2))
+            p.drawEllipse(2, 2, 12, 12)
+        elif self.state == "R":
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(c)
+            p.drawEllipse(2, 2, 12, 12)
+            # Inner white pulse
+            p.setBrush(QColor("#ffffff"))
+            p.drawEllipse(5, 5, 6, 6)
+        else: # S or F
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(c)
+            p.drawEllipse(2, 2, 12, 12)
+
