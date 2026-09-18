@@ -1595,3 +1595,16 @@
       const src = audioCtx.createMediaStreamSource(stream);
       analyser = audioCtx.createAnalyser();
       analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.76;
+      src.connect(analyser);
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+      micLive = true;
+    }catch(e){
+      analyser = null;
+      micLive = false;
+    }
+  }
+
+  function setListening(on){
+    listening = on;
+
