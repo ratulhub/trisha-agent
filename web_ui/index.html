@@ -1380,3 +1380,18 @@
   let energy    = 0;
   let liveAudioLevel = 0; // Live PCM audio level injected from Python
 
+  let audioCtx = null, analyser = null, freqData = null, micLive = false;
+
+  window.setAudioLevel = function(lvl){
+    liveAudioLevel = Math.max(liveAudioLevel, clamp(Number(lvl) || 0, 0, 1.0));
+  };
+
+  /* ============================================================
+     LOOP
+     ============================================================ */
+  let frameCount = 0;
+  const lvlEl = document.getElementById('lvl');
+
+  function loop(now){
+    const t = now * 0.001;
+
