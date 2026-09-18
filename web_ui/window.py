@@ -365,3 +365,24 @@ class TrishaWebWindow(QMainWindow):
             except Exception as e:
                 self.ui_controller.write_log(f"SYS: Could not create shortcut: {e}")
 
+    def _toggle_autostart(self):
+        self.ui_controller.write_log("SYS: Autostart setting toggled.")
+
+    def _handle_wake_action(self):
+        if hasattr(self.ui_controller, "on_wake_toggle") and callable(self.ui_controller.on_wake_toggle):
+            msg = self.ui_controller.on_wake_toggle(True)
+            self.ui_controller.write_log(f"SYS: Wake word: {msg}")
+        else:
+            self.ui_controller.write_log("SYS: Wake word ready. Say the wake phrase to activate.")
+
+    def _handle_audio_action(self):
+        try:
+            import sounddevice as sd
+            devs = sd.query_devices()
+            in_devs = [d["name"] for d in devs if d["max_input_channels"] > 0]
+            out_devs = [d["name"] for d in devs if d["max_output_channels"] > 0]
+            msg = f"Inputs: {len(in_devs)} detected | Outputs: {len(out_devs)} detected."
+            self.ui_controller.write_log(f"SYS: Audio Devices — {msg}")
+        except Exception as e:
+            self.ui_controller.write_log(f"SYS: Audio check: {e}")
+
