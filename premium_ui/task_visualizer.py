@@ -10,3 +10,25 @@ from PySide6.QtGui import QFont, QColor, QPainter, QPen
 
 class TaskDot(QWidget):
     """Subtle marker for a step: Pending, Running, Success, Failed."""
+    def __init__(self, state="P", parent=None):
+        super().__init__(parent)
+        self.setFixedSize(16, 16)
+        self.state = state  # "P" (pending), "R" (running), "S" (success), "F" (failed), "X" (skipped)
+
+    def set_state(self, state: str):
+        self.state = state
+        self.update()
+
+    def paintEvent(self, event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+
+        color_map = {
+            "P": QColor("#e2e8f0"),  # light gray
+            "R": QColor("#3b82f6"),  # blue
+            "S": QColor("#10b981"),  # green
+            "F": QColor("#ef4444"),  # red
+            "X": QColor("#cbd5e1")   # muted gray
+        }
+        c = color_map.get(self.state, QColor("#e2e8f0"))
+
