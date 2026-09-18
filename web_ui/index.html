@@ -1716,3 +1716,22 @@
     el.classList.add('pulse');
   }
 
+  /* ============================================================
+     DRAWER ITEMS
+     ============================================================ */
+  const autostartVal = document.getElementById('autostartVal');
+
+  document.querySelectorAll('.ditem').forEach(function(item){
+    item.addEventListener('click', function(){
+      const key = item.dataset.key;
+
+      if (item.dataset.toggle === 'true'){
+        item.classList.toggle('on');
+        pulse(item);
+        const label = item.querySelector('.dlabel').textContent.trim();
+        const state = item.classList.contains('on') ? 'on' : 'off';
+        addEntry('sys', label + ' turned ' + state + '.', 'Controls');
+      } else {
+        pulse(item);
+      }
+
