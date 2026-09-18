@@ -595,3 +595,25 @@
     line-height:1.7;
   }
 
+  .dropnote{
+    padding-top:.5rem;
+    font-family:var(--mono);
+    font-size:.54rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+  }
+
+  /* ================== MESSAGE ================== */
+  .compose{flex:none;display:flex;flex-direction:column;gap:.7rem}
+
+  .cmd-wrap{
+    display:flex;
+    align-items:center;
+    gap:.6rem;
+    border-bottom:1px solid var(--hair);
+    padding-bottom:.45rem;
+    transition:border-color .3s ease;
+  }
+  .cmd-wrap:focus-within{border-color:var(--ink)}
+
