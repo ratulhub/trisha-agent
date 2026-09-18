@@ -491,3 +491,24 @@
     letter-spacing:.05em;
   }
 
+  /* ================== JOURNAL ================== */
+  .journal{flex:1;min-height:0;display:flex;flex-direction:column}
+
+  .log{
+    flex:1;
+    min-height:0;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    padding-right:.35rem;
+    user-select:text;
+  }
+
+  .msg{
+    display:grid;
+    grid-template-columns:3.1rem 1fr;
+    gap:.75rem;
+    padding:.7rem 0;
+    border-bottom:1px solid var(--hair3);
+  }
+  .msg:last-child{border-bottom:0}
+
