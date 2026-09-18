@@ -329,3 +329,28 @@ class TrishaWebWindow(QMainWindow):
         elif key == "pluginsettings":
             self._handle_pluginsettings_action()
 
+    def _handle_capabilities_click(self):
+        summary = (
+            "TRISHA Autonomous Capabilities:\n"
+            "• Autonomous Multi-Step Execution (agent_task)\n"
+            "• Deep Web Search & Site Crawler (web_search, browser_control)\n"
+            "• Operating System & Desktop Management (open_app, computer_control)\n"
+            "• Terminal & Shell Execution (terminal_agent)\n"
+            "• Intelligent File System Operations (filesystem_agent, file_processor)\n"
+            "• Hardware & Hardware Discovery (system_discovery, system_status)\n"
+            "• Coding & Development Assistant (code_helper, dev_agent)\n"
+            "• Audio & Vision Perception (screen_process, live multimodal)"
+        )
+        self.ui_controller.write_log(f"SYS: {summary}")
+
+    def _create_desktop_shortcut(self):
+        try:
+            import winshell
+            desktop = Path(winshell.desktop())
+            target = Path(sys.executable).parent.parent / "run_trisha.bat"
+            shortcut_file = desktop / "Trisha.lnk"
+            with winshell.shortcut(str(shortcut_file)) as link:
+                link.path = str(target.resolve())
+                link.description = "TRISHA Executive AI Assistant"
+            self.ui_controller.write_log("SYS: Desktop shortcut created successfully.")
+        except Exception:
