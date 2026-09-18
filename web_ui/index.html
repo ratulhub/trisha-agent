@@ -404,3 +404,21 @@
     transition:background .28s ease, border-color .28s ease;
   }
 
+  .act-val{
+    font-family:var(--mono);
+    font-size:.54rem;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    transition:color .28s ease;
+    white-space:nowrap;
+  }
+
+  .act:hover .act-label{color:var(--ink);transform:translateX(.18rem)}
+
+  .act.on .act-label{color:var(--ink)}
+  .act.on .act-val{color:var(--ink-soft)}
+  .act.on .act-label::before{background:var(--ink);border-color:var(--ink)}
+  .act.on.acc .act-label::before{background:var(--accent);border-color:var(--accent)}
+  .act.on.warn .act-label::before{background:var(--warn);border-color:var(--warn)}
+
