@@ -195,3 +195,22 @@
     font-variation-settings:"opsz" 40;
   }
 
+  .mh-date{
+    font-family:var(--mono);
+    font-size:.56rem;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+  }
+
+  /* ================== THREE COLUMNS ================== */
+  .columns{
+    min-height:0;
+    display:grid;
+    grid-template-columns:
+      clamp(10rem, 14vw, 13.5rem)
+      minmax(0,1fr)
+      clamp(13rem, 21vw, 20rem);
+    gap:0;
+  }
+
