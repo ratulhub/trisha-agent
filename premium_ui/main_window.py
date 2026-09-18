@@ -78,3 +78,25 @@ class ChatArea(QScrollArea):
         self.setWidgetResizable(True)
         self.setStyleSheet("QScrollArea { border: none; background-color: #ffffff; }")
 
+        self.content = QWidget()
+        self.content.setStyleSheet("background-color: #ffffff;")
+        self.layout = QVBoxLayout(self.content)
+        self.layout.setAlignment(Qt.AlignmentFlag.AlignTop)
+        self.layout.setContentsMargins(40, 40, 40, 40)
+        self.layout.setSpacing(24)
+
+        self.setWidget(self.content)
+
+    def add_message(self, text: str, is_user: bool = False):
+        lbl = QLabel(text)
+        lbl.setWordWrap(True)
+        if is_user:
+            lbl.setStyleSheet("""
+                background-color: #f1f5f9;
+                color: #334155;
+                padding: 16px 20px;
+                border-radius: 12px;
+                font-size: 15px;
+            """)
+            self.layout.addWidget(lbl, alignment=Qt.AlignmentFlag.AlignRight)
+        else:
