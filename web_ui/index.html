@@ -1786,3 +1786,21 @@
     toggleListeningFromUser();
   });
 
+  micBtn.addEventListener('click', toggleListeningFromUser);
+
+  document.getElementById('interrupt').addEventListener('click', function(){
+    if (listening) setListening(false);
+    addEntry('sys', 'Interrupted by user.', 'System');
+    if (window.pyBridge && window.pyBridge.onInterrupt){
+      window.pyBridge.onInterrupt();
+    }
+  });
+
+  window.addEventListener('keydown', function(e){
+    if (e.code === 'Escape' && drawer.classList.contains('on')){
+      e.preventDefault();
+      e.stopPropagation();
+      closeDrawer();
+      return;
+    }
+
