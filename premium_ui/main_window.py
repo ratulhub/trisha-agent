@@ -163,3 +163,21 @@ class TrishaMainWindow(QMainWindow):
         self.setMinimumSize(1000, 700)
         self.setStyleSheet("QMainWindow { background-color: #ffffff; }")
 
+        # Main layout
+        central_widget = QWidget()
+        self.setCentralWidget(central_widget)
+        main_layout = QHBoxLayout(central_widget)
+        main_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.setSpacing(0)
+
+        # 1. Sidebar
+        self.sidebar = Sidebar()
+        main_layout.addWidget(self.sidebar)
+
+        # 2. Main content area
+        content_container = QWidget()
+        content_container.setStyleSheet("background-color: #ffffff;")
+        content_layout = QVBoxLayout(content_container)
+        content_layout.setContentsMargins(0, 0, 0, 0)
+        content_layout.setSpacing(0)
+
