@@ -123,3 +123,25 @@ class FlowingVisualizer(QWidget):
                 # Sine wave mixed with noise/phase
                 nx = x / w
 
+                # Combine two sine waves for organic look
+                wave1 = math.sin((nx * math.pi * freq) + self._phase + ribbon_offset)
+                wave2 = math.cos((nx * math.pi * (freq * 0.5)) - (self._phase * 1.2) + ribbon_offset)
+
+                # Envelope: maximum amplitude at center, fading out at edges
+                envelope = math.sin(nx * math.pi)
+
+                y_offset = (wave1 + (wave2 * 0.5)) * h * 0.4 * self._disp_amp * amp_mod * envelope
+                y = cy + y_offset
+                points.append(QPointF(x, y))
+
+            # Bezier spline interpolation
+            path.moveTo(points[0])
+            for i in range(1, len(points) - 1):
+                p_c = points[i]
+                p_n = points[i+1]
+                mid_x = (p_c.x() + p_n.x()) / 2.0
+                mid_y = (p_c.y() + p_n.y()) / 2.0
+                path.quadTo(p_c.x(), p_c.y(), mid_x, mid_y)
+
+            path.lineTo(points[-1])
+            painter.drawPath(path)
