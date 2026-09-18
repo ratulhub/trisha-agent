@@ -1577,3 +1577,21 @@
     logEl.scrollTop = logEl.scrollHeight;
   };
 
+  SEED.forEach(function(m){ addEntry(m.k, m.text, m.tag); });
+
+  /* ============================================================
+     LISTENING STATE
+     ============================================================ */
+  const app    = document.getElementById('app');
+  const center = document.getElementById('center');
+  const micBtn = document.getElementById('micBtn');
+  const micVal = document.getElementById('micVal');
+
+  async function initMic(){
+    if (audioCtx || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = audioCtx.createMediaStreamSource(stream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
