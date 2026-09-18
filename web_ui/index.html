@@ -1826,3 +1826,16 @@
     }
   }, true);
 
+  /* ============================================================
+     MESSAGE
+     ============================================================ */
+  const cmdInput = document.getElementById('cmd');
+  const sendBtn  = document.getElementById('send');
+
+  function submitCommand(){
+    const v = cmdInput.value.trim();
+    if (!v) return;
+
+    addEntry('you', v);
+    cmdInput.value = '';
+
