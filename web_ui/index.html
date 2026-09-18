@@ -1435,3 +1435,16 @@
         v = Math.pow(raw, 0.8) * edg * 1.35;
         amps[i] = amps[i] * 0.60 + v * 0.40;
       } else {
+        v = ampAt(i, t) * gain;
+        if (v > 1) v = 1;
+        amps[i] = amps[i] * 0.72 + v * 0.28;
+      }
+      sum += amps[i];
+    }
+
+    render();
+
+    if ((frameCount++ & 7) === 0){
+      lvlEl.textContent = (sum / Math.max(1, COLS)).toFixed(2);
+    }
+
