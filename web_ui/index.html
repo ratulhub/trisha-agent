@@ -1859,3 +1859,22 @@
     if (e.key === 'Enter'){ e.preventDefault(); submitCommand(); }
   });
 
+  /* ============================================================
+     CAPABILITIES
+     ============================================================ */
+  document.getElementById('capBtn').addEventListener('click', function(){
+    if (window.pyBridge && window.pyBridge.onCapabilitiesClick){
+      window.pyBridge.onCapabilitiesClick();
+    } else {
+      addEntry('ai', 'I can open apps, browse, search, play media, manage files, run commands, monitor your system and keep your desktop in order. Just tell me what you need.');
+      addEntry('sys', 'Capability index loaded — 24 autonomous routines available.', 'Core');
+    }
+  });
+
+  /* ============================================================
+     FILES
+     ============================================================ */
+  const drop      = document.getElementById('drop');
+  const fileInput = document.getElementById('fileInput');
+  const dropNote  = document.getElementById('dropNote');
+
