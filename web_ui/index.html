@@ -1395,3 +1395,24 @@
   function loop(now){
     const t = now * 0.001;
 
+    let target;
+    if (liveAudioLevel > 0.01){
+      // Modulated by real PCM audio stream from Python
+      target = clamp(0.18 + liveAudioLevel * 2.6, 0.12, 1.0);
+      energy += (target - energy) * 0.38;
+      liveAudioLevel *= 0.90; // smooth natural decay
+    } else if (micLive && analyser && freqData){
+      analyser.getByteFrequencyData(freqData);
+      let sum = 0;
+      for (let i = 0; i < freqData.length; i++) sum += freqData[i];
+      const avg = sum / freqData.length / 255;
+      target = clamp(0.16 + avg * 3.2, 0.10, 1);
+      energy += (target - energy) * 0.24;
+    } else if (listening){
+      target = 0.52 + 0.48 * Math.abs(Math.sin(t * 1.9) * Math.sin(t * 1.13 + 1.3));
+      energy += (target - energy) * 0.055;
+    } else {
+      target = 0.11 + 0.05 * Math.sin(t * 0.8);
+      energy += (target - energy) * 0.05;
+    }
+
