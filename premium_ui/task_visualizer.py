@@ -77,3 +77,21 @@ class TaskStepRow(QWidget):
 
 class MissionCard(QFrame):
     """Card containing the live task execution graph."""
+    def __init__(self, mission_goal: str, parent=None):
+        super().__init__(parent)
+        self.setStyleSheet("""
+            MissionCard {
+                background-color: #ffffff;
+                border: 1px solid #e2e8f0;
+                border-radius: 12px;
+            }
+        """)
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(16, 16, 16, 16)
+        layout.setSpacing(8)
+
+        # Header
+        self.lbl_header = QLabel("MISSION")
+        self.lbl_header.setStyleSheet("color: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: 1px;")
+
