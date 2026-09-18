@@ -84,3 +84,22 @@ class PremiumTrishaUI:
     @on_audio_device_change.setter
     def on_audio_device_change(self, cb): pass
 
+    # ── UI Command Methods ───────────────────────────────────────────────
+    def wait_for_api_key(self):
+        pass
+
+    def apply_state(self, state: str, amp: float = 0.0):
+        self.set_state(state, amp)
+
+    def set_state(self, state: str, amp: float = 0.0):
+        # Map main.py states to Visualizer states
+        mode_map = {
+            "IDLE": "IDLE",
+            "SLEEPING": "PAUSED",
+            "LISTENING": "LISTENING",
+            "THINKING": "THINKING",
+            "SPEAKING": "SPEAKING",
+            "ERROR": "ERROR"
+        }
+        self._win.set_agent_status(mode_map.get(state, "IDLE"), state, amp)
+
