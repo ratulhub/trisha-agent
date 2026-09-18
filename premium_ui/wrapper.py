@@ -103,3 +103,25 @@ class PremiumTrishaUI:
         }
         self._win.set_agent_status(mode_map.get(state, "IDLE"), state, amp)
 
+    def write_log(self, msg: str):
+        # We no longer display raw debug logs on the Premium UI.
+        # However, we can push specific updates to chat.
+        if msg.startswith("SYS:"):
+            from PySide6.QtCore import QTimer
+            QTimer.singleShot(0, lambda: self._win.lbl_status.setText(msg[5:]))
+
+    def set_camera_frame(self, frame, detection_result=None):
+        pass # Optional extension for vision panel
+
+    def update_volume(self, value: float):
+        self.set_state("LISTENING", value)
+
+    def prompt_reconfig(self):
+        self._win.chat.add_message("API Key invalid or missing. Please configure it in Settings.", is_user=False)
+
+    def show_confirm(self, title: str, detail: str) -> None:
+        self._win.chat.add_message(f"CONFIRMATION REQUIRED: {title} - {detail}\nPlease respond 'yes' to proceed.", is_user=False)
+
+    def hide_confirm(self):
+        pass  # We don't have a blocking overlay to hide in Premium mode
+
