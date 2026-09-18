@@ -317,3 +317,15 @@ class TrishaWebWindow(QMainWindow):
         elif key == "customise":
             self.ui_controller.write_log("SYS: Assistant configuration loaded from config/api_keys.json.")
         elif key == "morning":
+            self.ui_controller.write_log("SYS: Morning brief scheduled for daily 8:00 AM check-in.")
+        elif key == "wake":
+            self._handle_wake_action()
+        elif key == "audio":
+            self._handle_audio_action()
+        elif key == "memory":
+            self._handle_memory_action()
+        elif key == "plugins":
+            self._handle_plugins_action()
+        elif key == "pluginsettings":
+            self._handle_pluginsettings_action()
+
