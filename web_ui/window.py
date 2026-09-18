@@ -45,3 +45,24 @@ class DragDropWebView(QWebEngineView):
         else:
             super().dragEnterEvent(e)
 
+    def dropEvent(self, e):
+        if e.mimeData().hasUrls():
+            e.acceptProposedAction()
+            paths = [u.toLocalFile() for u in e.mimeData().urls() if u.isLocalFile()]
+            if paths and hasattr(self.window(), "_handle_native_files_dropped"):
+                self.window()._handle_native_files_dropped(paths)
+        else:
+            super().dropEvent(e)
+
+
+class TrishaBridge(QObject):
+    """Bridge object exposed to JavaScript via QWebChannel."""
+
+    text_command_sig = Signal(str)
+    interrupt_sig = Signal()
+    toggle_mute_sig = Signal()
+    toggle_fullscreen_sig = Signal()
+    files_loaded_sig = Signal(str)
+    drawer_action_sig = Signal(str)
+    capabilities_sig = Signal()
+
