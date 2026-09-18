@@ -1630,3 +1630,15 @@
     } else if (s === 'THINKING'){
       if (hlb) hlb.innerHTML = 'Thinking<span class="hl-dot">.</span>';
       app.classList.add('on');
+      micVal.textContent = 'Thinking';
+    } else if (s === 'SLEEPING'){
+      if (hlb) hlb.innerHTML = 'Sleeping<span class="hl-dot">.</span>';
+      setListening(false);
+      micVal.textContent = 'Sleeping';
+    } else {
+      if (hlb) hlb.innerHTML = 'Listening<span class="hl-dot">.</span>';
+      setListening(false);
+      micVal.textContent = 'Active';
+    }
+  };
+
