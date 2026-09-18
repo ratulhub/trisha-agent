@@ -1909,3 +1909,21 @@
     if (fileInput.files.length) handleFiles(fileInput.files);
   });
 
+  function handleFiles(files){
+    const names = Array.prototype.map.call(files, function(f){ return f.name; });
+    dropNote.textContent = names.length + ' file' + (names.length > 1 ? 's' : '') +
+      ' loaded — ' + names.join(', ');
+    names.forEach(function(n){
+      addEntry('sys', 'File received: ' + n, 'Upload');
+    });
+    addEntry('ai', 'Got it. Indexing ' + (names.length > 1 ? 'those files' : 'that file') + ' now.');
+
+    if (window.pyBridge && window.pyBridge.onFilesLoaded){
+      const paths = [];
+      for (let i = 0; i < files.length; i++){
+        paths.push(files[i].path || files[i].name);
+      }
+      window.pyBridge.onFilesLoaded(paths.join(';'));
+    }
+  }
+
