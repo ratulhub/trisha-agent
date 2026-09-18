@@ -1735,3 +1735,20 @@
         pulse(item);
       }
 
+      if (key === 'fullscreen'){
+        toggleFullscreen();
+      } else if (key === 'autostart'){
+        const isOn = autostartVal.textContent.trim() === 'On';
+        autostartVal.textContent = isOn ? 'Off' : 'On';
+        item.classList.toggle('on', !isOn);
+        item.classList.toggle('ok', !isOn);
+        addEntry('sys', 'Auto-start ' + (isOn ? 'disabled' : 'enabled') + '.', 'Controls');
+      }
+
+      // Notify Python backend
+      if (window.pyBridge && window.pyBridge.onDrawerAction){
+        window.pyBridge.onDrawerAction(key);
+      }
+    });
+  });
+
