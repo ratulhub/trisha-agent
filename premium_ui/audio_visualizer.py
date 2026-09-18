@@ -67,3 +67,20 @@ class FlowingVisualizer(QWidget):
             target_amp = 0.02
             speed = 0.2
 
+        # Smooth interpolation
+        self._disp_amp += (target_amp - self._disp_amp) * 0.15
+        self._phase += 0.03 * speed
+
+        self.update() # trigger paint event
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+
+        w = self.width()
+        h = self.height()
+        cy = h / 2.0
+
+        if w <= 0 or h <= 0:
+            return
+
