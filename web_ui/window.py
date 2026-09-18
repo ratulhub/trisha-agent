@@ -354,3 +354,14 @@ class TrishaWebWindow(QMainWindow):
                 link.description = "TRISHA Executive AI Assistant"
             self.ui_controller.write_log("SYS: Desktop shortcut created successfully.")
         except Exception:
+            # Fallback batch link
+            try:
+                import os
+                desktop = os.path.join(os.path.expanduser("~"), "Desktop")
+                sc_path = os.path.join(desktop, "Trisha.bat")
+                with open(sc_path, "w", encoding="utf-8") as f:
+                    f.write(f'@start "" "{Path("run_trisha.bat").resolve()}"\n')
+                self.ui_controller.write_log("SYS: Desktop shortcut created at Desktop/Trisha.bat.")
+            except Exception as e:
+                self.ui_controller.write_log(f"SYS: Could not create shortcut: {e}")
+
