@@ -47,3 +47,20 @@ class Sidebar(QFrame):
             }}
         """)
 
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(12, 24, 12, 24)
+        layout.setSpacing(4)
+
+        # Brand header
+        header = QLabel(BRAND["TRISHA_NAME"])
+        header.setStyleSheet("color: #0f172a; font-size: 18px; font-weight: 800; letter-spacing: 2px; padding-left: 10px; margin-bottom: 20px;")
+        layout.addWidget(header)
+
+        # Navigation Links
+        self.buttons = {}
+        for text in ["Home", "Tasks", "Memory", "Computer", "Browser", "Activity", "Settings"]:
+            btn = QPushButton(text)
+            btn.setCheckable(True)
+            self.buttons[text] = btn
+            layout.addWidget(btn)
+
