@@ -1804,3 +1804,25 @@
       return;
     }
 
+    if (drawer.classList.contains('on')) return;
+
+    if (e.code === 'Space' && document.activeElement !== document.getElementById('cmd')){
+      e.preventDefault();
+      toggleListeningFromUser();
+    }
+    if (e.code === 'Escape'){
+      if (window.pyBridge && window.pyBridge.onInterrupt){
+        window.pyBridge.onInterrupt();
+      }
+      if (listening) setListening(false);
+    }
+    if (e.key === 'F8'){
+      e.preventDefault();
+      toggleListeningFromUser();
+    }
+    if (e.key === 'F11'){
+      e.preventDefault();
+      toggleFullscreen();
+    }
+  }, true);
+
