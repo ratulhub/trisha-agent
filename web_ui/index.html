@@ -1752,3 +1752,21 @@
     });
   });
 
+  function toggleFullscreen(){
+    if (window.pyBridge && window.pyBridge.toggleFullscreen){
+      window.pyBridge.toggleFullscreen();
+      return;
+    }
+    const el = document.documentElement;
+    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    try{
+      if (!isFs){
+        if (el.requestFullscreen) el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    }catch(e){ }
+  }
+
