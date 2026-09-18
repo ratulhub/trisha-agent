@@ -1359,3 +1359,24 @@
       const fr  = lit - n;
       if (n >= ROWS || fr < 0.08) continue;
 
+      const rad = R0 * (0.42 + 0.82 * fr);
+      const x   = x0 + i * PITCH;
+      const y1  = cy - (n + 1) * PITCH;
+      const y2  = cy + (n + 1) * PITCH;
+
+      ctx.moveTo(x + rad, y1); ctx.arc(x, y1, rad, 0, TAU);
+      ctx.moveTo(x + rad, y2); ctx.arc(x, y2, rad, 0, TAU);
+      caps = true;
+    }
+    if (caps) ctx.fill();
+  }
+
+  /* ============================================================
+     STATE & LIVE AUDIO
+     ============================================================ */
+  let listening = false;
+  let coreOn    = true;
+  let recOn     = false;
+  let energy    = 0;
+  let liveAudioLevel = 0; // Live PCM audio level injected from Python
+
