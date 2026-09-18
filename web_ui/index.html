@@ -1528,3 +1528,13 @@
         '<span class="txt">' + esc(text) + '</span>';
     }
 
+    logEl.appendChild(el);
+    entries++;
+    logCount.textContent = entries;
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  window.addJournalEntry = function(kind, text, tag){
+    addEntry(kind, text, tag);
+  };
+
