@@ -155,3 +155,11 @@ class CommandComposer(QFrame):
         """)
         layout.addWidget(self.btn_send)
 
+
+class TrishaMainWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle(BRAND["TRISHA_NAME"])
+        self.setMinimumSize(1000, 700)
+        self.setStyleSheet("QMainWindow { background-color: #ffffff; }")
+
