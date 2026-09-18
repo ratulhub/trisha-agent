@@ -181,3 +181,22 @@ class TrishaMainWindow(QMainWindow):
         content_layout.setContentsMargins(0, 0, 0, 0)
         content_layout.setSpacing(0)
 
+        # 2a. Upper section (Chat + Visualizer)
+        upper_widget = QWidget()
+        upper_layout = QHBoxLayout(upper_widget)
+        upper_layout.setContentsMargins(0, 0, 0, 0)
+
+        # Chat area
+        self.chat = ChatArea()
+        upper_layout.addWidget(self.chat, stretch=3)
+
+        # Visualizer area
+        vis_container = QWidget()
+        vis_container.setFixedWidth(300)
+        vis_layout = QVBoxLayout(vis_container)
+        vis_layout.setContentsMargins(20, 40, 20, 40)
+
+        self.lbl_status = QLabel("Ready")
+        self.lbl_status.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.lbl_status.setStyleSheet("color: #64748b; font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;")
+
