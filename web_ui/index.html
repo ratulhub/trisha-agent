@@ -1291,3 +1291,17 @@
       + 0.10 * Math.sin(u * 19.4 - travel * 4.7 + 2.6)
       + 0.06 * Math.sin(u * 33.0 + travel * 7.3);
 
+    a = Math.abs(a);
+    const edge = Math.pow(Math.sin(Math.PI * u), 0.42);
+    a *= edge;
+
+    return Math.min(1, a * 1.16);
+  }
+
+  function render(){
+    if (!W || !H) return;
+    ctx.clearRect(0, 0, W, H);
+
+    const cy = Math.round(H / 2);
+    const x0 = (W - (COLS - 1) * PITCH) / 2;
+
