@@ -47,3 +47,23 @@ class FlowingVisualizer(QWidget):
         self._accent_color = QColor(accent_hex)
 
     def update_animation(self):
+        # State-driven physics
+        target_amp = 0.0
+        speed = 1.0
+
+        if self.mode == "IDLE":
+            target_amp = 0.05
+            speed = 0.5
+        elif self.mode == "LISTENING":
+            target_amp = 0.15 + (self.amplitude * 0.4)
+            speed = 1.5 + (self.amplitude * 2.0)
+        elif self.mode == "THINKING":
+            target_amp = 0.25
+            speed = 0.8
+        elif self.mode == "SPEAKING":
+            target_amp = 0.3 + (self.amplitude * 0.7)
+            speed = 2.5 + (self.amplitude * 3.0)
+        elif self.mode == "ERROR":
+            target_amp = 0.02
+            speed = 0.2
+
