@@ -156,3 +156,19 @@ class TrishaWebWindow(QMainWindow):
         self.channel.registerObject("pyBridge", self.bridge)
         self.web_view.page().setWebChannel(self.channel)
 
+        # Connect Bridge signals to UI controller
+        self.bridge.text_command_sig.connect(self._handle_text_command)
+        self.bridge.interrupt_sig.connect(self._handle_interrupt)
+        self.bridge.toggle_mute_sig.connect(self._handle_toggle_mute)
+        self.bridge.toggle_fullscreen_sig.connect(self._handle_toggle_fullscreen)
+        self.bridge.files_loaded_sig.connect(self._handle_files_loaded)
+        self.bridge.drawer_action_sig.connect(self._handle_drawer_action)
+        self.bridge.capabilities_sig.connect(self._handle_capabilities_click)
+
+        # Connect thread-safe background signals to GUI slots
+        self.log_sig.connect(self._on_log)
+        self.state_sig.connect(self._on_state)
+        self.audio_sig.connect(self._on_audio_level)
+        self.content_sig.connect(self._on_content)
+        self.mute_sig.connect(self._on_mute_change)
+
