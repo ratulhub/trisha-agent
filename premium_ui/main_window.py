@@ -64,3 +64,17 @@ class Sidebar(QFrame):
             self.buttons[text] = btn
             layout.addWidget(btn)
 
+        layout.addStretch()
+
+        # Owner footer
+        footer = QLabel(f"Owner:\n{BRAND['OWNER_NAME']}")
+        footer.setStyleSheet("color: #94a3b8; font-size: 11px; padding-left: 10px;")
+        layout.addWidget(footer)
+
+
+class ChatArea(QScrollArea):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWidgetResizable(True)
+        self.setStyleSheet("QScrollArea { border: none; background-color: #ffffff; }")
+
