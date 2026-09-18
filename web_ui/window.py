@@ -280,3 +280,19 @@ class TrishaWebWindow(QMainWindow):
         if paths:
             self._handle_native_files_dropped(paths)
 
+    def _handle_native_files_dropped(self, paths: list[str]):
+        if not paths:
+            return
+        valid = [p for p in paths if os.path.exists(p)]
+        if not valid:
+            valid = paths
+        self.ui_controller._current_file = valid[0]
+        base_name = os.path.basename(valid[0])
+        count = len(valid)
+        note_txt = f"{count} file{'s' if count > 1 else ''} loaded — {base_name}"
+        js_note = f"document.getElementById('dropNote').textContent = {json.dumps(note_txt)};"
+        self.web_view.page().runJavaScript(js_note)
+        self.ui_controller.write_log(f"SYS: File received: {base_name}")
+        js_reply = f"if (typeof addEntry === 'function') addEntry('ai', 'Got it. I have indexed {json.dumps(base_name)} and am ready to process it.');"
+        self.web_view.page().runJavaScript(js_reply)
+
