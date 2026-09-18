@@ -172,3 +172,22 @@ class TrishaWebWindow(QMainWindow):
         self.content_sig.connect(self._on_content)
         self.mute_sig.connect(self._on_mute_change)
 
+        # Load HTML
+        html_path = Path(__file__).parent / "index.html"
+        if not html_path.exists():
+            html_path = Path("web_ui/index.html").resolve()
+        self.web_view.load(QUrl.fromLocalFile(str(html_path.resolve())))
+
+        # Telemetry Timer: reads real CPU, RAM, Network, Procs, Uptime every 1000ms
+        self.metrics_timer = QTimer(self)
+        self.metrics_timer.setInterval(1000)
+        self.metrics_timer.timeout.connect(self._update_telemetry)
+        self.metrics_timer.start()
+
+        # Audio level throttle timer (30 Hz)
+        self._pending_audio_level: float = 0.0
+        self.audio_timer = QTimer(self)
+        self.audio_timer.setInterval(33)
+        self.audio_timer.timeout.connect(self._flush_audio_level)
+        self.audio_timer.start()
+
