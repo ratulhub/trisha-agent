@@ -225,3 +225,18 @@ class TrishaWebWindow(QMainWindow):
             js = f"if (window.setAudioLevel) window.setAudioLevel({lvl:.3f});"
             self.web_view.page().runJavaScript(js)
 
+    @Slot(float)
+    def _on_audio_level(self, level: float):
+        if level > self._pending_audio_level:
+            self._pending_audio_level = level
+
+    @Slot(str)
+    def _on_log(self, text: str):
+        js = f"if (window.writeLogFromPython) window.writeLogFromPython({json.dumps(text)});"
+        self.web_view.page().runJavaScript(js)
+
+    @Slot(str)
+    def _on_state(self, state: str):
+        js = f"if (window.setAppState) window.setAppState({json.dumps(state)});"
+        self.web_view.page().runJavaScript(js)
+
