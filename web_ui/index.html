@@ -1562,3 +1562,18 @@
     }
   };
 
+  window.showContentReport = function(title, body){
+    const el = document.createElement('div');
+    el.className = 'msg ai report';
+    el.innerHTML =
+      '<span class="who">' + esc(title || 'Report') + '</span>' +
+      '<div class="txt" style="background:rgba(22,21,15,0.035);padding:0.6rem 0.8rem;border-radius:0.35rem;border:1px solid var(--hair2);margin-top:0.2rem;">' +
+        '<div style="font-family:var(--serif);font-weight:600;font-size:0.86rem;margin-bottom:0.4rem;color:var(--accent);">' + esc(title) + '</div>' +
+        '<pre style="font-family:var(--mono);font-size:0.68rem;line-height:1.55;white-space:pre-wrap;word-break:break-word;color:var(--ink);">' + esc(body) + '</pre>' +
+      '</div>';
+    logEl.appendChild(el);
+    entries++;
+    logCount.textContent = entries;
+    logEl.scrollTop = logEl.scrollHeight;
+  };
+
