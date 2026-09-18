@@ -29,3 +29,21 @@ class FlowingVisualizer(QWidget):
         self._points_per_ribbon = 24
         self._phase = 0.0
 
+        # Color palette (Light mode primary)
+        self._base_color = QColor("#18181B")
+        self._accent_color = QColor("#0284c7")
+
+        # Start render pulse
+        self._timer = QTimer(self)
+        self._timer.timeout.connect(self.update_animation)
+        self._timer.start(16)  # ~60 fps
+
+    def set_state(self, mode: str, amplitude: float = 0.0):
+        self.mode = mode
+        self.amplitude = amplitude
+
+    def set_colors(self, base_hex: str, accent_hex: str):
+        self._base_color = QColor(base_hex)
+        self._accent_color = QColor(accent_hex)
+
+    def update_animation(self):
