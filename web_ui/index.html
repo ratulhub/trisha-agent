@@ -365,3 +365,32 @@
     flex-direction:column;
   }
 
+  .act{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:.6rem;
+    padding:.8rem 0;
+    border:0;
+    border-bottom:1px solid var(--hair3);
+    background:transparent;
+    cursor:pointer;
+    text-align:left;
+    width:100%;
+    transition:.28s cubic-bezier(.2,.8,.2,1);
+  }
+  .act:first-child{border-top:1px solid var(--hair3)}
+
+  .act-label{
+    font-family:var(--serif);
+    font-weight:500;
+    font-size:.92rem;
+    letter-spacing:-.01em;
+    color:var(--ink-soft);
+    display:inline-flex;
+    align-items:center;
+    gap:.55rem;
+    transition:color .28s ease, transform .28s cubic-bezier(.2,.8,.2,1);
+    font-variation-settings:"opsz" 20;
+  }
+
