@@ -29,3 +29,21 @@ class PremiumTrishaUI:
         self._current_file = None
         self._on_text_command = None
 
+        # Bind events from the new composer
+        self._win.composer.btn_send.clicked.connect(self._handle_send)
+        self._win.composer.input_field.returnPressed.connect(self._handle_send)
+
+        self._win.show()
+
+    def _handle_send(self):
+        text = self._win.composer.input_field.text().strip()
+        if text and self._on_text_command:
+            self._win.chat.add_message(text, is_user=True)
+            self._win.composer.input_field.clear()
+            self._on_text_command(text)
+
+    # ── Polyfill Properties used by main.py ────────────────────────────────
+    @property
+    def muted(self) -> bool:
+        return self._muted
+
