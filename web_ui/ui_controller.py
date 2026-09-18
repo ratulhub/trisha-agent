@@ -55,3 +55,15 @@ class TrishaHTMLUI:
         self.get_plugin_settings: Optional[Callable[[], dict]] = None
         self.request_say: Optional[Callable[[str], None]] = None
 
+        # Wake word callbacks
+        self.wake_is_ready: Optional[Callable[[], bool]] = None
+        self.wake_get_state: Optional[Callable[[], dict]] = None
+        self.on_wake_toggle: Optional[Callable[[bool], str]] = None
+        self.on_wake_manual: Optional[Callable[[], None]] = None
+        self.on_wake_install: Optional[Callable[[], tuple[bool, str]]] = None
+
+        self._win.show()
+
+    # ── Polyfill Properties used by main.py ───────────────────────────────────
+
+    @property
