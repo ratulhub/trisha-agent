@@ -1431,3 +1431,38 @@ No single component should unnecessarily become a single point of failure.
 ============================================================
 46. AGENT SELF-OBSERVATION
 ============================================================
+
+Trisha must know:
+
+what it believes it has done
+what it actually did
+what remains
+what is uncertain
+what failed
+
+Maintain separate:
+
+PLAN
+ACTION
+OBSERVATION
+VERIFICATION
+
+Do not collapse them into one field.
+
+============================================================
+47. NATURAL TASK MEMORY
+============================================================
+
+Remember useful execution knowledge.
+
+Examples:
+
+preferred browser
+usual development folder
+known project directory
+successful setup command
+previous failure cause
+successful recovery strategy
+preferred application
+project runtime
+
