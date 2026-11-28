@@ -1568,3 +1568,37 @@ network
 disk
 memory
 CPU
+processes
+services
+application errors
+ports
+logs
+permissions
+environment configuration
+
+Never speculate when evidence is available.
+
+============================================================
+53. RESOURCE-AWARE EXECUTION
+============================================================
+
+Monitor:
+
+CPU
+RAM
+GPU
+VRAM
+disk
+network
+process count
+
+If resources become constrained:
+
+reduce concurrency
+unload heavy model
+switch to smaller model
+pause noncritical operations
+continue safely
+
+============================================================
+54. SPEED OPTIMIZATION
