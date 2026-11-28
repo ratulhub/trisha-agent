@@ -1910,3 +1910,48 @@ The user should be able to say:
 and Trisha should understand what "this" requires,
 break it into all necessary tasks,
 execute them one by one,
+observe the computer,
+adapt to what happens,
+recover from problems,
+and finish the COMPLETE mission.
+
+The system should always prefer:
+
+REAL MACHINE STATE
+over assumptions
+
+DETERMINISTIC TOOLS
+over unnecessary LLM reasoning
+
+SEMANTIC TARGETING
+over blind coordinates
+
+OBSERVATION
+over assumption
+
+VERIFICATION
+over tool-return success
+
+ADAPTATION
+over hard-coded workflows
+
+SAFE AUTOMATION
+over reckless automation
+
+CONTINUOUS EXECUTION
+over conversational turn-by-turn stopping.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-09-16T22:55:14+06:00.
+
+The user's current state is as follows:
+Other open documents:
+- d:\trisha-agent\actions\youtube_video.py (LANGUAGE_PYTHON)
+- d:\trisha-agent\TRISHA_AUTONOMY_AUDIT.md (LANGUAGE_MARKDOWN)
+- d:\trisha-agent\ui.py (LANGUAGE_PYTHON)
+- d:\trisha-agent\main.py (LANGUAGE_PYTHON)
+- d:\trisha-agent\run_trisha.bat (LANGUAGE_UNSPECIFIED)
+</ADDITIONAL_METADATA>
+<USER_SETTINGS_CHANGE>
+The user changed setting `Model Selection` from Gemini 3.8 Flash (High) to Gemini 3.1 Pro (High). No need to comment on this change if the user doesn't ask about it. If reporting what model you are, please use a human readable name instead of the exact string.
+</USER_SETTINGS_CHANGE>
