@@ -235,3 +235,37 @@ Trisha must continue automatically through the entire chain.
 
 For every task:
 
+CURRENT GOAL
+CURRENT SUBTASK
+CURRENT MACHINE STATE
+EXPECTED RESULT
+ACTUAL RESULT
+NEXT REQUIRED ACTION
+
+must be maintained.
+
+Never lose the global objective merely because one subtask finished.
+
+When subtask N finishes:
+
+verify N
+update task state
+select N+1
+
+Do NOT return to the user after every subtask unless user interaction is required.
+
+============================================================
+6. TASK GRAPH
+============================================================
+
+Represent complex tasks as a dynamic execution graph.
+
+Nodes may represent:
+
+research
+file search
+browser action
+GUI action
+terminal action
+coding
+analysis
