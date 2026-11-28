@@ -1716,3 +1716,65 @@ class TrishaLive:
                     )
                     continue
 
+                # Invalid API key — stop hammering the API, prompt re-configuration
+                if "API key not valid" in err_str or "1007" in err_str:
+                    self.ui.write_log("ERR: API key invalid — please re-enter your key.")
+                    self.ui.set_state("SLEEPING")
+                    self.ui.prompt_reconfig()
+                    while not self.ui._win._ready:
+                        await asyncio.sleep(1)
+                    print("[TRISHA] New API key saved — reconnecting...")
+                    _conn_backoff = 3
+                    continue
+
+                # Network / timeout errors — log clearly and back off
+                is_net_err = any(k in err_str for k in (
+                    "TimeoutError", "timed out", "getaddrinfo", "CancelledError",
+                    "ConnectionRefusedError", "OSError", "Cannot connect",
+                ))
+                if is_net_err:
+                    _conn_backoff = min(getattr(self, "_conn_backoff", 3) * 2, 60)
+                    self._conn_backoff = _conn_backoff
+                    self.ui.write_log(
+                        f"NET: Connection failed — retrying in {_conn_backoff}s. "
+                        "(a VPN may be required)"
+                    )
+                else:
+                    self._conn_backoff = 3
+            finally:
+                self.session = None
+                # Only save if there was a real conversation (≥3 turns)
+                if len(self._session_log) >= 3:
+                    asyncio.create_task(self._save_session_summary())
+
+            self.set_speaking(False)
+            self.ui.set_state("SLEEPING")
+
+            if self._dashboard:
+                await self._dashboard.broadcast({"type": "status", "state": "sleeping"})
+
+            delay = getattr(self, "_conn_backoff", 3)
+            print(f"[TRISHA] Reconnecting in {delay}s...")
+            await asyncio.sleep(delay)
+
+def main():
+    if "--legacy" in sys.argv:
+        from ui import _LegacyTrishaUI
+        ui = _LegacyTrishaUI("face.png")
+    else:
+        from web_ui import TrishaHTMLUI
+        ui = TrishaHTMLUI("face.png")
+
+    def runner():
+        ui.wait_for_api_key()
+        trisha = TrishaLive(ui)
+        try:
+            asyncio.run(trisha.run())
+        except KeyboardInterrupt:
+            print("\n🔴 Shutting down...")
+
+    threading.Thread(target=runner, daemon=True).start()
+    ui.root.mainloop()
+
+if __name__ == "__main__":
+    main()
