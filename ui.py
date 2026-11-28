@@ -4979,3 +4979,76 @@ class _LegacyTrishaUI:
     def on_wake_manual(self):
         return self._win.on_wake_manual
 
+    @on_wake_manual.setter
+    def on_wake_manual(self, cb):
+        self._win.on_wake_manual = cb
+
+    @property
+    def wake_get_state(self):
+        return self._win.wake_get_state
+
+    @wake_get_state.setter
+    def wake_get_state(self, cb):
+        self._win.wake_get_state = cb
+
+    def set_audio_level(self, level: float) -> None:
+        """Thread-safe: feed a 0.0–1.0 live audio level to the HUD waveform.
+        Called from the audio threads; a plain float store is atomic under the
+        GIL, so no signal/lock is needed for this cosmetic value."""
+        try:
+            self._win.hud.set_audio_level(level)
+        except Exception:
+            pass
+
+    def notify_phone_connected(self) -> None:
+        self._win.notify_phone_connected()
+
+    def set_state(self, state: str):
+        self._win._state_sig.emit(state)
+
+    def write_log(self, text: str):
+        self._win._log_sig.emit(text)
+
+    def wait_for_api_key(self):
+        while not self._win._ready:
+            time.sleep(0.1)
+
+    def show_content(self, title: str, text: str):
+        """Thread-safe: display content in the panel below the HUD."""
+        self._win._content_sig.emit(title[:48], text[:4000])
+
+    def prompt_reconfig(self):
+        """Thread-safe: show the API key setup overlay (e.g. after an auth error)."""
+        self._win._ready = False
+        self._win._reconfig_sig.emit()
+
+    def show_camera_frame(self, img_bytes: bytes):
+        """Thread-safe: show a webcam frame in the small overlay (screen captures)."""
+        self._win._camera_sig.emit(img_bytes)
+
+    def start_camera_stream(self) -> None:
+        """Thread-safe: start live camera feed in the full HUD area."""
+        self._win.start_camera_stream()
+
+    def stop_camera_stream(self) -> None:
+        """Thread-safe: stop the live camera feed."""
+        self._win.stop_camera_stream()
+
+    @property
+    def assistant_name(self) -> str:
+        return self._win._assistant_name
+
+    def start_speaking(self):
+        self.set_state("SPEAKING")
+
+    def stop_speaking(self):
+        if not self.muted:
+            self.set_state("LISTENING")
+
+
+# Default primary UI is the new modern HTML5/CSS/JS Chromium WebEngine interface
+try:
+    from web_ui.ui_controller import TrishaHTMLUI as TrishaUI
+except Exception as _e:
+    print(f"[UI] Fallback to legacy UI: {_e}")
+    TrishaUI = _LegacyTrishaUI
