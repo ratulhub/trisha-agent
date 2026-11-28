@@ -2109,3 +2109,72 @@ class AudioDeviceOverlay(_HudOverlay):
         if changed:
             self.picked.emit()
 
+
+class MemoryOverlay(_HudOverlay):
+    """Everything TRISHA has stored about you, and when it learned it.
+
+    Memory used to be a 2200-character store that deleted its oldest entries
+    when full and mentioned it only on stdout. The cap is gone; this panel is
+    the other half of that change — a memory you cannot inspect is a memory you
+    cannot trust, and 'delete' has to be something the person can do."""
+
+    _OW = 520
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        self.setStyleSheet(f"""
+            MemoryOverlay {{
+                background: #ffffff;
+                border: 1.5px solid {C.BORDER_B};
+                border-radius: 10px;
+            }}
+        """)
+        self.setFixedWidth(self._OW)
+
+        self._lay = QVBoxLayout(self)
+        self._lay.setContentsMargins(20, 16, 20, 16)
+        self._lay.setSpacing(5)
+        self._rebuild()
+
+    def _clear_layout(self):
+        """Take every item out of the layout and detach it from the widget tree
+        in this call."""
+        while self._lay.count():
+            item = self._lay.takeAt(0)
+            w = item.widget()
+            if w is not None:
+                w.hide()
+                w.deleteLater()
+                continue
+            sub = item.layout()
+            if sub is not None:
+                while sub.count():
+                    si = sub.takeAt(0)
+                    sw = si.widget()
+                    if sw is not None:
+                        sw.hide()
+                        sw.deleteLater()
+                sub.deleteLater()
+
+    def _settle(self, before):
+        self._lay.invalidate()
+        self._lay.activate()
+        self.updateGeometry()
+        self.adjustSize()
+
+        p = self.parentWidget()
+        if p is None:
+            self.update()
+            return
+        self.move(max(0, (p.width()  - self.width())  // 2),
+                  max(0, (p.height() - self.height()) // 2))
+        p.update(before.united(self.geometry()))
+        self.update()
+
+    def _rebuild(self):
+        before = self.geometry()
+        self._clear_layout()
+
+        from memory.memory_manager import all_entries_for_ui
+
