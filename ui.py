@@ -1842,3 +1842,65 @@ class PluginManagerOverlay(QWidget):
         lbl.setWordWrap(False)
         row.addWidget(lbl, stretch=1)
 
+        btn = QPushButton()
+        btn.setFixedSize(72, 24)
+        btn.setFont(QFont("Courier New", 7, QFont.Weight.Bold))
+        if not p["valid"]:
+            btn.setText("BROKEN")
+            btn.setEnabled(False)
+            btn.setStyleSheet(f"""
+                QPushButton {{
+                    background: transparent; color: {C.TEXT_DIM};
+                    border: 1px solid {C.BORDER}; border-radius: 4px;
+                }}
+            """)
+        else:
+            btn.setCursor(Qt.CursorShape.PointingHandCursor)
+            self._style_toggle(btn, p["enabled"])
+            btn.clicked.connect(lambda _, name=p["name"], b=btn: self._toggle(name, b))
+        row.addWidget(btn)
+        return row
+
+    def _style_toggle(self, btn: QPushButton, enabled: bool):
+        if enabled:
+            btn.setText("ON")
+            btn.setStyleSheet(f"""
+                QPushButton {{
+                    background: #ecfdf5; color: {C.GREEN_D};
+                    border: 1px solid #a7f3d0; border-radius: 4px;
+                    font-weight: bold;
+                }}
+                QPushButton:hover {{ background: #d1fae5; }}
+            """)
+        else:
+            btn.setText("OFF")
+            btn.setStyleSheet(f"""
+                QPushButton {{
+                    background: transparent; color: {C.TEXT_DIM};
+                    border: 1px solid {C.BORDER}; border-radius: 4px;
+                }}
+                QPushButton:hover {{ color: {C.TEXT}; border-color: {C.BORDER_B}; }}
+            """)
+
+    def _toggle(self, name: str, btn: QPushButton):
+        from memory.config_manager import get_plugin_enabled, save_plugin_enabled
+        new_val = not get_plugin_enabled(name)
+        save_plugin_enabled(name, new_val)
+        self._style_toggle(btn, new_val)
+
+
+class _HudOverlay(QWidget):
+    """Base for the floating panels placed by hand over the HUD.
+
+    They are children of the central widget but sit in no layout, so Qt never
+    invalidates the region they occupy when they hide or shrink: the HUD keeps
+    painting around them and their last frame stays on screen as a ghost. Any
+    overlay positioned with _centre_overlay needs this."""
+
+    def hideEvent(self, e):
+        p = self.parentWidget()
+        if p is not None:
+            # Repaint exactly what we were covering, before we stop covering it.
+            p.update(self.geometry())
+        super().hideEvent(e)
+
