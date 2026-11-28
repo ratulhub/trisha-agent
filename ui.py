@@ -4781,3 +4781,66 @@ class MainWindow(QMainWindow):
         self._clipboard_panel.setGeometry(x, y, pw, ph)
         self._clipboard_panel.raise_()
 
+    def _on_clipboard_action(self, cmd: str):
+        if self.on_text_command:
+            threading.Thread(target=self.on_text_command, args=(cmd,), daemon=True).start()
+
+    # ────────────────────────────────────────────────────────────────────────────
+
+    def _do_interrupt(self):
+        if self.on_interrupt:
+            self.on_interrupt()
+
+    def _toggle_mute(self):
+        self._muted = not self._muted
+        self.hud.muted = self._muted
+        self._style_mute_btn()
+        if self._muted:
+            self._apply_state("MUTED")
+            self._log.append_log("SYS: Microphone muted.")
+        else:
+            self._apply_state("LISTENING")
+            self._log.append_log("SYS: Microphone active.")
+
+    def _style_mute_btn(self):
+        if self._muted:
+            self._mute_btn.setText("🔇  MICROPHONE MUTED")
+            self._mute_btn.setStyleSheet(f"""
+                QPushButton {{
+                    background: #fff1f2; color: {C.RED};
+                    border: 1px solid #fecdd3; border-radius: 4px;
+                    font-weight: bold;
+                }}
+                QPushButton:hover {{ background: #ffe4e6; }}
+            """)
+        else:
+            self._mute_btn.setText("🎙  MICROPHONE ACTIVE")
+            self._mute_btn.setStyleSheet(f"""
+                QPushButton {{
+                    background: #ecfdf5; color: {C.GREEN_D};
+                    border: 1px solid #a7f3d0; border-radius: 4px;
+                    font-weight: bold;
+                }}
+                QPushButton:hover {{ background: #d1fae5; }}
+            """)
+
+    def _send(self):
+        txt = self._input.text().strip()
+        if not txt: return
+        self._input.clear()
+        self._log.append_log(f"You: {txt}")
+        if self.on_text_command:
+            threading.Thread(target=self.on_text_command, args=(txt,), daemon=True).start()
+
+    def _apply_state(self, state: str):
+        self.hud.state    = state
+        self.hud.speaking = (state == "SPEAKING")
+
+    def _check_config(self) -> bool:
+        if not API_FILE.exists(): return False
+        try:
+            d = json.loads(API_FILE.read_text(encoding="utf-8"))
+            return bool(d.get("gemini_api_key")) and bool(d.get("os_system"))
+        except Exception:
+            return False
+
