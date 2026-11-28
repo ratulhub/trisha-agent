@@ -1055,3 +1055,38 @@ Sensitive actions such as sending messages should obey confirmation policy when 
 
 ============================================================
 31. ARCHIVE / COMPRESSION
+============================================================
+
+Support:
+
+zip
+tar
+7z
+gz
+rar where tooling exists
+
+Capabilities:
+
+inspect
+extract
+compress
+create archive
+verify archive
+organize extracted content
+
+============================================================
+32. APPLICATION INSTALLATION / SETUP
+============================================================
+
+Trisha should be able to help install legitimate software.
+
+Process:
+
+identify application
+verify source where possible
+download/install using supported mechanism
+handle installer UI
+verify installation
+launch
+configure safe settings
+
