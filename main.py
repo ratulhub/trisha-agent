@@ -1636,3 +1636,83 @@ class TrishaLive:
                     if self._dashboard:
                         await self._dashboard.broadcast({"type": "status", "state": "active"})
 
+                    self._reconnect_event.clear()  # ignore requests from before this session
+                    tg.create_task(self._watch_reconnect())
+                    tg.create_task(self._send_realtime())
+                    tg.create_task(self._listen_audio())
+                    tg.create_task(self._receive_audio())
+                    tg.create_task(self._play_audio())
+                    tg.create_task(self._run_system_monitor())
+                    tg.create_task(self._run_background_monitor())
+                    tg.create_task(self._run_proactive_mode())
+                    tg.create_task(self._run_sleep_watch())
+                    if self._dashboard:
+                        tg.create_task(self._relay_phone_audio())
+
+                    # Morning briefing — fires once per process launch (if enabled).
+                    # Skipped in wake-word mode: it comes up asleep, and a briefing
+                    # would mean talking while "asleep".
+                    if not self._briefing_sent and get_brief_enabled() and self._awake:
+                        self._briefing_sent = True
+                        tg.create_task(self._send_startup_briefing())
+
+            except KeyboardInterrupt:
+                raise
+            except SystemExit:
+                raise
+            except BaseException as e:
+                # Catches both Exception and BaseExceptionGroup (Python 3.11+
+                # TaskGroup raises BaseExceptionGroup when tasks are cancelled
+                # externally, which `except Exception` would miss, letting the
+                # exception escape the while-loop and causing asyncio.run() to
+                # start shutdown — resulting in "executor after shutdown" errors).
+                # Voluntary reconnect (voice change) — not an error. Rebuild the
+                # session immediately with no backoff and no scary logs.
+                if _is_reconnect_signal(e):
+                    print("[TRISHA] Voluntary reconnect requested.")
+                    if not _keep_context_of(e):
+                        # A deliberate clean slate (voice change) — drop the
+                        # handle so the next connect really does start empty.
+                        self._resume_handle = None
+                    self._conn_backoff = 0
+                    continue
+
+                # A resumption handle the server will not accept — expired, or
+                # belonging to a session it has since dropped. Without this, the
+                # same dead handle would be replayed on every retry and the
+                # assistant would never come back at all: the feature meant to
+                # survive a reconnect would be the thing preventing one. Drop it
+                # once and let the next attempt start clean.
+                if (
+                    "resum" in str(e).lower()
+                    or "handle" in str(e).lower()
+                    or "INVALID_ARGUMENT" in str(e)
+                    or "NOT_FOUND" in str(e)
+                    or "1008" in str(e)
+                    or "policy violation" in str(e).lower()
+                    or "aborted" in str(e).lower()
+                ):
+                    print("[TRISHA] 🔗 Session resumption handle expired/aborted — starting a fresh session")
+                    self.ui.write_log("SYS: Resetting session connection — starting fresh.")
+                    self._resume_handle = None
+                    self._conn_backoff = 0
+                    continue
+
+                err_str = str(e)
+                print(f"[TRISHA] Error ({type(e).__name__}): {e}")
+                traceback.print_exc()
+
+                # Proactive audio rejected by the server (preview API drift) —
+                # drop it and reconnect with the plain config.
+                if self._enhanced_live and (
+                    "INVALID_ARGUMENT" in err_str
+                    or "proactiv" in err_str.lower()
+                    or "Unknown name" in err_str
+                    or "unexpected keyword" in err_str
+                ):
+                    self._enhanced_live = False
+                    self.ui.write_log(
+                        "SYS: Proactive audio unavailable — reconnecting without it."
+                    )
+                    continue
+
