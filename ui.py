@@ -3273,3 +3273,70 @@ class MainWindow(QMainWindow):
                               Qt.TransformationMode.SmoothTransformation)
                 )
 
+    def start_camera_stream(self) -> None:
+        self._cam_stop.clear()
+        self._cam_stream_sig.emit(True)
+        t = threading.Thread(target=self._cam_loop, daemon=True, name="cam-stream")
+        t.start()
+
+    def _cam_loop(self) -> None:
+        try:
+            import cv2
+            # Reuse camera index detected by screen_processor (cached in api_keys.json)
+            cam_idx = 0
+            try:
+                import json as _j
+                cfg = _j.loads((CONFIG_DIR / "api_keys.json").read_text())
+                cam_idx = int(cfg.get("camera_index", 0))
+            except Exception:
+                pass
+            try:
+                backend = cv2.CAP_DSHOW if _OS == "Windows" else cv2.CAP_ANY
+            except AttributeError:
+                backend = 0
+            cap = cv2.VideoCapture(cam_idx, backend)
+            if not cap.isOpened():
+                cap = cv2.VideoCapture(0)
+            if not cap.isOpened():
+                return
+            # warm-up frames
+            for _ in range(5):
+                cap.read()
+            while not self._cam_stop.wait(0.033) and cap.isOpened():
+                ret, frame = cap.read()
+                if ret and frame is not None:
+                    _, buf = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 65])
+                    self._cam_frame_sig.emit(buf.tobytes())
+            cap.release()
+        except Exception as e:
+            print(f"[Camera] Stream error: {e}")
+        finally:
+            self._cam_stream_sig.emit(False)
+
+    def stop_camera_stream(self) -> None:
+        self._cam_stop.set()
+
+    # ------------------------------------------------------------------
+    # Icon generation — arc-reactor style, rendered with Pillow
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _build_trisha_icon(out_path: Path) -> bool:
+        """
+        Render a TRISHA core icon at 4× resolution and downsample
+        for crisp results at all sizes. Saves a multi-res .ico to out_path.
+        Returns True on success.
+        """
+        try:
+            import math
+            import PIL.Image
+            import PIL.ImageDraw
+            import PIL.ImageFilter
+        except ImportError:
+            return False
+
+        CYAN   = (0, 212, 255)
+        DIM    = (0, 100, 140)
+        DARK   = (0, 6, 10)
+        GLOW   = (0, 160, 200)
+        WHITE  = (220, 240, 255)
+
