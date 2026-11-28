@@ -953,3 +953,37 @@ Trisha should understand process state.
 Capabilities:
 
 list processes
+find process
+start
+stop
+restart
+inspect CPU/memory
+inspect command line
+inspect parent process
+monitor long-running process
+detect crash
+detect hang
+
+Example:
+
+"Why isn't my server working?"
+
+Trisha should inspect:
+
+process
+port
+logs
+dependencies
+configuration
+network binding
+
+rather than simply restarting blindly.
+
+============================================================
+28. NETWORK / SERVICE AWARENESS
+============================================================
+
+Provide safe diagnostics for:
+
+network interfaces
+internet connectivity
