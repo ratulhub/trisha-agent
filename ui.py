@@ -479,3 +479,64 @@ class HudCanvas(QWidget):
         self._face_cache    = None
         self._face_cache_sz = -1
 
+    def _make_grid(self, W: int, H: int) -> QPixmap:
+        pm = QPixmap(max(1, W), max(1, H))
+        pm.fill(Qt.GlobalColor.transparent)
+        gp = QPainter(pm)
+        dot_col = QColor(147, 197, 253, 50)
+        gp.setPen(QPen(dot_col, 1.2))
+        for x in range(0, W, 40):
+            for y in range(0, H, 40):
+                gp.drawPoint(x, y)
+        gp.end()
+        return pm
+
+    def _step(self):
+        self._tick += 1
+        now = time.time()
+
+        self._live_amp *= 0.86
+        self._amp_disp += (self._live_amp - self._amp_disp) * 0.45
+        amp = self._amp_disp
+
+        # Wave phase advance (flows continuously, accelerates with voice)
+        self._wave_phase += 0.045 + amp * 0.12
+
+        # Step orbital particles
+        for p in self._core_orbitals:
+            p[0] = (p[0] + p[1] * (1.0 + amp * 1.8)) % (2 * math.pi)
+
+        # Breathing base target
+        if now - self._last_t > (0.12 if self.speaking else 0.5):
+            if self.speaking:
+                self._base_scale = 1.04
+                self._base_halo  = 130.0
+            elif self.muted:
+                self._base_scale = random.uniform(0.998, 1.002)
+                self._base_halo  = random.uniform(20, 35)
+            else:
+                self._base_scale = random.uniform(1.002, 1.012)
+                self._base_halo  = random.uniform(55, 75)
+            self._last_t = now
+
+        if self.muted:
+            self._tgt_scale, self._tgt_halo = self._base_scale, self._base_halo
+        elif self.speaking:
+            self._tgt_scale = self._base_scale + amp * 0.14
+            self._tgt_halo  = self._base_halo  + amp * 105.0
+        else:
+            self._tgt_scale = self._base_scale + amp * 0.08
+            self._tgt_halo  = self._base_halo  + amp * 80.0
+
+        sp = 0.38 if self.speaking else (0.30 if amp > 0.02 else 0.15)
+        self._scale += (self._tgt_scale - self._scale) * sp
+        self._halo  += (self._tgt_halo  - self._halo)  * sp
+
+        boost  = 1.0 + amp * 1.8
+        speeds = ([1.4, -1.0, 2.2] if self.speaking else [0.6, -0.4, 0.95])
+        for i, s in enumerate(speeds):
+            self._rings[i] = (self._rings[i] + s * boost) % 360
+
+        self._scan  = (self._scan  + (3.2 if self.speaking else 1.4) * boost) % 360
+        self._scan2 = (self._scan2 + (-2.2 if self.speaking else -0.8) * boost) % 360
+
