@@ -1,0 +1,66 @@
+digraph TRISHA {
+  rankdir=LR;
+  node [fontname="Segoe UI", shape=box, style="filled,rounded", fontsize=10];
+  edge [fontname="Segoe UI", fontsize=8, color="#718096"];
+
+  subgraph cluster_root {
+    label="ROOT";
+    style=filled; color="#f7fafc";
+    "main" [label="main", fillcolor="#feb2b2"];
+    "setup" [label="setup", fillcolor="#feb2b2"];
+    "ui" [label="ui", fillcolor="#feb2b2"];
+  }
+  subgraph cluster_actions {
+    label="ACTIONS";
+    style=filled; color="#f7fafc";
+    "actions.agent_task" [label="agent_task ★", fillcolor="#bee3f8"];
+    "actions.background_monitor" [label="background_monitor", fillcolor="#bee3f8"];
+    "actions.browser_control" [label="browser_control ★", fillcolor="#bee3f8"];
+    "actions.code_helper" [label="code_helper ★", fillcolor="#bee3f8"];
+    "actions.computer_control" [label="computer_control ★", fillcolor="#bee3f8"];
+    "actions.computer_settings" [label="computer_settings ★", fillcolor="#bee3f8"];
+    "actions.desktop" [label="desktop ★", fillcolor="#bee3f8"];
+    "actions.dev_agent" [label="dev_agent ★", fillcolor="#bee3f8"];
+    "actions.file_controller" [label="file_controller ★", fillcolor="#bee3f8"];
+    "actions.file_processor" [label="file_processor ★", fillcolor="#bee3f8"];
+    "actions.filesystem_agent" [label="filesystem_agent ★", fillcolor="#bee3f8"];
+    "actions.flight_finder" [label="flight_finder ★", fillcolor="#bee3f8"];
+    "actions.game_updater" [label="game_updater ★", fillcolor="#bee3f8"];
+    "actions.open_app" [label="open_app ★", fillcolor="#bee3f8"];
+    "actions.proactive" [label="proactive", fillcolor="#bee3f8"];
+    "actions.reminder" [label="reminder ★", fillcolor="#bee3f8"];
+    "actions.screen_processor" [label="screen_processor", fillcolor="#bee3f8"];
+    "actions.send_message" [label="send_message ★", fillcolor="#bee3f8"];
+    "actions.system_discovery" [label="system_discovery ★", fillcolor="#bee3f8"];
+    "actions.system_monitor" [label="system_monitor", fillcolor="#bee3f8"];
+    "actions.terminal_agent" [label="terminal_agent ★", fillcolor="#bee3f8"];
+    "actions.weather_report" [label="weather_report ★", fillcolor="#bee3f8"];
+    "actions.web_search" [label="web_search ★", fillcolor="#bee3f8"];
+    "actions.youtube_video" [label="youtube_video ★", fillcolor="#bee3f8"];
+  }
+  subgraph cluster_core {
+    label="CORE";
+    style=filled; color="#f7fafc";
+    "core" [label="core", fillcolor="#c6f6d5"];
+    "core.action_loader" [label="action_loader", fillcolor="#c6f6d5"];
+    "core.audio_devices" [label="audio_devices", fillcolor="#c6f6d5"];
+    "core.confirm" [label="confirm", fillcolor="#c6f6d5"];
+    "core.installer" [label="installer", fillcolor="#c6f6d5"];
+    "core.llm_client" [label="llm_client", fillcolor="#c6f6d5"];
+    "core.plugin_loader" [label="plugin_loader", fillcolor="#c6f6d5"];
+    "core.stt" [label="stt", fillcolor="#c6f6d5"];
+    "core.tts" [label="tts", fillcolor="#c6f6d5"];
+    "core.undo" [label="undo", fillcolor="#c6f6d5"];
+    "core.wake_word" [label="wake_word", fillcolor="#c6f6d5"];
+  }
+  subgraph cluster_memory {
+    label="MEMORY";
+    style=filled; color="#f7fafc";
+    "memory" [label="memory", fillcolor="#e9d8fd"];
+    "memory.config_manager" [label="config_manager", fillcolor="#e9d8fd"];
+    "memory.memory_manager" [label="memory_manager", fillcolor="#e9d8fd"];
+  }
+  subgraph cluster_config {
+    label="CONFIG";
+    style=filled; color="#f7fafc";
+    "config" [label="config", fillcolor="#feebc8"];
