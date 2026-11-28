@@ -2521,3 +2521,81 @@ class PluginSettingsOverlay(QWidget):
             self._types[(ns, key)]   = ftype
             form.addWidget(w)
 
+        # optional test/connect action button + status line
+        action = sec.get("action")
+        if isinstance(action, dict) and callable(action.get("run")):
+            form.addSpacing(2)
+            ab = QPushButton(str(action.get("label") or "TEST"))
+            ab.setFixedHeight(30)
+            ab.setFont(QFont("Courier New", 8, QFont.Weight.Bold))
+            ab.setCursor(Qt.CursorShape.PointingHandCursor)
+            ab.setStyleSheet(f"""
+                QPushButton {{ background: {C.PRI_GHO}; color: {C.PRI};
+                    border: 1.5px solid {C.PRI_DIM}; border-radius: 4px; }}
+                QPushButton:hover {{ background: #dbeafe; border-color: {C.PRI}; }}
+            """)
+            ab.clicked.connect(lambda _=False, n=ns: self._run_action(n))
+            form.addWidget(ab)
+
+        status = self._lbl("", 8, color=C.TEXT_DIM)
+        self._status_labels[ns] = status
+        form.addWidget(status)
+
+        line = QFrame(); line.setFrameShape(QFrame.Shape.HLine)
+        line.setStyleSheet(f"color: {C.BORDER}; margin: 4px 0;")
+        form.addWidget(line)
+
+    def _style_toggle(self, btn: QPushButton):
+        on = btn.isChecked()
+        btn.setText("ON" if on else "OFF")
+        if on:
+            btn.setStyleSheet(f"QPushButton {{ background: {C.PRI_GHO}; color: {C.PRI}; "
+                              f"border: 1px solid {C.PRI}; border-radius: 3px; }}")
+        else:
+            btn.setStyleSheet(f"QPushButton {{ background: transparent; color: {C.TEXT_MED}; "
+                              f"border: 1px solid {C.BORDER}; border-radius: 3px; }}")
+
+    # ── data ──────────────────────────────────────────────────────────────────
+    def _gather(self, ns: str) -> dict:
+        out = {}
+        for (n, key), w in self._widgets.items():
+            if n != ns:
+                continue
+            t = self._types.get((n, key), "text")
+            if t == "choice":
+                out[key] = w.currentText()
+            elif t == "toggle":
+                out[key] = w.isChecked()
+            else:
+                out[key] = w.text().strip()
+        return out
+
+    def _save_ns(self, ns: str):
+        from memory.config_manager import save_plugin_config
+        save_plugin_config(ns, self._gather(ns))
+
+    def _save_all(self):
+        for sec in self._sections:
+            ns = sec.get("namespace") or sec.get("plugin")
+            if ns:
+                self._save_ns(ns)
+                lbl = self._status_labels.get(ns)
+                if lbl:
+                    lbl.setText("Saved ✓")
+                    lbl.setStyleSheet(f"color: {C.PRI}; background: transparent;")
+
+    def _run_action(self, ns: str):
+        sec = next((s for s in self._sections
+                    if (s.get("namespace") or s.get("plugin")) == ns), None)
+        if not sec:
+            return
+        run_fn = (sec.get("action") or {}).get("run")
+        if not callable(run_fn):
+            return
+        self._save_ns(ns)                 # persist what the user typed before testing
+        values = self._gather(ns)
+        lbl = self._status_labels.get(ns)
+        if lbl:
+            lbl.setText("Testing…")
+            lbl.setStyleSheet(f"color: {C.TEXT_DIM}; background: transparent;")
+
