@@ -403,3 +403,77 @@ class TrishaLive:
         _base_dir = Path(__file__).resolve().parent
         _inline_names = {t["name"] for t in TOOL_DECLARATIONS}
 
+        # File-backed tools: every actions/*.py with a TOOL dict, discovered the
+        # same way plugins are. Reserved names = the inline tools above, so an
+        # action can never shadow one.
+        self._action_registry = discover_actions(
+            actions_dir=_base_dir / "actions",
+            reserved_names=_inline_names,
+            logger=lambda msg: print(f"[Actions] {msg}"),
+        )
+
+        # Plugins must not collide with either an inline tool or a discovered action.
+        _core_names = _inline_names | self._action_registry.names()
+        self._plugin_registry = discover_plugins(
+            plugins_dir=_base_dir / "plugins",
+            core_tool_names=_core_names,
+            logger=lambda msg: (print(f"[Plugins] {msg}"), self.ui.write_log(f"SYS: {msg}")),
+        )
+        self.ui.get_plugins = self._plugin_registry.list_for_ui
+        self.ui.get_plugin_settings = self._plugin_registry.settings_schemas  # ⚙ settings tab
+        self.ui.request_say = self.plugin_say   # plugins: mid-task speech channel
+
+        # ── Wake word ────────────────────────────────────────────────────────
+        # _awake gates the mic (see _listen_audio) and the background speakers.
+        # It is True whenever wake word is OFF, so default behaviour is unchanged.
+        self._wake_enabled     = get_wake_word_enabled()
+        self._awake            = not self._wake_enabled
+        self._wake_detector: WakeWordDetector | None = None
+        self._wake_sleep_timeout = WAKE_SLEEP_TIMEOUT
+        # UI control surface for the Wake Word settings section.
+        self.ui.wake_is_ready    = wake_is_ready          # () -> bool
+        self.ui.wake_get_state   = self._wake_state       # () -> dict
+        self.ui.on_wake_toggle   = self._ui_wake_toggle   # (enable: bool) -> str
+        self.ui.on_wake_manual   = self._ui_wake_manual   # () -> toggle awake/asleep
+        self.ui.on_wake_install  = self._ui_wake_install  # () -> (ok, msg)
+
+    # ── Wake word: state machine ─────────────────────────────────────────────
+
+    def _wake_state(self) -> dict:
+        # A loaded, running detector is definitively ready; otherwise fall back
+        # to the cheap on-disk model-file check (no Model construction).
+        ready = bool(self._wake_detector and self._wake_detector.ready) or wake_is_ready()
+        return {"enabled": self._wake_enabled, "awake": self._awake, "ready": ready}
+
+    def _ensure_wake_detector(self) -> bool:
+        """Load the detector once (model loads on first start). Idempotent."""
+        if self._wake_detector is None:
+            self._wake_detector = WakeWordDetector(
+                on_detect=self._on_wake_detected,
+                logger=lambda m: (print(f"[Wake] {m}"), self.ui.write_log(f"SYS: {m}")),
+            )
+        if not self._wake_detector.ready:
+            return self._wake_detector.start()
+        return True
+
+    def _on_wake_detected(self) -> None:
+        """Called from the detector thread when the wake word is heard."""
+        self.wake(reason="wake word")
+
+    def wake(self, reason: str = "wake word") -> None:
+        if self._awake:
+            return
+        self._awake = True
+        self._last_user_speech = time.monotonic()   # start the auto-sleep clock now
+        if not self.ui.muted:
+            self.ui.set_state("LISTENING")
+        self.ui.write_log(f"SYS: Awake — {reason}.")
+
+    def sleep(self, reason: str = "timeout") -> None:
+        if not self._awake:
+            return
+        self._awake = False
+        self.set_speaking(False)
+        self.ui.set_state("SLEEPING")
+        self.ui.write_log(f"SYS: Sleeping — {reason}. Say the wake word to wake me.")
+
