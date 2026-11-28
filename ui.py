@@ -3752,3 +3752,78 @@ class MainWindow(QMainWindow):
         except Exception:
             self._uptime_lbl.setText("UP  --:--")
 
+        try:
+            proc_count = len(psutil.pids())
+            self._proc_lbl.setText(f"PROC  {proc_count}")
+        except Exception:
+            self._proc_lbl.setText("PROC  --")
+
+
+    def _build_header(self) -> QWidget:
+        w = QWidget()
+        w.setFixedHeight(54)
+        w.setStyleSheet(f"background: {C.DARK}; border-bottom: 1px solid {C.BORDER_B};")
+        lay = QHBoxLayout(w)
+        lay.setContentsMargins(16, 0, 16, 0)
+
+        def _badge(txt, color=C.TEXT_MED):
+            l = QLabel(txt)
+            l.setFont(QFont("Courier New", 8))
+            l.setStyleSheet(f"color: {color}; background: transparent;")
+            return l
+
+        lay.addWidget(_badge(APP_VERSION, C.PRI))
+        lay.addSpacing(8)
+        self._drawer_btn = QPushButton("⚙")
+        self._drawer_btn.setFixedSize(28, 28)
+        self._drawer_btn.setFont(QFont("Courier New", 11))
+        self._drawer_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._drawer_btn.setToolTip("Settings & Controls")
+        self._drawer_btn.setStyleSheet(f"""
+            QPushButton {{
+                background: {C.PANEL}; color: {C.TEXT_MED};
+                border: 1px solid {C.BORDER}; border-radius: 4px;
+            }}
+            QPushButton:hover {{ color: {C.PRI}; border-color: {C.PRI_DIM}; background: {C.PRI_GHO}; }}
+            QPushButton:checked {{ color: {C.PRI}; border-color: {C.PRI}; background: {C.PRI_GHO}; }}
+        """)
+        self._drawer_btn.setCheckable(True)
+        self._drawer_btn.clicked.connect(self._toggle_drawer)
+        lay.addWidget(self._drawer_btn)
+        lay.addSpacing(8)
+
+        self._caps_btn = QPushButton("✦  WHAT CAN TRISHA DO?")
+        self._caps_btn.setFixedHeight(28)
+        self._caps_btn.setFont(QFont("Courier New", 8, QFont.Weight.Bold))
+        self._caps_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._caps_btn.setToolTip("Explore Trisha's capabilities, voice commands, and guides")
+        self._caps_btn.setStyleSheet(f"""
+            QPushButton {{
+                background: {C.PRI_GHO}; color: {C.PRI};
+                border: 1.5px solid {C.BORDER_B}; border-radius: 14px;
+                padding: 0 12px; font-weight: bold;
+            }}
+            QPushButton:hover {{
+                background: #dbeafe; border-color: {C.PRI}; color: {C.PRI};
+            }}
+        """)
+        self._caps_btn.clicked.connect(self._open_capabilities)
+        lay.addWidget(self._caps_btn)
+        lay.addStretch()
+
+        mid = QVBoxLayout(); mid.setSpacing(1)
+        _disp = self._assistant_name.upper()
+        self._title_lbl = QLabel(_disp)
+        self._title_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._title_lbl.setFont(QFont("Courier New", 17, QFont.Weight.Bold))
+        self._title_lbl.setStyleSheet(f"color: {C.PRI}; background: transparent;")
+        mid.addWidget(self._title_lbl)
+        _sub_text = "Autonomous Executive AI Assistant"
+        self._sub_lbl = QLabel(_sub_text)
+        self._sub_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._sub_lbl.setFont(QFont("Courier New", 7))
+        self._sub_lbl.setStyleSheet(f"color: {C.PRI_DIM}; background: transparent;")
+        mid.addWidget(self._sub_lbl)
+        lay.addLayout(mid)
+        lay.addStretch()
+
