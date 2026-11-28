@@ -4437,3 +4437,76 @@ class MainWindow(QMainWindow):
                     background: #ecfdf5; color: {C.GREEN_D};
                     border: 1px solid #a7f3d0; border-radius: 4px;
                     font-weight: bold;
+                }}
+                QPushButton:hover {{ background: #d1fae5; }}
+            """)
+        else:
+            self._autostart_btn.setText("◉  AUTO-START: OFF")
+            self._autostart_btn.setStyleSheet(f"""
+                QPushButton {{
+                    background: transparent; color: {C.TEXT_DIM};
+                    border: 1px solid {C.BORDER}; border-radius: 4px;
+                }}
+                QPushButton:hover {{ color: {C.TEXT}; border: 1px solid {C.BORDER_B}; }}
+            """)
+
+    def _toggle_brief(self):
+        from memory.config_manager import get_brief_enabled, save_brief_enabled
+        new_val = not get_brief_enabled()
+        save_brief_enabled(new_val)
+        self._update_brief_btn(new_val)
+
+    # ── Wake word settings ───────────────────────────────────────────────────
+
+    def _wake_state(self) -> dict:
+        """Combined state for the two wake-word buttons. Readiness is a cheap,
+        deterministic on-disk check now (see core.wake_word.is_ready), so there
+        is nothing to cache — the button never flickers to a stale value."""
+        if self.wake_get_state:
+            try:
+                s = self.wake_get_state()
+                return {"ready": bool(s.get("ready")),
+                        "enabled": bool(s.get("enabled")),
+                        "awake": bool(s.get("awake"))}
+            except Exception:
+                pass
+        # Before TrishaLive has wired its callback (drawer built at startup).
+        ready, enabled = False, False
+        try:
+            from core.wake_word import is_ready
+            from memory.config_manager import get_wake_word_enabled
+            ready, enabled = is_ready(), get_wake_word_enabled()
+        except Exception:
+            pass
+        return {"ready": ready, "enabled": enabled, "awake": True}
+
+    def _refresh_wake_btns(self):
+        if not hasattr(self, '_wake_btn'):
+            return
+        st = self._wake_state()
+        _on = f"""
+            QPushButton {{ background: #ecfdf5; color: {C.GREEN_D};
+                border: 1px solid #a7f3d0; border-radius: 4px;
+                text-align: left; padding: 0 8px; font-weight: bold; }}
+            QPushButton:hover {{ background: #d1fae5; }}"""
+        _off = f"""
+            QPushButton {{ background: transparent; color: {C.TEXT_DIM};
+                border: 1px solid {C.BORDER}; border-radius: 4px;
+                text-align: left; padding: 0 8px; }}
+            QPushButton:hover {{ color: {C.TEXT}; border: 1px solid {C.BORDER_B}; }}"""
+        self._wake_btn.setEnabled(True)
+        if not st["ready"]:
+            self._wake_btn.setText("⬇  WAKE WORD: DOWNLOAD")
+            self._wake_btn.setStyleSheet(_off)
+            self._wake_sleep_btn.hide()
+        elif st["enabled"]:
+            self._wake_btn.setText("🎙  WAKE WORD: ON")
+            self._wake_btn.setStyleSheet(_on)
+            self._wake_sleep_btn.show()
+            self._wake_sleep_btn.setText("😴  SLEEP NOW" if st["awake"] else "👂  WAKE NOW")
+            self._wake_sleep_btn.setStyleSheet(_off)
+        else:
+            self._wake_btn.setText("🎙  WAKE WORD: OFF")
+            self._wake_btn.setStyleSheet(_off)
+            self._wake_sleep_btn.hide()
+
