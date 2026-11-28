@@ -2867,3 +2867,71 @@ class CapabilitiesOverlay(_HudOverlay):
         """)
         self.setFixedWidth(self._OW)
 
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(20, 16, 20, 16)
+        layout.setSpacing(10)
+
+        # Header Row
+        hdr_row = QHBoxLayout()
+        hdr_badge = QLabel("✦ TRISHA CAPABILITIES & HOW TO USE")
+        hdr_badge.setFont(QFont("Courier New", 12, QFont.Weight.Bold))
+        hdr_badge.setStyleSheet(f"color: {C.PRI}; background: transparent;")
+        hdr_row.addWidget(hdr_badge)
+        hdr_row.addStretch()
+
+        close_btn = QPushButton("✕")
+        close_btn.setFixedSize(26, 26)
+        close_btn.setFont(QFont("Courier New", 11, QFont.Weight.Bold))
+        close_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        close_btn.setStyleSheet(f"""
+            QPushButton {{
+                background: transparent; color: {C.TEXT_DIM};
+                border: 1px solid {C.BORDER}; border-radius: 4px;
+            }}
+            QPushButton:hover {{ color: {C.RED}; border-color: {C.RED}; background: #fff1f2; }}
+        """)
+        close_btn.clicked.connect(self.hide)
+        hdr_row.addWidget(close_btn)
+        layout.addLayout(hdr_row)
+
+        sub = QLabel("Explore what Trisha can do. Click any command below to try it immediately:")
+        sub.setFont(QFont("Courier New", 8))
+        sub.setStyleSheet(f"color: {C.TEXT_DIM}; background: transparent;")
+        layout.addWidget(sub)
+
+        # Scrollable area with feature cards
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFixedHeight(440)
+        scroll.setStyleSheet(f"""
+            QScrollArea {{ border: none; background: transparent; }}
+            QScrollBar:vertical {{ background: {C.BG}; width: 6px; border-radius: 3px; }}
+            QScrollBar::handle:vertical {{ background: {C.BORDER_B}; border-radius: 3px; min-height: 20px; }}
+        """)
+        content = QWidget()
+        content.setStyleSheet("background: transparent;")
+        c_lay = QVBoxLayout(content)
+        c_lay.setContentsMargins(0, 0, 8, 0)
+        c_lay.setSpacing(12)
+
+        FEATURES = [
+            (
+                "🎙️  NATURAL VOICE & LIVE CONVERSATION",
+                "Talk freely in any language or type your requests. Trisha responds in real-time with ultra-low latency.",
+                [
+                    "Good morning Trisha, give me today's executive briefing.",
+                    "Summarize what you remember about my current tasks.",
+                    "What can you do to speed up my workflow today?",
+                ]
+            ),
+            (
+                "💻  DESKTOP & COMPUTER AUTOMATION",
+                "Control your Windows system with natural voice or text commands.",
+                [
+                    "Set volume to 50% and launch Spotify.",
+                    "Take a screenshot and analyze what's on screen.",
+                    "Increase screen brightness and open Chrome.",
+                    "Show system status and CPU/RAM usage.",
+                ]
+            ),
+            (
