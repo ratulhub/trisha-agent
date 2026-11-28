@@ -406,3 +406,37 @@ creation-time search
 modification-time search
 content search
 metadata search
+duplicate detection
+similar-file detection
+recent-file search
+largest-file search
+empty-file detection
+hidden-file search
+archive inspection
+PDF inspection
+image metadata
+document metadata
+
+Examples:
+
+"Find the PDF I edited yesterday."
+
+"Find every Python file containing FastAPI."
+
+"Find all files larger than 1GB."
+
+"Find duplicate photos."
+
+"Find all presentations inside my computer."
+
+"Find the document containing this sentence."
+
+"Find the most recently modified project."
+
+"Search all drives for ratul.pdf."
+
+Do not rely on slow brute-force scanning when OS-native indexing/search exists.
+
+Use the fastest available mechanism first, then fallback to deeper scanning.
+
+============================================================
