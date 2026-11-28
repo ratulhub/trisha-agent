@@ -4639,3 +4639,75 @@ class MainWindow(QMainWindow):
                 save_voice(voice)
                 voice_changed = True
 
+        try:
+            data = _read_full_config()
+            data["assistant_name"] = self._assistant_name
+            data["user_name"] = user_name.strip()
+            if ui_color:
+                data["ui_color"] = ui_color.strip().lower()
+            API_FILE.write_text(json.dumps(data, indent=4), encoding="utf-8")
+            self._log.append_log(f"SYS: Identity updated — {display}")
+            if color_changed:
+                self._log.append_log(f"SYS: UI colour applied — {ui_color}")
+            if voice_changed:
+                self._log.append_log(f"SYS: Voice set — {voice}")
+        except Exception as e:
+            self._log.append_log(f"ERR: Config save failed — {e}")
+
+        if voice_changed and self.on_voice_change:
+            self.on_voice_change()
+
+    def _centre_overlay(self, ov) -> None:
+        """Place a floating overlay in the middle of the HUD and show it."""
+        cw = self.centralWidget()
+        ov.adjustSize()
+        ov.setGeometry(
+            max(0, (cw.width()  - ov.width())  // 2),
+            max(0, (cw.height() - ov.height()) // 2),
+            ov.width(), ov.height(),
+        )
+        ov.show()
+        ov.raise_()
+
+    # ── Audio devices ────────────────────────────────────────────────────────
+
+    def _open_audio_devices(self):
+        ov = AudioDeviceOverlay(parent=self.centralWidget())
+        ov.picked.connect(self._on_audio_devices_applied)
+        self._centre_overlay(ov)
+        self._audio_overlay = ov            # keep a reference so it isn't GC'd
+
+    def _on_audio_devices_applied(self):
+        self._log.append_log("SYS: Audio devices updated.")
+        if self.on_audio_device_change:
+            self.on_audio_device_change()
+
+    # ── Memory panel ─────────────────────────────────────────────────────────
+
+    def _open_memory_panel(self):
+        ov = MemoryOverlay(parent=self.centralWidget())
+        self._centre_overlay(ov)
+        self._memory_overlay = ov
+
+    def _open_capabilities(self):
+        if hasattr(self, '_capabilities_overlay') and self._capabilities_overlay and self._capabilities_overlay.isVisible():
+            self._capabilities_overlay.hide()
+            return
+        cw = self.centralWidget()
+        ov = CapabilitiesOverlay(on_command_picked=self._on_example_command, parent=cw)
+        self._centre_overlay(ov)
+        self._capabilities_overlay = ov
+
+    def _on_example_command(self, cmd: str):
+        self._input.setText(cmd)
+        self._input.setFocus()
+
+    # ── Irreversible-action confirmation ─────────────────────────────────────
+
+    def _show_confirm_banner(self, title: str, detail: str):
+        self._hide_confirm_banner()
+        ov = ConfirmBanner(title, detail, parent=self.centralWidget())
+        ov.answered.connect(self._on_confirm_answered)
+        self._centre_overlay(ov)
+        self._confirm_overlay = ov
+
