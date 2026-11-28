@@ -540,3 +540,76 @@ class HudCanvas(QWidget):
         self._scan  = (self._scan  + (3.2 if self.speaking else 1.4) * boost) % 360
         self._scan2 = (self._scan2 + (-2.2 if self.speaking else -0.8) * boost) % 360
 
+        fw  = min(self.width(), self.height())
+        lim = fw * 0.74
+        spd = 4.2 if self.speaking else 2.0
+        self._pulses = [r + spd for r in self._pulses if r + spd < lim]
+        if len(self._pulses) < 3 and random.random() < (0.07 if self.speaking else 0.025):
+            self._pulses.append(0.0)
+
+        # Dynamic Audio Spectrum Heights Calculation (Physics-based)
+        mid = (self._num_bars - 1) / 2.0
+        for i in range(self._num_bars):
+            dist = abs(i - mid) / mid
+            env = math.cos(dist * math.pi * 0.48) ** 1.3
+            freq1 = math.sin(self._tick * 0.15 + i * 0.55)
+            freq2 = math.cos(self._tick * 0.08 - i * 0.38)
+            shimmer = 0.65 + 0.35 * freq1
+            idle_h = 3.0 + 2.5 * math.sin(self._tick * 0.07 + i * 0.4)
+            if self.muted:
+                tgt = 2.0
+            else:
+                voice_h = amp * 42.0 * env * (0.5 + 0.5 * freq2) * shimmer
+                tgt = idle_h + voice_h
+            self._spectrum_vals[i] += (tgt - self._spectrum_vals[i]) * 0.42
+            if self._spectrum_vals[i] > self._spectrum_peaks[i]:
+                self._spectrum_peaks[i] = self._spectrum_vals[i]
+            else:
+                self._spectrum_peaks[i] = max(self._spectrum_vals[i], self._spectrum_peaks[i] - 0.75)
+
+        # Micro-sparkles when speaking/active
+        if (self.speaking or amp > 0.05) and random.random() < 0.35:
+            cx, cy = self.width() / 2, self.height() / 2
+            ang = random.uniform(0, 2 * math.pi)
+            r_s = fw * 0.28
+            self._particles.append([
+                cx + math.cos(ang) * r_s, cy + math.sin(ang) * r_s,
+                math.cos(ang) * random.uniform(1.0, 2.5),
+                math.sin(ang) * random.uniform(1.0, 2.5) - 0.3, 1.0,
+            ])
+        self._particles = [
+            [p[0]+p[2], p[1]+p[3], p[2]*0.97, p[3]*0.97, p[4]-0.028]
+            for p in self._particles if p[4] > 0
+        ]
+
+        self._blink_tick += 1
+        if self._blink_tick >= 38:
+            self._blink = not self._blink
+            self._blink_tick = 0
+            _blinked = True
+        else:
+            _blinked = False
+
+        self._paint_tick = (self._paint_tick + 1) % 3
+        active = (self.speaking or amp > 0.02 or self.state in ("THINKING", "PROCESSING"))
+        if active or _blinked or self._paint_tick == 0:
+            self.update()
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        if not p.isActive():
+            return
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+
+        W, H = self.width(), self.height()
+        cx, cy = W / 2, H / 2
+        fw = min(W, H)
+
+        # 1. Canvas Base & Soft Luxury Sapphire Ambient Glow
+        p.fillRect(self.rect(), qcol(C.BG))
+        ambient = QRadialGradient(cx, cy * 0.88, fw * 0.68)
+        ambient.setColorAt(0.0, QColor(37, 99, 235, 24))
+        ambient.setColorAt(0.45, QColor(59, 130, 246, 12))
+        ambient.setColorAt(1.0, QColor(248, 250, 252, 0))
+        p.fillRect(self.rect(), ambient)
+
