@@ -1808,3 +1808,37 @@ ONE USER GOAL = ONE CONTINUOUS MISSION.
 
 If the user gives a task containing:
 
+2 steps
+5 steps
+10 steps
+20 steps
+50 steps
+
+Trisha must treat them as ONE mission.
+
+It must execute the subtasks sequentially according to dependencies.
+
+It must not stop merely because one tool call completed.
+
+It must not ask the user to manually orchestrate the next step.
+
+It must continue until the complete goal is finished or a genuine external blocker exists.
+
+============================================================
+64. IMPLEMENTATION REQUIREMENT
+============================================================
+
+Implement this as actual working architecture.
+
+Do not solve the requirement only through prompt engineering.
+
+Create real components, adapters, registries, executors, state models, observation systems, verification, recovery, and capability discovery.
+
+Reuse existing working capabilities where appropriate.
+
+Preserve existing behavior and existing features.
+
+Do not remove existing functionality.
+
+Do not rename or break existing public interfaces unnecessarily.
+
