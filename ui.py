@@ -4844,3 +4844,69 @@ class MainWindow(QMainWindow):
         except Exception:
             return False
 
+    def _show_setup(self):
+        ov = SetupOverlay(self.centralWidget())
+        cw = self.centralWidget()
+        ow, oh = 460, 390
+        ov.setGeometry(
+            (cw.width()  - ow) // 2,
+            (cw.height() - oh) // 2,
+            ow, oh,
+        )
+        ov.done.connect(self._on_setup_done)
+        ov.show()
+        self._overlay = ov
+
+    def _on_setup_done(self, key: str, os_name: str):
+        os.makedirs(CONFIG_DIR, exist_ok=True)
+        API_FILE.write_text(
+            json.dumps({"gemini_api_key": key, "os_system": os_name}, indent=4),
+            encoding="utf-8",
+        )
+        self._ready = True
+        if self._overlay:
+            self._overlay.hide()
+            self._overlay = None
+        self._apply_state("LISTENING")
+        self._assistant_name = _read_full_config().get("assistant_name", "TRISHA") or "TRISHA"
+        self._log.append_log(f"SYS: Initialised. OS={os_name.upper()}. {self._assistant_name} online.")
+
+
+class _RootShim:
+    def __init__(self, app: QApplication):
+        self._app = app
+    def mainloop(self):
+        self._app.exec()
+    def protocol(self, *_):
+        pass
+
+
+class _LegacyTrishaUI:
+    def __init__(self, face_path: str, size=None):
+        self._app = QApplication.instance() or QApplication(sys.argv)
+        self._app.setStyle("Fusion")
+        self._win = MainWindow(face_path)
+        self.root = _RootShim(self._app)
+        self._win.show()
+
+    @property
+    def muted(self) -> bool:
+        return self._win._muted
+
+    @muted.setter
+    def muted(self, v: bool):
+        if v != self._win._muted:
+            self._win._toggle_mute()
+
+    @property
+    def current_file(self) -> str | None:
+        return self._win._drop_zone.current_file()
+
+    @property
+    def on_text_command(self):
+        return self._win.on_text_command
+
+    @on_text_command.setter
+    def on_text_command(self, cb):
+        self._win.on_text_command = cb
+
