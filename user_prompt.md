@@ -1329,3 +1329,37 @@ ContentSearch
 ComputerControl
 UIAutomation
 ScreenPerception
+BrowserAutomation
+WebResearch
+Terminal
+CodeExecution
+Git
+Documents
+PDF
+Images
+Audio
+Video
+Clipboard
+Applications
+Processes
+Networking
+Databases
+Voice
+STT
+TTS
+Archive
+Messaging
+Calendar
+
+Skills must advertise:
+
+name
+description
+supported platforms
+dependencies
+permissions
+latency
+quality
+fallback
+
+============================================================
