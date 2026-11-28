@@ -950,3 +950,70 @@ class MetricBar(QWidget):
         p.setPen(QPen(bar_col if self._text != "--" else qcol(C.TEXT_DIM), 1))
         p.drawText(QRectF(0, 4, W - 6, 16), Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, self._text)
 
+        p.end()
+
+class LogWidget(QTextEdit):
+    _sig = pyqtSignal(str)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setReadOnly(True)
+        # Cap scrollback so an hours-long session can't grow the document
+        # without bound — keeps memory flat and every insert cheap. Oldest
+        # lines drop off the top automatically.
+        self.document().setMaximumBlockCount(600)
+        self.setFont(QFont("Courier New", 9))
+        self.setStyleSheet(f"""
+            QTextEdit {{
+                background: {C.PANEL};
+                color: {C.TEXT};
+                border: 1px solid {C.BORDER};
+                border-radius: 4px;
+                padding: 6px;
+                selection-background-color: {C.PRI_GHO};
+            }}
+            QScrollBar:vertical {{
+                background: {C.BG};
+                width: 8px;
+                border: none;
+            }}
+            QScrollBar::handle:vertical {{
+                background: {C.BORDER_B};
+                border-radius: 4px;
+                min-height: 20px;
+            }}
+        """)
+        self._queue: list[str] = []
+        self._typing  = False
+        self._text    = ""
+        self._pos     = 0
+        self._tag     = "sys"
+        self._ai_name_lc = "trisha"   # updated when assistant name changes
+        self._tmr = QTimer(self)
+        self._tmr.timeout.connect(self._step)
+        self._sig.connect(self._enqueue)
+
+    def append_log(self, text: str):
+        self._sig.emit(text)
+
+    def _enqueue(self, text: str):
+        self._queue.append(text)
+        if not self._typing:
+            self._next()
+
+    def _next(self):
+        if not self._queue:
+            self._typing = False
+            return
+        self._typing = True
+        self._text   = self._queue.pop(0)
+        self._pos    = 0
+        tl = self._text.lower()
+        _ai_pfx = f"{self._ai_name_lc}:"
+        if   tl.startswith("you:"):                              self._tag = "you"
+        elif tl.startswith(_ai_pfx) or tl.startswith("trisha:"): self._tag = "ai"
+        elif tl.startswith("file:"):                             self._tag = "file"
+        elif "err" in tl:                                        self._tag = "err"
+        else:                                                    self._tag = "sys"
+        self._tmr.start(6)
+
