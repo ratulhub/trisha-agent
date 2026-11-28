@@ -3547,3 +3547,68 @@ class MainWindow(QMainWindow):
             except Exception:
                 pass
 
+        # macOS: ~/Desktop is always the real path (localization is
+        # display-only). Everything else lands here as a last resort.
+        return home / "Desktop"
+
+    def _create_desktop_shortcut(self):
+        """
+        Create a desktop shortcut on Windows / macOS / Linux.
+        Never opens a terminal, console, or PowerShell window on any platform.
+        """
+        import stat as _stat
+        script  = Path(__file__).resolve().parent / "main.py"
+        python  = Path(sys.executable)
+        desktop = self._get_desktop_dir()
+
+        # Arc-reactor icon (.ico — also exported as .png for Linux/macOS)
+        ico_path = Path(__file__).resolve().parent / "config" / "trisha.ico"
+        if not ico_path.exists():
+            self._build_trisha_icon(ico_path)
+
+        try:
+            _os = platform.system()
+
+            # ── Windows ───────────────────────────────────────────────────────
+            if _os == "Windows":
+                pythonw  = python.parent / "pythonw.exe"
+                target   = str(pythonw if pythonw.exists() else python)
+                lnk      = str(desktop / "Trisha AI.lnk")
+                icon_loc = str(ico_path) if ico_path.exists() else f"{target},0"
+                self._create_lnk_windows(lnk, target, str(script),
+                                         str(script.parent), icon_loc)
+
+            # ── macOS — proper .app bundle (no Terminal window) ───────────────
+            elif _os == "Darwin":
+                app     = desktop / "Trisha AI.app"
+                mac_dir = app / "Contents" / "MacOS"
+                res_dir = app / "Contents" / "Resources"
+                mac_dir.mkdir(parents=True, exist_ok=True)
+                res_dir.mkdir(exist_ok=True)
+
+                # Launcher executable (bash — runs as background process,
+                # macOS does NOT open Terminal for executables inside .app bundles)
+                launcher = mac_dir / "Trisha"
+                launcher.write_text(
+                    "#!/usr/bin/env bash\n"
+                    f'cd "{script.parent}"\n'
+                    f'exec "{python}" "{script}"\n'
+                )
+                launcher.chmod(launcher.stat().st_mode
+                               | _stat.S_IEXEC | _stat.S_IXGRP | _stat.S_IXOTH)
+
+                # Minimal Info.plist (required for .app recognition)
+                (app / "Contents" / "Info.plist").write_text(
+                    '<?xml version="1.0" encoding="UTF-8"?>\n'
+                    '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" '
+                    '"http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
+                    '<plist version="1.0"><dict>\n'
+                    '  <key>CFBundleExecutable</key><string>Trisha</string>\n'
+                    '  <key>CFBundleIdentifier</key>'
+                    '<string>com.trisha.assistant</string>\n'
+                    '  <key>CFBundleName</key><string>Trisha AI</string>\n'
+                    '  <key>CFBundlePackageType</key><string>APPL</string>\n'
+                    '  <key>CFBundleVersion</key><string>1.0</string>\n'
+                    '</dict></plist>\n'
+                )
+
