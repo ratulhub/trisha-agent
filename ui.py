@@ -2457,3 +2457,67 @@ class PluginSettingsOverlay(QWidget):
         btn_row.addWidget(close_btn)
         root.addLayout(btn_row)
 
+    # ── helpers ───────────────────────────────────────────────────────────────
+    def _lbl(self, txt, fs=9, bold=False, color=C.PRI,
+             align=Qt.AlignmentFlag.AlignLeft):
+        w = QLabel(txt); w.setAlignment(align); w.setWordWrap(True)
+        w.setFont(QFont("Courier New", fs,
+                        QFont.Weight.Bold if bold else QFont.Weight.Normal))
+        w.setStyleSheet(f"color: {color}; background: transparent;")
+        return w
+
+    def _build_section(self, form: QVBoxLayout, sec: dict):
+        ns     = sec.get("namespace") or sec.get("plugin") or "plugin"
+        title  = sec.get("title") or ns
+        fields = sec.get("fields") or []
+        values = sec.get("values") or {}
+
+        form.addSpacing(4)
+        form.addWidget(self._lbl(title, 10, True, C.PRI))
+
+        for field in fields:
+            if not isinstance(field, dict) or not field.get("key"):
+                continue
+            key   = field["key"]
+            ftype = (field.get("type") or "text").lower()
+            label = field.get("label") or key
+            default = field.get("default")
+            stored  = values.get(key, default)
+
+            form.addWidget(self._lbl(label.upper(), 8, color=C.TEXT_DIM))
+
+            if ftype == "choice":
+                w = QComboBox()
+                w.addItems([str(o) for o in field.get("options", [])])
+                w.setFont(QFont("Courier New", 9))
+                w.setFixedHeight(30)
+                w.setStyleSheet(
+                    f"QComboBox {{ background: #f8fafc; color: {C.TEXT}; "
+                    f"border: 1px solid {C.BORDER}; border-radius: 4px; padding: 2px 8px; }}"
+                    f"QComboBox QAbstractItemView {{ background: #ffffff; color: {C.TEXT}; "
+                    f"selection-background-color: {C.PRI_GHO}; selection-color: {C.PRI}; }}")
+                if stored is not None:
+                    w.setCurrentText(str(stored))
+            elif ftype == "toggle":
+                w = QPushButton()
+                w.setCheckable(True)
+                w.setChecked(bool(stored))
+                w.setFixedHeight(28)
+                w.setFont(QFont("Courier New", 8, QFont.Weight.Bold))
+                w.setCursor(Qt.CursorShape.PointingHandCursor)
+                self._style_toggle(w)
+                w.toggled.connect(lambda _=False, b=w: self._style_toggle(b))
+            else:  # text / password
+                w = QLineEdit("" if stored is None else str(stored))
+                w.setFont(QFont("Courier New", 10))
+                w.setFixedHeight(30)
+                w.setStyleSheet(self._fs)
+                if field.get("placeholder"):
+                    w.setPlaceholderText(str(field["placeholder"]))
+                if ftype == "password":
+                    w.setEchoMode(QLineEdit.EchoMode.Password)
+
+            self._widgets[(ns, key)] = w
+            self._types[(ns, key)]   = ftype
+            form.addWidget(w)
+
