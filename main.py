@@ -1506,3 +1506,66 @@ class TrishaLive:
                 except asyncio.QueueFull:
                     pass
 
+    def _on_phone_connected(self) -> None:
+        self.ui.write_log("SYS: Phone connected via Remote Dashboard.")
+        self.ui.notify_phone_connected()
+
+    # ── dashboard command relay ─────────────────────────────────────────────
+
+    async def _process_dashboard_commands(self) -> None:
+        while True:
+            try:
+                text = await asyncio.wait_for(
+                    self._dashboard._command_queue.get(), timeout=0.5
+                )
+                if not text:
+                    continue
+                # Wait up to 8s for session to become ready after a wake
+                for _ in range(80):
+                    if self.session:
+                        break
+                    await asyncio.sleep(0.1)
+                if self.session:
+                    # A remote command is deliberate control and the phone user
+                    # has no desktop WAKE button — so it wakes TRISHA if asleep.
+                    if self._wake_enabled and not self._awake:
+                        self.wake(reason="remote command")
+                    await self.session.send_client_content(
+                        turns={"role": "user", "parts": [{"text": text}]},
+                        turn_complete=True,
+                    )
+                    self.ui.write_log(f"[Web]: {text}")
+                else:
+                    print(f"[Dashboard] Dropped command (no session): {text}")
+            except asyncio.TimeoutError:
+                pass
+            except Exception as e:
+                print(f"[Dashboard] Command error: {e}")
+                await asyncio.sleep(0.5)
+
+    # ── main loop ───────────────────────────────────────────────────────────
+
+    async def run(self):
+        self._loop = asyncio.get_event_loop()
+        self._reconnect_event = asyncio.Event()
+
+        # ── Wire the shared core services to the interface ───────────────────
+        # The confirmation gate is useless without a way to ask, and a memory
+        # trim is invisible without a way to say so. Both are bound once here
+        # rather than passed down through every action signature.
+        confirm_gate.bind(
+            show = self.ui.show_confirm,
+            hide = self.ui.hide_confirm,
+            log  = self.ui.write_log,
+        )
+        set_trim_notifier(self.ui.write_log)
+
+        # Tell the device picker the exact rates the streams open at, from the
+        # constants that actually open them — so it can never list a device that
+        # cannot be opened at them.
+        audio_devices.configure(SEND_SAMPLE_RATE, RECEIVE_SAMPLE_RATE)
+
+        # Enumerate audio devices off-thread. The settings drawer must never pay
+        # for host-API enumeration on the Qt thread.
+        audio_devices.prefetch()
+
