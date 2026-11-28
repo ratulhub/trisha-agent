@@ -885,3 +885,37 @@ Protect sensitive clipboard contents appropriately.
 ============================================================
 24. WINDOW / DESKTOP MANAGEMENT
 ============================================================
+
+Support:
+
+open
+close
+focus
+switch
+minimize
+maximize
+restore
+move
+resize
+tile where supported
+multi-monitor awareness
+
+Understand:
+
+active application
+active window
+modal dialog
+hidden window
+fullscreen application
+
+============================================================
+25. MULTI-MONITOR SUPPORT
+============================================================
+
+Treat displays independently but expose a unified coordinate system.
+
+Detect:
+
+number of monitors
+resolution
+scaling
