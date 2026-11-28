@@ -748,3 +748,37 @@ Architecture must be extensible.
 Support common development environments where installed:
 
 VS Code
+Cursor
+JetBrains IDEs
+Visual Studio
+Xcode
+Android Studio
+Sublime Text
+Notepad++
+and other discoverable editors.
+
+Capabilities:
+
+open project
+open file
+search code
+navigate symbol
+edit
+save
+run
+debug
+read terminal
+inspect errors
+
+Prefer editor APIs/automation where available.
+
+============================================================
+20. DOCUMENT AGENT
+============================================================
+
+Trisha should be able to create, edit, inspect, organize, and convert:
+
+TXT
+Markdown
+PDF
+DOCX
