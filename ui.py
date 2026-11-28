@@ -3202,3 +3202,74 @@ class MainWindow(QMainWindow):
         self._clock_tmr.start(1000)
         self._tick_clock()
 
+        # Metric update timer
+        self._metric_tmr = QTimer(self)
+        self._metric_tmr.timeout.connect(self._update_metrics)
+        self._metric_tmr.start(2000)
+        self._update_metrics()
+
+        self._log_sig.connect(self._log.append_log)
+        self._state_sig.connect(self._apply_state)
+        self._content_sig.connect(self._show_content)
+        self._reconfig_sig.connect(self._show_setup)
+        self._camera_sig.connect(self._show_camera_frame)
+        self._confirm_sig.connect(self._show_confirm_banner)
+        self._confirm_hide_sig.connect(self._hide_confirm_banner)
+        self._cam_stream_sig.connect(self._on_cam_stream)
+        self._cam_frame_sig.connect(self._on_cam_frame)
+        self._clipboard_sig.connect(self._show_clipboard_panel)
+        self._wake_dl_sig.connect(self._on_wake_install_done)
+        self._cam_stop = threading.Event()
+
+        # Camera preview overlay (child of central widget, positioned in resizeEvent)
+        self._cam_preview = _CameraPreview(self.centralWidget())
+
+        # Clipboard panel (child of central widget, bottom-center)
+        self._clipboard_panel = ClipboardPanel(self.centralWidget())
+        self._clipboard_panel.action_requested.connect(self._on_clipboard_action)
+        QApplication.clipboard().dataChanged.connect(self._on_clipboard_changed)
+
+        self._overlay: SetupOverlay | None = None
+        self._ready = self._check_config()
+        if not self._ready:
+            self._show_setup()
+
+        sc_mute = QShortcut(QKeySequence("F4"), self)
+        sc_mute.activated.connect(self._toggle_mute)
+        sc_full = QShortcut(QKeySequence("F11"), self)
+        sc_full.activated.connect(self._toggle_fullscreen)
+        sc_intr = QShortcut(QKeySequence("Escape"), self)
+        sc_intr.activated.connect(self._do_interrupt)
+
+    def _show_camera_frame(self, img_bytes: bytes):
+        """Slot — display camera preview overlay (main thread)."""
+        self._cam_preview.show_frame(img_bytes)
+        cw = self.centralWidget()
+        pw = _CameraPreview._W
+        ph = self._cam_preview.height()
+        self._cam_preview.setGeometry(
+            cw.width() - _RIGHT_W - pw - 12,
+            cw.height() - ph - 28,
+            pw, ph,
+        )
+
+    # --- Live camera stream in HUD area ------------------------------------
+    def _on_cam_stream(self, start: bool) -> None:
+        if start:
+            self._hud_cam_stack.setCurrentIndex(1)
+        else:
+            self._hud_cam_stack.setCurrentIndex(0)
+            self._cam_live_lbl.clear()
+
+    def _on_cam_frame(self, data: bytes) -> None:
+        px = QPixmap()
+        px.loadFromData(data)
+        if not px.isNull():
+            w, h = self._cam_live_lbl.width(), self._cam_live_lbl.height()
+            if w > 1 and h > 1:
+                self._cam_live_lbl.setPixmap(
+                    px.scaled(w, h,
+                              Qt.AspectRatioMode.KeepAspectRatio,
+                              Qt.TransformationMode.SmoothTransformation)
+                )
+
