@@ -2047,3 +2047,65 @@ class AudioDeviceOverlay(_HudOverlay):
             for name in list_devices(kind):
                 box.addItem(name, name)
             idx = box.findData(current) if current else 0
+            box.setCurrentIndex(idx if idx >= 0 else 0)
+            if current and idx < 0:
+                box.addItem(f"{current}  (not connected)", current)
+                box.setCurrentIndex(box.count() - 1)
+            lay.addWidget(box)
+            return box
+
+        self._in_box  = _row("MICROPHONE — what Trisha hears you with",
+                             "input", get_input_device())
+        lay.addSpacing(4)
+        self._out_box = _row("SPEAKERS — what Trisha talks through",
+                             "output", get_output_device())
+
+        note = QLabel("Applying reconnects the session. Your conversation is kept.")
+        note.setWordWrap(True)
+        note.setFont(QFont("Courier New", 7))
+        note.setStyleSheet(f"color: {C.TEXT_DIM}; background: transparent;")
+        lay.addSpacing(6)
+        lay.addWidget(note)
+
+        row = QHBoxLayout(); row.setSpacing(8)
+        ok = QPushButton("▸  APPLY")
+        ok.setFixedHeight(32)
+        ok.setFont(QFont("Courier New", 9, QFont.Weight.Bold))
+        ok.setCursor(Qt.CursorShape.PointingHandCursor)
+        ok.setStyleSheet(f"""
+            QPushButton {{ background: transparent; color: {C.PRI};
+                border: 1px solid {C.PRI_DIM}; border-radius: 3px; }}
+            QPushButton:hover {{ background: {C.PRI_GHO}; border-color: {C.PRI}; }}
+        """)
+        ok.clicked.connect(self._apply)
+        row.addWidget(ok)
+
+        cancel = QPushButton("CLOSE")
+        cancel.setFixedHeight(32)
+        cancel.setFont(QFont("Courier New", 9))
+        cancel.setCursor(Qt.CursorShape.PointingHandCursor)
+        cancel.setStyleSheet(f"""
+            QPushButton {{ background: transparent; color: {C.TEXT_MED};
+                border: 1px solid {C.BORDER}; border-radius: 3px; }}
+            QPushButton:hover {{ color: {C.TEXT}; border-color: {C.BORDER_B}; }}
+        """)
+        cancel.clicked.connect(self.hide)
+        row.addWidget(cancel)
+        lay.addLayout(row)
+
+    def _apply(self):
+        from memory.config_manager import (
+            get_input_device, get_output_device,
+            save_input_device, save_output_device,
+        )
+        new_in  = self._in_box.currentData()  or ""
+        new_out = self._out_box.currentData() or ""
+        changed = (new_in != get_input_device()) or (new_out != get_output_device())
+        save_input_device(new_in)
+        save_output_device(new_out)
+        self.hide()
+        # Only rebuild the session if something actually moved — a no-op Apply
+        # should not cost a reconnect.
+        if changed:
+            self.picked.emit()
+
