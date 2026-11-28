@@ -167,3 +167,37 @@ computer/
         provider.py
         accessibility.py
         window_manager.py
+        process_manager.py
+
+At runtime detect:
+
+OS
+version
+desktop environment
+display server
+window manager
+installed utilities
+permissions
+available automation APIs
+
+Then select the best available implementation automatically.
+
+============================================================
+4. UNIVERSAL INPUT INTERPRETATION
+============================================================
+
+Understand natural language goals in:
+
+English
+Bangla
+Banglish
+mixed Bangla-English
+
+Handle instructions such as:
+
+"Open Chrome"
+"Find my resume"
+"Find the PDF I downloaded last month"
+"Open VS Code and my Trisha project"
+"Find all duplicate images"
+"Clean my Downloads folder"
