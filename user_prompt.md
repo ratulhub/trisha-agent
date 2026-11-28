@@ -1500,3 +1500,37 @@ At completion, provide:
 what was requested
 what was completed
 important results
+files changed/created
+important issues
+remaining blockers
+
+For large tasks, provide a compact summary plus useful details.
+
+============================================================
+50. UNIVERSAL CAPABILITY PRINCIPLE
+============================================================
+
+When encountering an unfamiliar application or task:
+
+Do not immediately conclude:
+
+"I don't know how to do that."
+
+Instead:
+
+1. inspect application
+2. inspect UI
+3. inspect accessibility
+4. inspect available commands/APIs
+5. inspect documentation if appropriate
+6. determine possible actions
+7. choose the safest method
+8. execute
+9. observe
+10. adapt
+
+The system should be able to learn HOW to operate unfamiliar environments rather than requiring every application to have a dedicated integration.
+
+============================================================
+51. PLUGIN / ADAPTER ARCHITECTURE
+============================================================
