@@ -680,3 +680,72 @@ class HudCanvas(QWidget):
                 QPointF(cx + inn  * math.cos(rad), cy - inn  * math.sin(rad)),
             )
 
+        # 8. Corner luxury brackets
+        bl = 20
+        bc = qcol(C.PRI_DIM, 140)
+        hl, hr = cx - fw // 2 + 14, cx + fw // 2 - 14
+        ht, hb = cy - fw // 2 + 14, cy + fw // 2 - 14
+        p.setPen(QPen(bc, 1.5))
+        for bx, by, dx, dy in [(hl,ht,1,1),(hr,ht,-1,1),(hl,hb,1,-1),(hr,hb,-1,-1)]:
+            p.drawLine(QPointF(bx, by), QPointF(bx + dx * bl, by))
+            p.drawLine(QPointF(bx, by), QPointF(bx, by + dy * bl))
+
+        # 9. Core Face / Celestial Pulse Orb
+        if self._face_px:
+            fsz = int(fw * 0.58 * self._scale)
+            q_sz = max(1, (fsz // 4) * 4)
+            if self._face_cache is None or self._face_cache_sz != q_sz:
+                self._face_cache = self._face_px.scaled(
+                    q_sz, q_sz,
+                    Qt.AspectRatioMode.KeepAspectRatio,
+                    Qt.TransformationMode.SmoothTransformation,
+                )
+                self._face_cache_sz = q_sz
+            scaled = self._face_cache
+            p.drawPixmap(int(cx - scaled.width() / 2),
+                         int(cy - scaled.height() / 2), scaled)
+        else:
+            orb_r = int(fw * 0.25 * self._scale)
+            core_grad = QRadialGradient(cx, cy, orb_r)
+            if self.muted:
+                core_grad.setColorAt(0.0, QColor(241, 245, 249, 220))
+                core_grad.setColorAt(0.7, QColor(203, 213, 225, 180))
+                core_grad.setColorAt(1.0, QColor(148, 163, 184, 80))
+            else:
+                core_grad.setColorAt(0.0, QColor(255, 255, 255, 240))
+                core_grad.setColorAt(0.35, QColor(59, 130, 246, 210))
+                core_grad.setColorAt(0.75, QColor(29, 78, 216, 190))
+                core_grad.setColorAt(1.0, QColor(30, 58, 138, 80))
+
+            p.setBrush(QBrush(core_grad))
+            p.setPen(QPen(qcol(C.BORDER_A), 1.5))
+            p.drawEllipse(QRectF(cx - orb_r, cy - orb_r, orb_r * 2, orb_r * 2))
+
+            p.setPen(QPen(qcol(C.PRI, 180), 1.2))
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawEllipse(QRectF(cx - orb_r * 0.76, cy - orb_r * 0.76, orb_r * 1.52, orb_r * 1.52))
+
+            # Monogram "TRISHA"
+            p.setPen(QPen(qcol(C.PRI if not self.muted else C.MUTED_C), 1))
+            p.setFont(QFont("Courier New", 13, QFont.Weight.Bold))
+            p.drawText(QRectF(cx - 90, cy - 14, 180, 28),
+                       Qt.AlignmentFlag.AlignCenter, self._assistant_name)
+
+        # 10. Floating Celestial Orbit Particles
+        orb_base_r = fw * 0.28
+        for pt in self._core_orbitals:
+            ang, _, r_factor, sz, base_a = pt
+            px_x = cx + math.cos(ang) * orb_base_r * r_factor
+            px_y = cy + math.sin(ang) * orb_base_r * r_factor * 0.88
+            alpha = max(0, min(255, int(base_a * 255 * (0.4 + 0.6 * amp))))
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(QBrush(qcol(C.ACC2 if not self.muted else C.MUTED_C, alpha)))
+            p.drawEllipse(QPointF(px_x, px_y), sz, sz)
+
+        # 11. Sparks / Audio Particles
+        for pt in self._particles:
+            a = max(0, min(255, int(pt[4] * 230)))
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(QBrush(qcol(C.PRI, a)))
+            p.drawEllipse(QPointF(pt[0], pt[1]), 2.2, 2.2)
+
