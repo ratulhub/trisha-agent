@@ -577,3 +577,37 @@ If an expected UI element is missing:
 4. scroll if needed
 5. use keyboard navigation
 6. reopen/refresh when appropriate
+7. use visual grounding
+8. retry with corrected target
+
+Do not repeatedly click the same stale coordinate.
+
+============================================================
+15. BROWSER SUPER AGENT
+============================================================
+
+Build a universal browser capability.
+
+Support:
+
+Chrome
+Edge
+Firefox
+Safari
+Chromium-based browsers
+
+Where supported.
+
+Capabilities:
+
+navigation
+search
+tabs
+history
+bookmarks
+downloads
+uploads
+forms
+clicking
+typing
+scrolling
