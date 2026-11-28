@@ -1295,3 +1295,37 @@ For example:
 
 "Open the terminal."
 
+Trisha internally decides:
+
+PowerShell
+Terminal.app
+iTerm
+GNOME Terminal
+Konsole
+etc.
+
+Similarly:
+
+"Find my downloads."
+
+Use:
+
+Windows Downloads
+macOS Downloads
+Linux Downloads
+
+automatically.
+
+============================================================
+43. CAPABILITY DISCOVERY
+============================================================
+
+At startup and periodically, discover available capabilities.
+
+Example registry:
+
+FilesystemSearch
+ContentSearch
+ComputerControl
+UIAutomation
+ScreenPerception
