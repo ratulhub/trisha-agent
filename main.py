@@ -477,3 +477,70 @@ class TrishaLive:
         self.ui.set_state("SLEEPING")
         self.ui.write_log(f"SYS: Sleeping — {reason}. Say the wake word to wake me.")
 
+    async def _run_sleep_watch(self) -> None:
+        """Auto-sleep after the configured silence window (wake-word mode only)."""
+        while True:
+            await asyncio.sleep(5)
+            if not self._wake_enabled or not self._awake:
+                continue
+            with self._speaking_lock:
+                speaking = self._is_speaking
+            if speaking:
+                continue
+            if (time.monotonic() - self._last_user_speech) > self._wake_sleep_timeout:
+                self.sleep(reason="no speech for 2 minutes")
+
+    # ── Wake word: UI callbacks (called from the Qt thread) ──────────────────
+
+    def _ui_wake_toggle(self, enable: bool) -> str:
+        """Enable/disable wake word from the settings UI. Returns a status token:
+        'enabled' | 'disabled' | 'need_download'."""
+        if enable:
+            if not wake_is_ready():
+                return "need_download"
+            self._wake_enabled = True
+            save_wake_word_enabled(True)
+            self._ensure_wake_detector()
+            self.sleep(reason="wake word enabled")
+            return "enabled"
+        else:
+            self._wake_enabled = False
+            save_wake_word_enabled(False)
+            self.wake(reason="wake word disabled")
+            return "disabled"
+
+    def _ui_wake_manual(self) -> None:
+        """Manual sleep/wake button in the UI."""
+        if not self._wake_enabled:
+            return
+        if self._awake:
+            self.sleep(reason="you tapped sleep")
+        else:
+            self.wake(reason="you tapped wake")
+
+    def _ui_wake_install(self) -> tuple[bool, str]:
+        """Download openwakeword + the model (runs in a UI worker thread)."""
+        return wake_install(logger=lambda m: self.ui.write_log(f"SYS: {m}"))
+
+    def plugin_say(self, instruction: str) -> None:
+        """
+        Thread-safe speech channel for plugins: lets a plugin ask TRISHA to
+        say something short WHILE its run() is still executing (plugins block
+        their executor thread, so they can't speak through the tool response
+        until they finish). The instruction is injected into the Live session
+        exactly like a proactive check-in; Gemini phrases it naturally in the
+        user's language. Silently a no-op when no session is connected.
+        """
+        loop = getattr(self, "_loop", None)
+        if not loop or not self.session:
+            return
+
+        async def _say():
+            try:
+                await self.session.send_client_content(
+                    turns={"role": "user", "parts": [{"text": instruction}]},
+                    turn_complete=True,
+                )
+            except Exception as e:
+                print(f"[PluginSay] {e}")
+
