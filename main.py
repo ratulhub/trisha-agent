@@ -1090,3 +1090,70 @@ class TrishaLive:
                                 in_buf.append(txt)
                                 self._last_user_speech = time.monotonic()
 
+                        if sc.turn_complete:
+                            if self._turn_done_event:
+                                self._turn_done_event.set()
+
+                            # If this turn_complete ends an interrupted response, clear the
+                            # flag and skip all further processing for that turn.
+                            if self._interrupted:
+                                self._interrupted = False
+                                in_buf  = []
+                                out_buf = []
+                                continue
+
+                            full_in = " ".join(in_buf).strip()
+                            if full_in:
+                                self.ui.write_log(f"You: {full_in}")
+                                self._session_log.append(f"User: {full_in}")
+                                if self._dashboard:
+                                    asyncio.create_task(self._dashboard.broadcast({
+                                        "type": "log", "speaker": "user",
+                                        "text": full_in,
+                                        "ts": datetime.now().isoformat(),
+                                    }))
+                            in_buf = []
+
+                            full_out = " ".join(out_buf).strip()
+                            if full_out:
+                                self.ui.write_log(f"{self._asst_name}: {full_out}")
+                                self._session_log.append(f"{self._asst_name}: {full_out}")
+                                if self._dashboard:
+                                    asyncio.create_task(self._dashboard.broadcast({
+                                        "type": "log", "speaker": "trisha",
+                                        "text": full_out,
+                                        "ts": datetime.now().isoformat(),
+                                    }))
+                            out_buf = []
+
+                            # Vision injection: model finished tool-response turn → now send the image
+                            if self._pending_vision and self.session:
+                                import base64 as _b64
+                                img_b, mime_t, question, angle = self._pending_vision
+                                self._pending_vision = None
+                                b64 = _b64.b64encode(img_b).decode("ascii")
+                                print(f"[Vision] 📤 {len(img_b):,} bytes (angle={angle}) → main session")
+                                await self.session.send_client_content(
+                                    turns={"role": "user", "parts": [
+                                        {"inline_data": {"mime_type": mime_t, "data": b64}},
+                                        {"text": question},
+                                    ]},
+                                    turn_complete=True,
+                                )
+                                # Mark next turn_complete behaviour depending on angle
+                                if self._vision_cam_active:
+                                    # Camera: keep busy until TRISHA finishes speaking the answer
+                                    self._vision_cam_active    = False
+                                    self._vision_close_pending = True
+                                else:
+                                    # Screen-only: no camera to close; release busy flag now
+                                    self._vision_busy = False
+                            elif self._vision_close_pending:
+                                # This turn_complete IS the vision answer — close camera + release busy flag
+                                self._vision_close_pending = False
+                                self._vision_busy = False
+                                async def _cam_close():
+                                    await asyncio.sleep(2.0)
+                                    self.ui.stop_camera_stream()
+                                asyncio.create_task(_cam_close())
+
