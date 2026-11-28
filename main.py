@@ -745,3 +745,84 @@ class TrishaLive:
             ),
         )
         if self._enhanced_live:
+            # Proactive audio: TRISHA stays silent when speech isn't addressed
+            # to it (background chatter, talking to someone else in the room).
+            # (Affective dialog was dropped: gemini-3.1-flash-live does not
+            #  support it, and it never reliably detected tone in practice.
+            #  To restore it on a 2.5 native-audio model, add back:
+            #  cfg["enable_affective_dialog"] = True )
+            cfg["proactivity"] = types.ProactivityConfig(proactive_audio=True)
+        return types.LiveConnectConfig(**cfg)
+
+    async def _execute_tool(self, fc) -> types.FunctionResponse:
+        name = fc.name
+        args = dict(fc.args or {})
+
+        print(f"[TRISHA] 🔧 {name}  {args}")
+        self.ui.set_state("THINKING")
+
+        if name == "save_memory":
+            category = args.get("category", "notes")
+            key      = args.get("key", "")
+            value    = args.get("value", "")
+            if key and value:
+                update_memory({category: {key: {"value": value}}})
+                print(f"[Memory] 💾 save_memory: {category}/{key} = {value}")
+            if not self.ui.muted:
+                self.ui.set_state("LISTENING")
+            return types.FunctionResponse(
+                id=fc.id, name=name,
+                response={"result": "ok", "silent": True}
+            )
+
+        loop   = asyncio.get_event_loop()
+        result = "Done."
+
+        try:
+            if name == "recall_memory":
+                # Local file search: no network, no second model. Kept out of
+                # the executor deliberately — it is a dictionary scan over a few
+                # hundred short strings, and a thread hop would cost more than
+                # the work itself.
+                result = search_memory(args.get("query", ""), limit=8)
+
+            elif name == "undo":
+                if str(args.get("action", "")).lower().strip() == "list":
+                    items = undo_stack.history()
+                    result = ("Things I can undo, most recent first:\n"
+                              + "\n".join(f"{i+1}. {t}" for i, t in enumerate(items))
+                              ) if items else "I have not changed anything I can undo yet."
+                else:
+                    result = await loop.run_in_executor(None, undo_stack.undo_last)
+
+            elif name == "screen_process":
+                import time as _t_mod
+                _now = _t_mod.monotonic()
+                _cooldown = 4.0  # seconds — covers echo window after speaking ends
+                if self._vision_busy or (_now - self._vision_last_time) < _cooldown:
+                    _wait = max(0, _cooldown - (_now - self._vision_last_time))
+                    print(f"[Vision] ⏳ Cooldown active ({_wait:.1f}s remaining) — ignoring duplicate call")
+                    result = "Vision is still processing the previous request. I will not call this again."
+                else:
+                    self._vision_busy      = True
+                    self._vision_last_time = _now
+                    angle     = args.get("angle", "screen").lower()
+                    user_text = args.get("text", "What do you see?")
+                    if angle == "camera":
+                        img_b, mime_t = await loop.run_in_executor(None, _capture_camera)
+                        self.ui.start_camera_stream()
+                        self._vision_cam_active = True
+                        print(f"[Vision] 📷 Camera: {len(img_b):,} bytes")
+                        _stall = "camera"
+                    else:
+                        img_b, mime_t = await loop.run_in_executor(None, _capture_screen)
+                        print(f"[Vision] 🖥️  Screen: {len(img_b):,} bytes")
+                        _stall = "screen"
+                    self._pending_vision = (img_b, mime_t, user_text, angle)
+                    result = (
+                        f"[VISION_ACTIVE] {_stall.capitalize()} captured. "
+                        f"Immediately say ONE short natural sentence in the user's own language, "
+                        f"telling them you are looking at their {_stall} right now. "
+                        f"Do NOT describe or guess content — the actual image arrives in the NEXT message."
+                    )
+
