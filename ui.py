@@ -2795,3 +2795,75 @@ class RemoteKeyOverlay(QWidget):
         if remaining == 0:
             self._do_close()
 
+    def mark_connected(self) -> None:
+        """Call from any thread when a phone successfully connects."""
+        self._ctimer.stop()
+        self._key_lbl.setText("CONNECTED")
+        self._key_lbl.setStyleSheet(f"""
+            color: {C.GREEN_D};
+            background: #ecfdf5;
+            border: 2px solid #a7f3d0;
+            border-radius: 8px;
+            padding: 6px 4px;
+            letter-spacing: 4px;
+        """)
+        self._qr_label.setText("✓")
+        self._qr_label.setFont(QFont("Courier New", 54, QFont.Weight.Bold))
+        self._qr_label.setStyleSheet(
+            f"color: {C.GREEN_D}; background: #ecfdf5; border-radius: 10px;"
+        )
+        self._timer_lbl.setText("Phone connected — Trisha ready")
+        self._timer_lbl.setStyleSheet(f"color: {C.GREEN}; background: transparent;")
+
+    def _refresh_key(self):
+        if self._on_new_key:
+            result = self._on_new_key()
+            if result:
+                url    = result[0]
+                key    = result[1]
+                auto   = result[2] if len(result) >= 3 else ""
+                manual = result[3] if len(result) >= 4 else url
+                self._manual_url     = manual or url
+                self._url_lbl.setText(self._manual_url)
+                self._key_lbl.setText(key)
+                self._auto_login_url = auto
+                self._update_qr(auto or url)
+                self._expiry = time.time() + 600
+                self._key_lbl.setStyleSheet(f"""
+                    color: {C.ACC};
+                    background: {C.PANEL2};
+                    border: 1px solid {C.BORDER_B};
+                    border-radius: 8px;
+                    padding: 6px 4px;
+                    letter-spacing: 10px;
+                """)
+                self._timer_lbl.setStyleSheet(
+                    f"color: {C.TEXT_MED}; background: transparent;"
+                )
+                self._ctimer.start(1000)
+                self._tick()
+
+    def _do_close(self):
+        self._ctimer.stop()
+        self.hide()
+        self.closed.emit()
+
+
+class CapabilitiesOverlay(_HudOverlay):
+    """Interactive guide showcasing everything Trisha can do, with clickable quick commands."""
+
+    _OW = 680
+
+    def __init__(self, on_command_picked=None, parent=None):
+        super().__init__(parent)
+        self._on_command_picked = on_command_picked
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        self.setStyleSheet(f"""
+            CapabilitiesOverlay {{
+                background: rgba(255, 255, 255, 250);
+                border: 1.5px solid {C.BORDER_B};
+                border-radius: 10px;
+            }}
+        """)
+        self.setFixedWidth(self._OW)
+
