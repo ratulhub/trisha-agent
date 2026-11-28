@@ -1739,3 +1739,37 @@ Keep a clean separation between:
 
 core agent
 planner
+task state
+skills
+tools
+platform adapters
+executors
+perception
+browser
+filesystem
+memory
+security
+voice
+verification
+recovery
+
+Do not create one enormous Python file.
+
+Do not hard-code application-specific workflows into the core planner.
+
+============================================================
+61. CONFIGURATION
+============================================================
+
+Make configurable:
+
+OS integrations
+model backends
+browser
+STT
+TTS
+vision
+timeouts
+parallelism
+workspace paths
+search indexes
