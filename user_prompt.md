@@ -850,3 +850,38 @@ organize
 extract archive
 scan basic metadata
 open result
+
+For uploads:
+
+locate requested file
+verify correct file
+attach through supported UI/API
+verify upload success
+
+============================================================
+23. CLIPBOARD INTELLIGENCE
+============================================================
+
+Clipboard should be a real capability.
+
+Support:
+
+read
+write
+history where available
+text
+images
+structured data where possible
+
+Examples:
+
+"Copy this"
+"Paste it there"
+"Use whatever I copied"
+"Find the URL I copied earlier"
+
+Protect sensitive clipboard contents appropriately.
+
+============================================================
+24. WINDOW / DESKTOP MANAGEMENT
+============================================================
