@@ -1230,3 +1230,68 @@ class TrishaLive:
             except Exception:
                 stream = None
 
+        try:
+            while True:
+                try:
+                    chunk = await asyncio.wait_for(
+                        self.audio_in_queue.get(),
+                        timeout=0.1
+                    )
+                except asyncio.TimeoutError:
+                    if (
+                        self._turn_done_event
+                        and self._turn_done_event.is_set()
+                        and self.audio_in_queue.empty()
+                    ):
+                        self.set_speaking(False)
+                        self._turn_done_event.clear()
+                    continue
+
+                self.set_speaking(True)
+
+                # Batch all immediately-available chunks into one write to reduce
+                # thread-pool round-trips (was one asyncio.to_thread per 50ms slice).
+                # Cap at ~200 ms so interrupt() still stops audio within ~200 ms.
+                batch = bytearray(chunk)
+                while len(batch) < 9600:   # 9600 bytes ≈ 200 ms at 24 kHz / 16-bit mono
+                    try:
+                        batch.extend(self.audio_in_queue.get_nowait())
+                    except asyncio.QueueEmpty:
+                        break
+
+                # Drive the HUD waveform from TRISHA's own voice while speaking.
+                try:
+                    self.ui.set_audio_level(_pcm_level(
+                        np.frombuffer(bytes(batch), dtype=np.int16)))
+                except Exception:
+                    pass
+
+                try:
+                    if stream is not None:
+                        await asyncio.to_thread(stream.write, bytes(batch))
+                except (RuntimeError, asyncio.CancelledError):
+                    break   # executor shutting down — exit cleanly
+        except Exception as e:
+            print(f"[TRISHA] ❌ Play: {e}")
+            raise
+        finally:
+            self.set_speaking(False)
+            if stream is not None:
+                try:
+                    stream.stop()
+                    stream.close()
+                except Exception:
+                    pass
+
+    # ── Morning briefing ────────────────────────────────────────────────────────
+
+    async def _send_startup_briefing(self) -> None:
+        """
+        Morning briefing:
+          Pre-fetches world headlines, displays them on the HUD panel,
+          and delivers a warm greeting + news summary in a single turn
+          to prevent WebSocket interleaving conflicts and policy violations.
+        """
+        memory   = load_memory()
+        identity = memory.get("identity", {})
+
