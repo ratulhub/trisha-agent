@@ -816,3 +816,37 @@ date
 EXIF where available
 duplicate detection
 visual similarity where supported
+content indexing where configured
+
+For audio/video:
+
+filename
+duration
+format
+metadata
+transcription where supported
+frame/thumbnail extraction where useful
+
+Example:
+
+"Find the video I recorded last week."
+
+"Find duplicate screenshots."
+
+============================================================
+22. DOWNLOAD / UPLOAD MANAGEMENT
+============================================================
+
+Trisha should understand downloads as first-class tasks.
+
+Capabilities:
+
+detect download
+wait for completion
+verify file
+rename
+move
+organize
+extract archive
+scan basic metadata
+open result
