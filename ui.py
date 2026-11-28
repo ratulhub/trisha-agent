@@ -335,3 +335,76 @@ class _SysMetrics:
                 nv.nvmlDeviceGetHandleByIndex_v2(0, ctypes.byref(dev))
                 self._nv_unix = (nv, dev)
 
+            nv, dev = self._nv_unix
+            u = _Util()
+            nv.nvmlDeviceGetUtilizationRates(dev, ctypes.byref(u))
+            return float(u.gpu)
+        except Exception:
+            pass
+
+        return -1.0   # N/A — zero subprocess on all platforms
+
+    def _get_temp(self) -> float:
+        # psutil — works on Linux; occasionally Windows with driver support
+        try:
+            temps = psutil.sensors_temperatures()
+            for name in ["coretemp", "k10temp", "cpu_thermal", "acpitz",
+                         "cpu-thermal", "zenpower", "it8688"]:
+                if name in temps and temps[name]:
+                    return temps[name][0].current
+            for entries in temps.values():
+                if entries:
+                    return entries[0].current
+        except Exception:
+            pass
+
+        # Windows: wmi module (pure Python COM, zero subprocess). Reuse a single
+        # connection — building a fresh wmi.WMI() on every poll spins up a COM
+        # connection each time and is very slow. Give up after one failure.
+        if _OS == "Windows" and self._wmi_ok is not False:
+            try:
+                if self._wmi_conn is None:
+                    import wmi  # type: ignore
+                    self._wmi_conn = wmi.WMI(namespace="root/wmi")
+                tz = self._wmi_conn.MSAcpi_ThermalZoneTemperature()
+                if tz:
+                    return (tz[0].CurrentTemperature / 10.0) - 273.15
+            except Exception:
+                self._wmi_ok   = False
+                self._wmi_conn = None
+
+        return -1.0   # N/A — zero subprocess on all platforms
+
+    def snapshot(self) -> dict:
+        with self._lock:
+            return {
+                "cpu": self.cpu,
+                "mem": self.mem,
+                "net": self.net,
+                "gpu": self.gpu,
+                "tmp": self.tmp,
+            }
+
+
+_metrics = _SysMetrics()
+
+class HudCanvas(QWidget):
+    def __init__(self, face_path: str, assistant_name: str = "TRISHA", parent=None):
+        super().__init__(parent)
+        self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent)
+        self.setMinimumSize(320, 320)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+
+        self.muted    = False
+        self.speaking = False
+        self.state    = "INITIALISING"
+        self._assistant_name = assistant_name
+
+        self._tick       = 0
+        self._scale      = 1.0
+        self._tgt_scale  = 1.0
+        self._halo       = 65.0
+        self._tgt_halo   = 65.0
+        self._last_t     = time.time()
+        self._scan       = 0.0
+        self._scan2      = 180.0
