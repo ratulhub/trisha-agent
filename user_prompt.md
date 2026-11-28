@@ -1124,3 +1124,37 @@ running processes
 task state
 
 This prevents actions based on stale assumptions.
+
+============================================================
+35. CONTEXT AFTER ACTION
+============================================================
+
+After every meaningful action:
+
+observe
+
+Then determine:
+
+Did the expected state happen?
+
+If yes:
+continue.
+
+If no:
+diagnose.
+
+Examples:
+
+click login
+→ observe
+
+launch app
+→ observe
+
+save file
+→ verify filesystem
+
+start server
+→ verify process + port
+
+download
