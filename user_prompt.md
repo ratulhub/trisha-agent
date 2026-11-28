@@ -645,3 +645,37 @@ download resources
 inspect PDFs
 read documentation
 continue until the requested information is sufficiently complete
+
+Research should stop because the goal is satisfied, not because the first page was opened.
+
+============================================================
+17. UNIVERSAL TERMINAL AGENT
+============================================================
+
+Support native terminal/shell systems:
+
+Windows:
+PowerShell
+Command Prompt
+WSL where available
+
+macOS:
+zsh
+bash
+
+Linux:
+bash
+zsh
+fish
+other detected shells
+
+The agent should select the appropriate shell automatically.
+
+Support:
+
+commands
+scripts
+pip
+uv
+npm
+pnpm
