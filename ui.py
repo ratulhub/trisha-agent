@@ -266,3 +266,72 @@ class _SysMetrics:
                 pass
             time.sleep(2.0)
 
+    def _update(self):
+        cpu = psutil.cpu_percent(interval=None)
+        mem = psutil.virtual_memory().percent
+
+        nc  = psutil.net_io_counters()
+        now = time.time()
+        dt  = now - self._last_net_t
+        if dt > 0:
+            sent = (nc.bytes_sent - self._last_net.bytes_sent) / dt
+            recv = (nc.bytes_recv - self._last_net.bytes_recv) / dt
+            net  = (sent + recv) / (1024 * 1024)
+        else:
+            net = 0.0
+        self._last_net   = nc
+        self._last_net_t = now
+
+        # GPU and temperature change slowly and are the most expensive probes
+        # (NVML / WMI) — refresh them every 3rd cycle (~6 s) instead of every
+        # cycle, reusing the previous reading in between.
+        self._slow_tick = (self._slow_tick + 1) % 3
+        if self._slow_tick == 1:
+            gpu = self._get_gpu()
+            tmp = self._get_temp()
+        else:
+            gpu = self.gpu
+            tmp = self.tmp
+
+        with self._lock:
+            self.cpu = cpu
+            self.mem = mem
+            self.net = net
+            self.gpu = gpu
+            self.tmp = tmp
+
+    def _get_gpu(self) -> float:
+        # pynvml — subprocess-free; initialise once and reuse the handle.
+        # Re-initialising NVML on every poll is slow, so cache it and stop
+        # retrying pynvml entirely once it proves unavailable here.
+        if self._pynvml_ok is not False:
+            try:
+                if self._pynvml_h is None:
+                    import pynvml  # type: ignore
+                    pynvml.nvmlInit()
+                    self._pynvml    = pynvml
+                    self._pynvml_h  = pynvml.nvmlDeviceGetHandleByIndex(0)
+                    self._pynvml_ok = True
+                return float(self._pynvml.nvmlDeviceGetUtilizationRates(self._pynvml_h).gpu)
+            except Exception:
+                self._pynvml_ok = False
+
+        # Windows: nvml.dll via ctypes (already cached in _nvml_gpu_windows)
+        if _OS == "Windows":
+            return _nvml_gpu_windows()
+
+        # Linux / macOS: libnvidia-ml shared lib via ctypes — init once, reuse
+        try:
+            import ctypes
+
+            class _Util(ctypes.Structure):
+                _fields_ = [("gpu", ctypes.c_uint), ("memory", ctypes.c_uint)]
+
+            if self._nv_unix is None:
+                _lib = "libnvidia-ml.so.1" if _OS == "Linux" else "libnvidia-ml.dylib"
+                nv = ctypes.CDLL(_lib)
+                nv.nvmlInit_v2()
+                dev = ctypes.c_void_p()
+                nv.nvmlDeviceGetHandleByIndex_v2(0, ctypes.byref(dev))
+                self._nv_unix = (nv, dev)
+
