@@ -135,3 +135,71 @@ def _load_system_prompt() -> str:
             "Never simulate or guess results — always call the appropriate tool."
         )
 
+_CTRL_RE = re.compile(r"<ctrl\d+>", re.IGNORECASE)
+
+def _clean_transcript(text: str) -> str:    
+    text = _CTRL_RE.sub("", text)
+    text = re.sub(r"[\x00-\x08\x0b-\x1f]", "", text)
+    return text.strip()
+
+TOOL_DECLARATIONS = [
+    # ── Inline tools ─────────────────────────────────────────────────────────
+    # These stay here (rather than in an actions/*.py TOOL dict) because their
+    # handling is woven into live-session state — vision capture/injection,
+    # camera stream, memory writes, the monitor engine, and shutdown. All other
+    # tools live in their own action file and are auto-discovered by
+    # core.action_loader (see TrishaLive.__init__).
+    {
+        "name": "system_status",
+        "description": (
+            "Returns real-time system metrics: CPU usage, RAM, GPU load, CPU temperature, "
+            "uptime, and process count. Use when the user asks about computer performance, "
+            "temperature, memory, or resource usage."
+        ),
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {},
+        }
+    },
+    {
+        "name": "screen_process",
+        "description": (
+            "Captures the screen or webcam image and lets you analyze it. "
+            "MUST be called when user asks what is on screen, what you see, "
+            "look at camera, analyze my screen, etc. "
+            "You have NO visual ability without this tool. "
+            "After the image is captured it is sent directly to you — describe what you see and answer the user's question. "
+            "When using camera: the live view stays open until user says close it or calls close_camera."
+        ),
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "angle": {"type": "STRING", "description": "'screen' to capture display, 'camera' for webcam. Default: 'screen'"},
+                "text":  {"type": "STRING", "description": "The question or instruction about the captured image"}
+            },
+            "required": ["text"]
+        }
+    },
+    {
+        "name": "close_camera",
+        "description": (
+            "Closes the live camera view shown on screen. "
+            "Call when the user says (in ANY language): close camera, stop camera, "
+            "turn off camera, that's creepy, etc."
+        ),
+        "parameters": {"type": "OBJECT", "properties": {}, "required": []}
+    },
+    {
+        "name": "manage_monitor",
+        "description": (
+            "Add, remove, or list background monitoring topics. "
+            "TRISHA checks these topics once a day and alerts the user when there is a new development. "
+            "Use 'add' when the user says 'monitor X', 'track X', 'follow X'. "
+            "Use 'remove' when the user says 'stop monitoring X'. "
+            "Use 'list' when the user asks what is being monitored. "
+            "Do NOT add crypto, financial, or trading topics."
+        ),
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "action": {
