@@ -1985,3 +1985,65 @@ class ConfirmBanner(_HudOverlay):
         row.addWidget(no)
         lay.addLayout(row)
 
+        # Default focus on CANCEL: if someone hits Enter without reading, the
+        # safe answer wins.
+        no.setDefault(True)
+        no.setFocus()
+
+
+class AudioDeviceOverlay(_HudOverlay):
+    """Choose which microphone Trisha listens to and which speakers it uses."""
+
+    picked = pyqtSignal()      # emitted after Apply, when something changed
+    _OW = 460
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        from core.audio_devices import list_devices, DEFAULT_LABEL
+        from memory.config_manager import get_input_device, get_output_device
+
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        self.setStyleSheet(f"""
+            AudioDeviceOverlay {{
+                background: #ffffff;
+                border: 1.5px solid {C.BORDER_B};
+                border-radius: 10px;
+            }}
+        """)
+        self.setFixedWidth(self._OW)
+
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(20, 16, 20, 16)
+        lay.setSpacing(6)
+
+        hdr = QLabel("🎧  AUDIO DEVICES")
+        hdr.setFont(QFont("Courier New", 12, QFont.Weight.Bold))
+        hdr.setStyleSheet(f"color: {C.PRI}; background: transparent;")
+        lay.addWidget(hdr)
+
+        sep = QFrame(); sep.setFrameShape(QFrame.Shape.HLine)
+        sep.setStyleSheet(f"color: {C.BORDER}; margin: 2px 0;")
+        lay.addWidget(sep)
+
+        _combo_css = (
+            f"QComboBox {{ background: #f8fafc; color: {C.TEXT}; "
+            f"border: 1px solid {C.BORDER}; border-radius: 5px; padding: 4px 8px; }}"
+            f"QComboBox:hover {{ border-color: {C.BORDER_B}; }}"
+            f"QComboBox QAbstractItemView {{ background: #ffffff; color: {C.TEXT}; "
+            f"selection-background-color: {C.PRI_GHO}; selection-color: {C.PRI}; border: 1px solid {C.BORDER}; }}"
+        )
+
+        def _row(label: str, kind: str, current: str) -> QComboBox:
+            cap = QLabel(label)
+            cap.setFont(QFont("Courier New", 8))
+            cap.setStyleSheet(f"color: {C.TEXT_DIM}; background: transparent;")
+            lay.addWidget(cap)
+
+            box = QComboBox()
+            box.setFont(QFont("Courier New", 9))
+            box.setFixedHeight(30)
+            box.setStyleSheet(_combo_css)
+            box.addItem(DEFAULT_LABEL, "")
+            for name in list_devices(kind):
+                box.addItem(name, name)
+            idx = box.findData(current) if current else 0
