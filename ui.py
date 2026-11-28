@@ -2935,3 +2935,66 @@ class CapabilitiesOverlay(_HudOverlay):
                 ]
             ),
             (
+                "👁️  COMPUTER VISION & SCREEN INTELLIGENCE",
+                "Trisha can see and comprehend what is displayed on your monitor or webcam.",
+                [
+                    "Look at my screen and explain the error in this code.",
+                    "What is currently visible on my screen?",
+                    "Analyze the document open on my display.",
+                ]
+            ),
+            (
+                "🌐  LIVE WEB INTELLIGENCE & REAL-TIME RESEARCH",
+                "Instant search, live news, price checks, flight tracking, and YouTube analysis.",
+                [
+                    "Search latest news on AI breakthroughs today.",
+                    "Find flight options from New York to London.",
+                    "Summarize the main points of this video.",
+                ]
+            ),
+            (
+                "⚡  CODE & DEVELOPER COPILOT",
+                "Trisha can write, fix, and explain code, scripts, and automation tools.",
+                [
+                    "Write a Python script to organize my Downloads folder.",
+                    "Debug why this function is raising a KeyError.",
+                    "Explain the architecture of this application.",
+                ]
+            ),
+            (
+                "🛡️  PROACTIVE ASSISTANCE & MEMORY",
+                "Trisha remembers your preferences and keeps your PC running optimally.",
+                [
+                    "Remember that I prefer concise technical answers.",
+                    "Check system temperature and background health.",
+                    "Undo the last file change you made.",
+                ]
+            ),
+        ]
+
+        for title, desc, examples in FEATURES:
+            card = QFrame()
+            card.setStyleSheet(f"""
+                QFrame {{
+                    background: {C.PANEL2};
+                    border: 1px solid {C.BORDER_A};
+                    border-radius: 8px;
+                }}
+            """)
+            card_lay = QVBoxLayout(card)
+            card_lay.setContentsMargins(12, 10, 12, 10)
+            card_lay.setSpacing(6)
+
+            ctitle = QLabel(title)
+            ctitle.setFont(QFont("Courier New", 9, QFont.Weight.Bold))
+            ctitle.setStyleSheet(f"color: {C.PRI}; background: transparent;")
+            card_lay.addWidget(ctitle)
+
+            cdesc = QLabel(desc)
+            cdesc.setFont(QFont("Courier New", 8))
+            cdesc.setWordWrap(True)
+            cdesc.setStyleSheet(f"color: {C.TEXT_MED}; background: transparent;")
+            card_lay.addWidget(cdesc)
+
+            card_lay.addSpacing(2)
+
