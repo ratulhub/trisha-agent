@@ -1569,3 +1569,70 @@ class TrishaLive:
         # for host-API enumeration on the Qt thread.
         audio_devices.prefetch()
 
+        # Start dashboard (optional — needs: pip install fastapi "uvicorn[standard]" cryptography)
+        try:
+            from dashboard.server import DashboardServer
+            self._dashboard = DashboardServer()
+            self._dashboard.set_connect_callback(self._on_phone_connected)
+            asyncio.create_task(self._dashboard.serve())
+            # Runs for the whole lifetime, not just inside an active session
+            asyncio.create_task(self._process_dashboard_commands())
+        except Exception as e:
+            print(f"[Dashboard] Disabled: {e}")
+            self._dashboard = None
+
+        while True:
+            try:
+                print("[TRISHA] Connecting...")
+                self.ui.set_state("THINKING")
+                _resumed_with = self._resume_handle is not None
+                config = self._build_config()
+
+                # Fresh client on every reconnect — avoids stale HTTP session state
+                # v1alpha carries proactive audio; if it gets rejected we fall
+                # back to v1beta.
+                client = genai.Client(
+                    api_key=_get_api_key(),
+                    http_options={"api_version": "v1alpha" if self._enhanced_live else "v1beta"}
+                )
+
+                async with (
+                    client.aio.live.connect(model=LIVE_MODEL, config=config) as session,
+                    asyncio.TaskGroup() as tg,
+                ):
+                    self.session          = session
+                    self.audio_in_queue   = asyncio.Queue()
+                    self.out_queue        = asyncio.Queue(maxsize=200)
+                    self._turn_done_event = asyncio.Event()
+
+                    # Reset transient state that must not carry over from a previous session
+                    self._pending_vision       = None
+                    self._vision_cam_active    = False
+                    self._vision_close_pending = False
+                    self._vision_busy          = False
+                    self._vision_last_time     = 0.0
+                    self._interrupted          = False
+                    self._tool_in_flight       = False
+
+                    print("[TRISHA] Connected.")
+                    if _resumed_with:
+                        # Say it plainly: the difference between "it reconnected"
+                        # and "it reconnected and still knows what we were doing"
+                        # is the whole point, and it is invisible otherwise.
+                        self.ui.write_log("SYS: Reconnected — conversation restored.")
+
+                    # Wake word: if enabled, come up ASLEEP (mic gated, silent)
+                    # until the user says the wake phrase or taps wake in the UI.
+                    if self._wake_enabled:
+                        self._ensure_wake_detector()
+                        self._awake = False
+                        self.ui.set_state("SLEEPING")
+                        self.ui.write_log("SYS: TRISHA online — sleeping. Tap wake in the UI to activate.")
+                    else:
+                        self._awake = True
+                        self.ui.set_state("LISTENING")
+                        self.ui.write_log("SYS: TRISHA online — ready and listening.")
+
+                    if self._dashboard:
+                        await self._dashboard.broadcast({"type": "status", "state": "active"})
+
