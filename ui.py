@@ -2388,3 +2388,72 @@ class PluginSettingsOverlay(QWidget):
                 border: 1.5px solid {C.BORDER_B};
                 border-radius: 10px;
             }}
+        """)
+        self._sections = sections or []
+        self._widgets: dict[tuple, object] = {}    # (namespace, key) -> input widget
+        self._types:   dict[tuple, str]    = {}     # (namespace, key) -> field type
+        self._status_labels: dict[str, QLabel] = {} # namespace -> status QLabel
+        self._test_done.connect(self._on_test_done)
+
+        self._fs = (f"QLineEdit {{ background: #f8fafc; color: {C.TEXT}; "
+                    f"border: 1px solid {C.BORDER}; border-radius: 4px; padding: 4px 8px; }}"
+                    f"QLineEdit:focus {{ border: 1.5px solid {C.PRI}; background: #ffffff; }}")
+
+        root = QVBoxLayout(self)
+        root.setContentsMargins(22, 16, 22, 16)
+        root.setSpacing(8)
+
+        root.addWidget(self._lbl("⚙  PLUGIN SETTINGS", 12, True))
+        sep = QFrame(); sep.setFrameShape(QFrame.Shape.HLine)
+        sep.setStyleSheet(f"color: {C.BORDER}; margin: 2px 0;")
+        root.addWidget(sep)
+
+        if not self._sections:
+            root.addWidget(self._lbl(
+                "No configurable plugins are installed.\nDrop a plugin that needs "
+                "settings (like the 3D-printer suite) into the plugins folder and "
+                "it will show up here.", 9, color=C.TEXT_DIM))
+        else:
+            scroll = QScrollArea()
+            scroll.setWidgetResizable(True)
+            scroll.setFrameShape(QFrame.Shape.NoFrame)
+            scroll.setStyleSheet("QScrollArea { background: transparent; }")
+            inner = QWidget()
+            inner.setStyleSheet("background: transparent;")
+            form = QVBoxLayout(inner)
+            form.setContentsMargins(0, 0, 6, 0)
+            form.setSpacing(6)
+            for sec in self._sections:
+                self._build_section(form, sec)
+            form.addStretch(1)
+            scroll.setWidget(inner)
+            root.addWidget(scroll, 1)
+
+        # ── bottom buttons ───────────────────────────────────────────────────
+        btn_row = QHBoxLayout(); btn_row.setSpacing(8)
+        if self._sections:
+            save_btn = QPushButton("▸  SAVE")
+            save_btn.setFixedHeight(34)
+            save_btn.setFont(QFont("Courier New", 9, QFont.Weight.Bold))
+            save_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+            save_btn.setStyleSheet(f"""
+                QPushButton {{ background: transparent; color: {C.PRI};
+                    border: 1px solid {C.PRI_DIM}; border-radius: 3px; }}
+                QPushButton:hover {{ background: {C.PRI_GHO}; border: 1px solid {C.PRI}; }}
+            """)
+            save_btn.clicked.connect(self._save_all)
+            btn_row.addWidget(save_btn)
+
+        close_btn = QPushButton("CLOSE")
+        close_btn.setFixedHeight(34)
+        close_btn.setFont(QFont("Courier New", 9))
+        close_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        close_btn.setStyleSheet(f"""
+            QPushButton {{ background: transparent; color: {C.TEXT_MED};
+                border: 1px solid {C.BORDER}; border-radius: 3px; }}
+            QPushButton:hover {{ color: {C.TEXT}; border-color: {C.BORDER_B}; }}
+        """)
+        close_btn.clicked.connect(self.hide)
+        btn_row.addWidget(close_btn)
+        root.addLayout(btn_row)
+
