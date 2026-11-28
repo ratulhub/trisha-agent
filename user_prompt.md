@@ -1363,3 +1363,37 @@ quality
 fallback
 
 ============================================================
+44. DYNAMIC TOOL SELECTION
+============================================================
+
+Trisha must choose the most appropriate mechanism.
+
+Example:
+
+Find a file:
+→ OS index
+
+Search source code:
+→ ripgrep
+
+Click application button:
+→ UI Automation
+
+Browser interaction:
+→ DOM/accessibility
+
+Visual-only interface:
+→ perception
+
+Run command:
+→ native shell
+
+Analyze PDF:
+→ PDF parser
+
+Do NOT use an LLM to perform deterministic work that a normal tool can perform faster and more accurately.
+
+============================================================
+45. UNIVERSAL FALLBACK CHAIN
+============================================================
+
