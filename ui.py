@@ -3827,3 +3827,61 @@ class MainWindow(QMainWindow):
         lay.addLayout(mid)
         lay.addStretch()
 
+        right_col = QVBoxLayout(); right_col.setSpacing(2)
+        self._clock_lbl = QLabel("00:00:00")
+        self._clock_lbl.setFont(QFont("Courier New", 14, QFont.Weight.Bold))
+        self._clock_lbl.setStyleSheet(f"color: {C.PRI}; background: transparent;")
+        self._clock_lbl.setAlignment(Qt.AlignmentFlag.AlignRight)
+        right_col.addWidget(self._clock_lbl)
+        self._date_lbl = QLabel("")
+        self._date_lbl.setFont(QFont("Courier New", 7))
+        self._date_lbl.setStyleSheet(f"color: {C.TEXT_DIM}; background: transparent;")
+        self._date_lbl.setAlignment(Qt.AlignmentFlag.AlignRight)
+        right_col.addWidget(self._date_lbl)
+        lay.addLayout(right_col)
+        return w
+
+    def _tick_clock(self):
+        self._clock_lbl.setText(time.strftime("%H:%M:%S"))
+        self._date_lbl.setText(time.strftime("%a %d %b %Y"))
+
+    def _build_left_panel(self) -> QWidget:
+        w = QWidget()
+        w.setFixedWidth(_LEFT_W)
+        w.setStyleSheet(f"background: {C.DARK}; border-right: 1px solid {C.BORDER};")
+        lay = QVBoxLayout(w)
+        lay.setContentsMargins(8, 10, 8, 10)
+        lay.setSpacing(6)
+
+        hdr = QLabel("◈ SYS MONITOR")
+        hdr.setFont(QFont("Courier New", 7, QFont.Weight.Bold))
+        hdr.setStyleSheet(f"color: {C.PRI}; background: transparent; "
+                          f"border-bottom: 1px solid {C.BORDER}; padding-bottom: 4px;")
+        lay.addWidget(hdr)
+        lay.addSpacing(2)
+
+        self._bar_cpu = MetricBar("CPU", C.PRI)
+        self._bar_mem = MetricBar("MEM", C.ACC2)
+        self._bar_net = MetricBar("NET", C.GREEN)
+        self._bar_gpu = MetricBar("GPU", C.ACC)
+        self._bar_tmp = MetricBar("TMP", "#ff6688")
+
+        for bar in [self._bar_cpu, self._bar_mem, self._bar_net,
+                    self._bar_gpu, self._bar_tmp]:
+            lay.addWidget(bar)
+
+        lay.addSpacing(4)
+
+        info_panel = QWidget()
+        info_panel.setStyleSheet(
+            f"background: {C.PANEL2}; border: 1px solid {C.BORDER}; border-radius: 4px;"
+        )
+        ip_lay = QVBoxLayout(info_panel)
+        ip_lay.setContentsMargins(6, 5, 6, 5)
+        ip_lay.setSpacing(3)
+
+        self._uptime_lbl = QLabel("UP  --:--")
+        self._uptime_lbl.setFont(QFont("Courier New", 8, QFont.Weight.Bold))
+        self._uptime_lbl.setStyleSheet(f"color: {C.GREEN}; background: transparent; border: none;")
+        ip_lay.addWidget(self._uptime_lbl)
+
