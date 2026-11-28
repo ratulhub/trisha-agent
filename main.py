@@ -544,3 +544,68 @@ class TrishaLive:
             except Exception as e:
                 print(f"[PluginSay] {e}")
 
+        try:
+            asyncio.run_coroutine_threadsafe(_say(), loop)
+        except Exception as e:
+            print(f"[PluginSay] {e}")
+
+    def request_reconnect(self, keep_context: bool = True, reason: str = ""):
+        """Thread-safe: ask the run loop to tear down and rebuild the Live
+        session. Called from the Qt thread. No-op until the async loop and
+        reconnect event exist.
+
+        `keep_context=False` drops the resumption handle so the new session
+        starts empty — only for changes the server cannot apply to a resumed
+        session."""
+        loop = getattr(self, "_loop", None)
+        ev   = self._reconnect_event
+        self._reconnect_keep   = keep_context
+        self._reconnect_reason = reason
+        if loop and ev is not None:
+            loop.call_soon_threadsafe(ev.set)
+
+    def _on_voice_change(self):
+        """Voice picker applied.
+
+        The voice is baked into the session at connect time, so a rebuild is
+        required. It is rebuilt WITHOUT the resumption handle on purpose:
+        resuming restores the server's own session state, and the safe reading
+        is that it restores the voice with it — which would make the picker
+        appear to do nothing. Losing context here is acceptable because changing
+        voice is a deliberate, rare act; losing it on a dropped packet was not."""
+        self.request_reconnect(keep_context=False, reason="new voice")
+
+    def _on_audio_device_change(self):
+        """Microphone or speaker changed. Both streams are opened inside the
+        session TaskGroup, so they can only be re-opened by rebuilding it —
+        but the conversation is kept, which is the whole reason resumption
+        landed before this feature did."""
+        self.request_reconnect(keep_context=True, reason="audio device")
+
+    async def _watch_reconnect(self):
+        """Session-scoped task: when a voluntary reconnect is requested, raise a
+        signal that unwinds the TaskGroup so the run loop rebuilds the session."""
+        assert self._reconnect_event is not None
+        await self._reconnect_event.wait()
+        self._reconnect_event.clear()
+        keep   = self._reconnect_keep
+        reason = getattr(self, "_reconnect_reason", "") or "settings"
+        self.ui.write_log(
+            f"SYS: Applying {reason} — reconnecting"
+            + ("..." if keep else " (starting a fresh conversation)...")
+        )
+        raise _ReconnectSignal(keep_context=keep)
+
+    def _make_remote_key(self):
+        """Called from Qt main thread when user presses Remote Control."""
+        if self._dashboard is None:
+            self.ui.write_log(
+                "SYS: Dashboard unavailable. "
+                "Run: pip install fastapi \"uvicorn[standard]\" cryptography"
+            )
+            return None
+        key    = self._dashboard.new_key()
+        url    = self._dashboard.get_url()
+        manual = self._dashboard.get_manual_url()
+        return url, key, f"{url}/auto-login?key={key}", manual
+
