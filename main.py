@@ -888,3 +888,67 @@ class TrishaLive:
                     elif name == "agent_task":
                         _goal = args.get("goal") or args.get("task") or args.get("query", "Autonomous Task")
                         self.ui.show_content(f"TASK — {_goal[:36]}", r)
+                    elif name == "system_discovery":
+                        self.ui.show_content("SYSTEM — Discovery Manifest", r)
+                    elif name == "terminal_agent":
+                        _cmd = args.get("command") or args.get("action", "terminal")
+                        self.ui.show_content(f"TERMINAL — {_cmd[:36]}", r)
+                    elif name == "filesystem_agent":
+                        _act = args.get("action") or "Filesystem"
+                        self.ui.show_content(f"FILES — {_act.upper()[:36]}", r)
+                    elif name == "computer_control":
+                        _act = args.get("action") or "Computer Control"
+                        self.ui.show_content(f"DESKTOP — {_act.upper()[:36]}", r)
+                    elif name in ("file_processor", "code_helper", "dev_agent", "database_agent"):
+                        self.ui.show_content(f"{name.upper()} — Output", r)
+
+            else:
+                if self._plugin_registry.has(name):
+                    r = await loop.run_in_executor(
+                        None,
+                        lambda: self._plugin_registry.run(name, args, player=self.ui, session_memory=None)
+                    )
+                    result = r or "Done."
+                else:
+                    result = f"Unknown tool: {name}"
+
+        except Exception as e:
+            result = f"Tool '{name}' failed: {e}"
+            traceback.print_exc()
+            self.speak_error(name, e)
+
+        if not self.ui.muted:
+            self.ui.set_state("LISTENING")
+
+        print(f"[TRISHA] 📤 {name} → {str(result)[:80]}")
+        # Sanitize result for voice model tool response.
+        # Ensure it is a clean string and does not exceed reasonable payload length
+        # so the real-time session does not encounter frame or token policy aborts.
+        res_str = str(result) if result is not None else "Done."
+        if len(res_str) > 3500:
+            res_str = res_str[:3500] + "\n\n(Note: Full detailed report is displayed on screen.)"
+
+        return types.FunctionResponse(
+            id=fc.id, name=name,
+            response={"result": res_str}
+        )
+
+    async def _send_realtime(self):
+        while True:
+            msg = await self.out_queue.get()
+            if not self.session:
+                continue
+            with self._speaking_lock:
+                if self._is_speaking or self._tool_in_flight:
+                    continue  # Discard queued mic frames while Trisha is speaking or executing tools
+
+            try:
+                await self.session.send_realtime_input(
+                    audio=types.Blob(
+                        data=msg["data"],
+                        mime_type=msg.get("mime_type", "audio/pcm"),
+                    )
+                )
+            except Exception:
+                pass
+
