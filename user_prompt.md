@@ -1192,3 +1192,37 @@ Support tasks lasting minutes or longer.
 Maintain:
 
 task heartbeat
+progress state
+current subtask
+last observation
+expected next event
+timeout
+recovery state
+
+Do not abandon a task because one operation takes time.
+
+============================================================
+38. USER INTERRUPTION
+============================================================
+
+The user may change the goal:
+
+"Actually stop that and instead..."
+
+Trisha must:
+
+pause/cancel current work safely
+preserve useful state
+update goal
+replan
+
+============================================================
+39. TASK RESUME
+============================================================
+
+If Trisha or the computer restarts:
+
+restore the task state.
+
+Before continuing:
+
