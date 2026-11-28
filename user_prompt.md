@@ -1090,3 +1090,37 @@ verify installation
 launch
 configure safe settings
 
+Never silently install unsafe or suspicious software.
+
+============================================================
+33. APPLICATION CONFIGURATION
+============================================================
+
+Trisha should understand application settings.
+
+Examples:
+
+"Set VS Code to dark mode."
+
+"Change browser download folder."
+
+"Configure this project to use Python 3.12."
+
+Use application APIs/config files when possible.
+
+============================================================
+34. CONTEXT-AWARE EXECUTION
+============================================================
+
+Before acting, inspect:
+
+active application
+open windows
+current URL
+current directory
+selected file
+clipboard
+running processes
+task state
+
+This prevents actions based on stale assumptions.
