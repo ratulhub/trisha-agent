@@ -1773,3 +1773,38 @@ timeouts
 parallelism
 workspace paths
 search indexes
+security policy
+memory
+logging
+resource limits
+
+============================================================
+62. FAILURE BEHAVIOR
+============================================================
+
+Never silently fail.
+
+For each failure:
+
+detect
+classify
+observe
+recover
+replan
+retry if appropriate
+continue if possible
+
+If impossible:
+
+preserve state
+explain blocker
+tell user the exact required action
+
+============================================================
+63. THE MOST IMPORTANT RULE
+============================================================
+
+ONE USER GOAL = ONE CONTINUOUS MISSION.
+
+If the user gives a task containing:
+
