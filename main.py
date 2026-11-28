@@ -1295,3 +1295,72 @@ class TrishaLive:
         memory   = load_memory()
         identity = memory.get("identity", {})
 
+        def _val(k: str) -> str:
+            e = identity.get(k, {})
+            return (e.get("value", "") if isinstance(e, dict) else str(e)).strip()
+
+        lang = _val("language")
+        name = _val("name")
+        time_str = datetime.now().strftime("%I:%M %p")
+
+        # Fetch news in background thread (now super fast via DDG)
+        loop = asyncio.get_event_loop()
+        news_future = loop.run_in_executor(None, _fetch_news_sync, "top world news today")
+
+        lang_clause = (f" Speak in {lang}, then follow the user's language from their first reply onward."
+                       if lang else "")
+        name_clause = f" Address the user as {name}." if name else ""
+
+        last = await asyncio.to_thread(pop_last_session)
+        session_clause = ""
+        if last:
+            try:
+                _delta = (datetime.now() - datetime.strptime(last["date"], "%Y-%m-%d")).days
+                _when  = "earlier today" if _delta == 0 else ("yesterday" if _delta == 1 else f"{_delta} days ago")
+            except Exception:
+                _when = "last time"
+            session_clause = f" Also briefly and naturally mention that {_when}: {last['summary']}."
+
+        try:
+            news_text = await asyncio.wait_for(asyncio.wrap_future(news_future), timeout=3.0)
+        except Exception:
+            news_text = ""
+
+        if not self.session:
+            return
+
+        if news_text and len(news_text) > 60:
+            self.ui.show_content("NEWS — top world news today", news_text)
+            prompt = (
+                f"Greet the user warmly as Trisha, mention it is {time_str}.{session_clause}\n"
+                f"Here are today's top news headlines:\n{news_text}\n\n"
+                "Pick ONE headline, briefly summarise it in one sentence, and say the full list is displayed on screen. "
+                f"Keep the entire greeting concise, natural and friendly. Do not call any tools.{lang_clause}{name_clause}"
+            )
+        else:
+            prompt = (
+                f"Greet the user warmly as Trisha, mention it is {time_str}.{session_clause} "
+                f"Keep it to 2 short sentences. Do not call any tools.{lang_clause}{name_clause}"
+            )
+
+        if self._turn_done_event:
+            self._turn_done_event.clear()
+
+        try:
+            await self.session.send_client_content(
+                turns={"role": "user", "parts": [{"text": prompt}]},
+                turn_complete=True,
+            )
+            self.ui.write_log("SYS: Morning briefing sent.")
+        except Exception as e:
+            print(f"[TRISHA] ⚠️ Briefing send note: {e}")
+
+    # ── Session memory ──────────────────────────────────────────────────────────
+
+    async def _save_session_summary(self) -> None:
+        """Summarise the current session in 1-2 sentences and save to long_term.json."""
+        log = self._session_log
+        if len(log) < 3:          # need at least one exchange to be worth saving
+            return
+        self._session_log = []    # reset immediately so the next session starts clean
+
