@@ -1025,3 +1025,68 @@ class TrishaLive:
                         await asyncio.sleep(0.1)
             else:
                 print("[TRISHA] ⚠️ No active microphone detected — running in text & visual mode")
+                self.ui.write_log("SYS: No microphone detected — keyboard & HUD active.")
+                while True:
+                    await asyncio.sleep(1.0)
+        except asyncio.CancelledError:
+            pass
+        except Exception as e:
+            print(f"[TRISHA] ❌ Mic: {e}")
+            while True:
+                await asyncio.sleep(1.0)
+
+    async def _receive_audio(self):
+        print("[TRISHA] 👂 Recv started")
+        out_buf, in_buf = [], []
+
+        try:
+            while True:
+                async for response in self.session.receive():
+
+                    # ── Session resumption ───────────────────────────────────
+                    # The server sends this periodically. `resumable` goes false
+                    # while a turn is mid-flight — replaying a handle from that
+                    # moment is what the flag exists to prevent — so only
+                    # resumable handles are kept. This is three lines and it is
+                    # the entire fix for "every reconnect forgets everything".
+                    _sru = getattr(response, "session_resumption_update", None)
+                    if _sru is not None:
+                        if getattr(_sru, "resumable", False) and getattr(_sru, "new_handle", None):
+                            if self._resume_handle is None:
+                                print("[TRISHA] 🔗 Session resumption armed")
+                            self._resume_handle = _sru.new_handle
+
+                    if response.data:
+                        if self._interrupted:
+                            pass  # discard: interrupted
+                        else:
+                            if self._turn_done_event and self._turn_done_event.is_set():
+                                self._turn_done_event.clear()
+                            # Split into ~50 ms chunks so interrupt() stops audio within 50 ms
+                            # (24000 Hz × 2 bytes/sample × 0.05 s = 2400 bytes per slice)
+                            _audio_data = response.data
+                            _SLICE = 2400
+                            for _i in range(0, len(_audio_data), _SLICE):
+                                self.audio_in_queue.put_nowait(_audio_data[_i : _i + _SLICE])
+
+                    if response.server_content:
+                        sc = response.server_content
+
+                        if sc.output_transcription and sc.output_transcription.text:
+                            txt = _clean_transcript(sc.output_transcription.text)
+                            if txt and txt != (out_buf[-1] if out_buf else ""):
+                                out_buf.append(txt)
+
+                        if sc.model_turn:
+                            for p in sc.model_turn.parts:
+                                if hasattr(p, "text") and p.text:
+                                    txt = _clean_transcript(p.text)
+                                    if txt and txt != (out_buf[-1] if out_buf else ""):
+                                        out_buf.append(txt)
+
+                        if sc.input_transcription and sc.input_transcription.text:
+                            txt = _clean_transcript(sc.input_transcription.text)
+                            if txt:
+                                in_buf.append(txt)
+                                self._last_user_speech = time.monotonic()
+
