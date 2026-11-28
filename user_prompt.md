@@ -509,3 +509,37 @@ Do not run a full disk scan when a native index can answer the request.
 
 Build a layered computer-use engine.
 
+Priority order:
+
+1. application/API integration
+2. accessibility/UI automation
+3. DOM/browser automation
+4. keyboard navigation
+5. structured metadata
+6. visual perception
+7. coordinate-based interaction
+
+The agent must be able to:
+
+observe screen
+identify windows
+identify controls
+understand page/application state
+select target
+perform action
+observe again
+verify state transition
+
+Never assume a click succeeded merely because a click was sent.
+
+============================================================
+13. SCREEN UNDERSTANDING
+============================================================
+
+Implement unified screen perception.
+
+Possible sources:
+
+Accessibility tree
+UI Automation
+DOM
