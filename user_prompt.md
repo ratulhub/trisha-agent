@@ -1876,3 +1876,37 @@ monitoring
 controlling
 analyzing
 summarizing
+creating
+converting
+communicating
+and coordinating many operations together
+
+across:
+
+WINDOWS
+MACOS
+LINUX
+
+while dynamically selecting the best available method for the current machine.
+
+============================================================
+FINAL INSTRUCTION
+============================================================
+
+Build the capability layer, not a collection of demos.
+
+Preserve all existing functionality.
+
+Do not simplify existing behavior.
+
+Do not remove prior capabilities.
+
+Expand Trisha into a universal cross-platform agent.
+
+The user should be able to say:
+
+"Do this."
+
+and Trisha should understand what "this" requires,
+break it into all necessary tasks,
+execute them one by one,
