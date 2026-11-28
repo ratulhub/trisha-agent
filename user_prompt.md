@@ -1705,3 +1705,37 @@ Do not arbitrarily reorder dependent operations.
 
 ============================================================
 59. GLOBAL DEFINITION OF COMPLETION
+============================================================
+
+The global task is complete only when all required subtasks are individually complete and the final requested outcome is verified.
+
+Example:
+
+5-part request:
+
+A DONE
+B DONE
+C DONE
+D DONE
+E DONE
+↓
+GLOBAL VERIFICATION
+↓
+COMPLETE
+
+Not:
+
+A DONE
+B DONE
+C FAILED
+↓
+"Everything is done"
+
+============================================================
+60. ARCHITECTURE QUALITY
+============================================================
+
+Keep a clean separation between:
+
+core agent
+planner
