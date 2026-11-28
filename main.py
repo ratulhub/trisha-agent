@@ -1364,3 +1364,75 @@ class TrishaLive:
             return
         self._session_log = []    # reset immediately so the next session starts clean
 
+        memory = load_memory()
+        lang_entry = memory.get("identity", {}).get("language", {})
+        lang = (lang_entry.get("value", "") if isinstance(lang_entry, dict) else str(lang_entry)).strip()
+        lang = lang or "English"
+
+        convo = "\n".join(log[-40:])   # cap at last 40 turns to stay within token budget
+        prompt = (
+            f"Summarize this conversation in 1-2 sentences in {lang}. "
+            "Focus on what the user accomplished or discussed. "
+            "Output ONLY the summary text, nothing else:\n\n" + convo
+        )
+        try:
+            from google import genai as _genai
+            client = _genai.Client(api_key=_get_api_key(), http_options={"timeout": 12000})
+            resp   = await asyncio.to_thread(
+                client.models.generate_content,
+                model="models/gemini-3.5-flash-lite",
+                contents=prompt,
+            )
+            summary = (resp.text or "").strip()
+            if summary:
+                save_session_summary(summary, lang)
+        except Exception as e:
+            print(f"[Memory] ⚠️ Session summary failed: {e}")
+
+    # ── System monitor ──────────────────────────────────────────────────────────
+
+    async def _run_system_monitor(self) -> None:
+        """Background task: voice alerts when metrics exceed thresholds."""
+        while True:
+            await asyncio.sleep(10)
+            alert = await asyncio.to_thread(self._sys_monitor.check)
+            if not alert or not self.session or not self._awake:
+                continue
+            # Don't interrupt an active conversation or pending tool response
+            with self._speaking_lock:
+                busy = self._is_speaking or self._tool_in_flight
+            if busy or (time.monotonic() - self._last_user_speech) < 10:
+                continue
+            try:
+                await self.session.send_client_content(
+                    turns={"role": "user", "parts": [{"text": alert}]},
+                    turn_complete=True,
+                )
+            except Exception as e:
+                print(f"[Monitor] ⚠️ Could not send alert: {e}")
+
+    # ── Background monitor ──────────────────────────────────────────────────────
+
+    async def _run_background_monitor(self) -> None:
+        """Check user-configured topics once per day; speak alerts when new headlines appear."""
+        await asyncio.sleep(300)          # wait 5 min after startup before first check
+        while True:
+            if self.session and self._awake:
+                # Don't interrupt if user spoke recently, mid-sentence, or tool in flight
+                with self._speaking_lock:
+                    busy = self._is_speaking or self._tool_in_flight
+                recent_speech = (time.monotonic() - self._last_user_speech) < 30
+                if not busy and not recent_speech:
+                    try:
+                        alerts = await asyncio.to_thread(monitor_check_all)
+                        memory = load_memory()
+                        lang_e = memory.get("identity", {}).get("language", {})
+                        lang   = (lang_e.get("value", "") if isinstance(lang_e, dict) else str(lang_e)).strip() or "English"
+                        for alert in alerts:
+                            msg = (
+                                f"{alert}\n\n"
+                                f"Inform the user about this development naturally in {lang}. "
+                                "One brief sentence only."
+                            )
+                            await self.session.send_client_content(
+                                turns={"role": "user", "parts": [{"text": msg}]},
