@@ -4510,3 +4510,69 @@ class MainWindow(QMainWindow):
             self._wake_btn.setStyleSheet(_off)
             self._wake_sleep_btn.hide()
 
+    def _toggle_wake_word(self):
+        st = self._wake_state()
+        if not st["ready"]:
+            # First time: download openwakeword + model in a worker thread.
+            self._wake_btn.setText("⬇  DOWNLOADING… (one-time)")
+            self._wake_btn.setEnabled(False)
+            def _work():
+                try:
+                    from core.wake_word import install_and_download
+                    ok, msg = install_and_download(
+                        logger=lambda m: self._log_sig.emit(f"SYS: {m}"))
+                except Exception as e:
+                    ok, msg = False, str(e)
+                if ok and self.on_wake_toggle:
+                    try:
+                        self.on_wake_toggle(True)   # auto-enable after a successful download
+                    except Exception:
+                        pass
+                self._wake_dl_sig.emit(ok, msg)
+            threading.Thread(target=_work, daemon=True).start()
+            return
+        # Already downloaded → just flip enabled/disabled through TrishaLive.
+        if self.on_wake_toggle:
+            try:
+                self.on_wake_toggle(not st["enabled"])
+            except Exception:
+                pass
+        self._refresh_wake_btns()
+
+    def _on_wake_install_done(self, ok: bool, msg: str):
+        self._log_sig.emit(f"SYS: {'Wake word ready.' if ok else 'Wake word setup failed: ' + msg}")
+        self._refresh_wake_btns()
+
+    def _tap_wake_manual(self):
+        if self.on_wake_manual:
+            try:
+                self.on_wake_manual()
+            except Exception:
+                pass
+        self._refresh_wake_btns()
+
+    def _update_brief_btn(self, enabled: bool):
+        if not hasattr(self, '_brief_btn'):
+            return
+        if enabled:
+            self._brief_btn.setText("☀  MORNING BRIEF: ON")
+            self._brief_btn.setStyleSheet(f"""
+                QPushButton {{
+                    background: #ecfdf5; color: {C.GREEN_D};
+                    border: 1px solid #a7f3d0; border-radius: 4px;
+                    font-weight: bold;
+                    text-align: left; padding: 0 8px;
+                }}
+                QPushButton:hover {{ background: #d1fae5; }}
+            """)
+        else:
+            self._brief_btn.setText("☀  MORNING BRIEF: OFF")
+            self._brief_btn.setStyleSheet(f"""
+                QPushButton {{
+                    background: transparent; color: {C.TEXT_DIM};
+                    border: 1px solid {C.BORDER}; border-radius: 4px;
+                    text-align: left; padding: 0 8px;
+                }}
+                QPushButton:hover {{ color: {C.TEXT}; border: 1px solid {C.BORDER_B}; }}
+            """)
+
