@@ -1842,3 +1842,37 @@ Do not remove existing functionality.
 
 Do not rename or break existing public interfaces unnecessarily.
 
+============================================================
+65. FINAL TARGET
+============================================================
+
+The finished Trisha should feel like:
+
+A UNIVERSAL LOCAL COMPUTER AGENT
+
+capable of:
+
+understanding
+searching
+finding
+opening
+reading
+writing
+editing
+moving
+organizing
+browsing
+researching
+downloading
+uploading
+coding
+debugging
+running
+testing
+installing
+configuring
+inspecting
+monitoring
+controlling
+analyzing
+summarizing
