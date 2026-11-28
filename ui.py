@@ -3067,3 +3067,76 @@ class MainWindow(QMainWindow):
     _confirm_hide_sig = pyqtSignal()
     _wake_dl_sig    = pyqtSignal(bool, str)  # wake-word install finished (ok, message)
 
+    def __init__(self, face_path: str):
+        super().__init__()
+        self._face_path = face_path
+
+        # Load customization from config
+        _cfg = _read_full_config()
+        self._assistant_name: str = (_cfg.get("assistant_name") or "Trisha").strip()
+        _display = self._assistant_name.upper()
+
+        # Apply the saved UI colour BEFORE panels/stylesheets are built
+        _ui_color = (_cfg.get("ui_color") or "").strip()
+        if _ui_color and _ui_color.lower() != DEFAULT_UI_COLOR:
+            apply_ui_accent(_ui_color)
+
+        self.setWindowTitle(f"{_display} — {APP_VERSION}")
+        self.setMinimumSize(_MIN_W, _MIN_H)
+        self.resize(_DEFAULT_W, _DEFAULT_H)
+
+        screen = QApplication.primaryScreen().availableGeometry()
+        self.move(
+            (screen.width()  - _DEFAULT_W) // 2,
+            (screen.height() - _DEFAULT_H) // 2,
+        )
+
+        self.on_text_command   = None
+        self.on_remote_clicked = None   # callable: () -> (url, key) | None
+        self.on_interrupt      = None   # callable: () -> None — stop TRISHA mid-speech
+        self.on_voice_change   = None   # callable: () -> None — rebuild session with new voice
+        self.on_audio_device_change = None  # callable: () -> None — reopen audio streams
+        self._confirm_overlay  = None   # live ConfirmBanner, if one is on screen
+        self.get_plugins       = None   # callable: () -> list[dict], set by TrishaLive
+        self.get_plugin_settings = None # callable: () -> list[dict] settings schemas, set by TrishaLive
+        self.on_wake_toggle    = None   # callable: (enable: bool) -> str, set by TrishaLive
+        self.on_wake_manual    = None   # callable: () -> None — manual sleep/wake
+        self.wake_get_state    = None   # callable: () -> dict {enabled, awake, ready}
+        self._muted            = False
+        self._current_file: str | None = None
+        self._remote_overlay: RemoteKeyOverlay | None = None
+        self._customize_overlay: CustomizeOverlay | None = None
+        self._capabilities_overlay: CapabilitiesOverlay | None = None
+
+        central = QWidget()
+        central.setStyleSheet(f"background: {C.BG};")
+        self.setCentralWidget(central)
+
+        root = QVBoxLayout(central)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(0)
+        root.addWidget(self._build_header())
+
+        body = QHBoxLayout()
+        body.setContentsMargins(0, 0, 0, 0)
+        body.setSpacing(0)
+
+        self._left_panel = self._build_left_panel()
+        body.addWidget(self._left_panel, stretch=0)
+
+        # Center column: HUD + resizable content panel via QSplitter
+        self.hud = HudCanvas(face_path, _display)
+        self.hud.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        self._content_panel = self._build_content_panel()
+
+        # Live camera container — replaces HUD when camera stream is active
+        _cam_cont = QWidget()
+        _cam_cont.setStyleSheet("background: #0f172a;")
+        _cam_v = QVBoxLayout(_cam_cont)
+        _cam_v.setContentsMargins(0, 0, 0, 0)
+        _cam_v.setSpacing(0)
+        _cam_hdr = QHBoxLayout()
+        _cam_hdr.setContentsMargins(8, 5, 8, 5)
+        _cam_title = QLabel("◈  CAMERA FEED")
+        _cam_title.setFont(QFont("Courier New", 8, QFont.Weight.Bold))
+        _cam_title.setStyleSheet(f"color: {C.PRI}; background: transparent;")
