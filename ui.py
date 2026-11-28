@@ -4160,3 +4160,73 @@ class MainWindow(QMainWindow):
         self._input.returnPressed.connect(self._send)
         row.addWidget(self._input)
 
+        send = QPushButton("▸")
+        send.setFixedSize(32, 32)
+        send.setFont(QFont("Courier New", 11, QFont.Weight.Bold))
+        send.setCursor(Qt.CursorShape.PointingHandCursor)
+        send.setStyleSheet(f"""
+            QPushButton {{
+                background: {C.PRI_GHO}; color: {C.PRI};
+                border: 1.5px solid {C.PRI_DIM}; border-radius: 6px;
+            }}
+            QPushButton:hover {{ background: #dbeafe; border-color: {C.PRI}; }}
+        """)
+        send.clicked.connect(self._send)
+        row.addWidget(send)
+        return row
+
+    def _build_content_panel(self) -> QWidget:
+        """
+        Collapsible panel below the HUD — shows search results, news, briefings.
+        Hidden by default; appears when show_content() is called.
+        """
+        w = QWidget()
+        w.setObjectName("ContentPanel")
+        w.setStyleSheet(f"""
+            QWidget#ContentPanel {{
+                background: {C.PANEL};
+                border-top: 1px solid {C.BORDER_B};
+            }}
+        """)
+        w.hide()
+
+        lay = QVBoxLayout(w)
+        lay.setContentsMargins(12, 7, 12, 8)
+        lay.setSpacing(5)
+
+        # ── header row ───────────────────────────────────────────────────────
+        hdr = QHBoxLayout(); hdr.setSpacing(6)
+
+        dot = QLabel("◈")
+        dot.setFont(QFont("Courier New", 9, QFont.Weight.Bold))
+        dot.setStyleSheet(f"color: {C.PRI}; background: transparent;")
+        hdr.addWidget(dot)
+
+        self._content_title_lbl = QLabel("BRIEFING")
+        self._content_title_lbl.setFont(QFont("Courier New", 8, QFont.Weight.Bold))
+        self._content_title_lbl.setStyleSheet(
+            f"color: {C.PRI}; background: transparent; letter-spacing: 1px;"
+        )
+        hdr.addWidget(self._content_title_lbl)
+        hdr.addStretch()
+
+        self._content_ts_lbl = QLabel("")
+        self._content_ts_lbl.setFont(QFont("Courier New", 7))
+        self._content_ts_lbl.setStyleSheet(f"color: {C.TEXT_DIM}; background: transparent;")
+        hdr.addWidget(self._content_ts_lbl)
+
+        dismiss = QPushButton("DISMISS  ✕")
+        dismiss.setFont(QFont("Courier New", 7))
+        dismiss.setFixedHeight(18)
+        dismiss.setCursor(Qt.CursorShape.PointingHandCursor)
+        dismiss.setStyleSheet(f"""
+            QPushButton {{
+                background: transparent; color: {C.TEXT_DIM};
+                border: 1px solid {C.BORDER}; border-radius: 2px; padding: 0 5px;
+            }}
+            QPushButton:hover {{ color: {C.TEXT}; border-color: {C.BORDER_B}; }}
+        """)
+        dismiss.clicked.connect(w.hide)
+        hdr.addWidget(dismiss)
+        lay.addLayout(hdr)
+
