@@ -1157,3 +1157,76 @@ class TrishaLive:
                                     self.ui.stop_camera_stream()
                                 asyncio.create_task(_cam_close())
 
+                    if response.tool_call:
+                        with self._speaking_lock:
+                            self._tool_in_flight = True
+                        try:
+                            fn_responses = []
+                            for fc in response.tool_call.function_calls:
+                                print(f"[TRISHA] 📞 {fc.name}")
+                                fr = await self._execute_tool(fc)
+                                fn_responses.append(fr)
+                            await self.session.send_tool_response(
+                                function_responses=fn_responses
+                            )
+                        finally:
+                            # Purge any residual mic audio captured during tool execution
+                            if self.out_queue is not None:
+                                while not self.out_queue.empty():
+                                    try:
+                                        self.out_queue.get_nowait()
+                                    except Exception:
+                                        break
+                            with self._speaking_lock:
+                                self._tool_in_flight = False
+        except Exception as e:
+            print(f"[TRISHA] ❌ Recv: {e}")
+            traceback.print_exc()
+            raise
+
+    async def _play_audio(self):
+        print("[TRISHA] 🔊 Play started")
+
+        _spk_name = get_output_device()
+        _spk_dev  = audio_devices.resolve(_spk_name, "output")
+        if _spk_dev is not None:
+            print(f"[TRISHA] 🔊 Output device: {_spk_name}")
+
+        def _open_spk(dev):
+            st = sd.RawOutputStream(
+                samplerate=RECEIVE_SAMPLE_RATE,
+                channels=CHANNELS,
+                dtype="int16",
+                blocksize=CHUNK_SIZE,
+                device=dev,
+            )
+            st.start()
+            return st
+
+        stream = None
+        try:
+            stream = _open_spk(_spk_dev)
+        except Exception as _e:
+            if _spk_dev is not None:
+                try:
+                    print(f"[TRISHA] ⚠️  Output device '{_spk_name}' failed: {_e} — using default")
+                    stream = _open_spk(None)
+                except Exception:
+                    stream = None
+            else:
+                stream = None
+
+        if stream is None:
+            try:
+                devs = sd.query_devices()
+                for idx, d in enumerate(devs):
+                    if d.get("max_output_channels", 0) > 0:
+                        try:
+                            stream = _open_spk(idx)
+                            print(f"[TRISHA] 🔊 Output device fallback to: {d.get('name')}")
+                            break
+                        except Exception:
+                            continue
+            except Exception:
+                stream = None
+
