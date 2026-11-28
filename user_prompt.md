@@ -679,3 +679,38 @@ pip
 uv
 npm
 pnpm
+yarn
+bun
+git
+docker
+ssh
+curl
+wget
+python
+node
+java
+maven
+gradle
+cargo
+go
+etc.
+
+Use safe execution policies and controlled workspaces.
+
+============================================================
+18. DEVELOPMENT AGENT
+============================================================
+
+Trisha must be able to work with projects.
+
+Capabilities:
+
+detect project
+inspect project
+understand structure
+identify language
+identify dependencies
+install dependencies
+run
+test
+inspect logs
