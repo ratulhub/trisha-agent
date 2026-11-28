@@ -408,3 +408,74 @@ class HudCanvas(QWidget):
         self._last_t     = time.time()
         self._scan       = 0.0
         self._scan2      = 180.0
+        self._rings      = [0.0, 120.0, 240.0]
+        self._pulses: list[float] = [0.0, 50.0, 100.0]
+        self._blink      = True
+        self._blink_tick = 0
+        self._particles: list[list[float]] = []
+        self._face_px: QPixmap | None = None
+        self._face_cache: QPixmap | None = None
+        self._face_cache_sz = -1
+        self._grid_cache: QPixmap | None = None
+        self._grid_key = None
+        self._paint_tick = 0
+        self._load_face(face_path)
+
+        # Live audio reactivity
+        self._live_amp  = 0.0
+        self._amp_disp  = 0.0
+        self._base_scale = 1.0
+        self._base_halo  = 65.0
+        self._wave_phase = 0.0
+
+        # Spectrum equalizer bins & peak hold (42 symmetrical bands)
+        self._num_bars = 42
+        self._spectrum_vals  = [0.0] * self._num_bars
+        self._spectrum_peaks = [0.0] * self._num_bars
+
+        # Floating celestial orbit particles around the core
+        self._core_orbitals: list[list[float]] = []
+        for _ in range(24):
+            self._core_orbitals.append([
+                random.uniform(0, 2 * math.pi),     # current angle
+                random.uniform(0.015, 0.035),        # orbital angular velocity
+                random.uniform(0.70, 1.15),          # radius factor
+                random.uniform(1.5, 3.2),            # particle size
+                random.uniform(0.3, 0.9),            # base opacity
+            ])
+
+        self._tmr = QTimer(self)
+        self._tmr.timeout.connect(self._step)
+        self._tmr.start(16)
+
+    def set_audio_level(self, level: float) -> None:
+        try:
+            lv = float(level)
+        except (TypeError, ValueError):
+            return
+        if lv < 0.0:
+            lv = 0.0
+        elif lv > 1.0:
+            lv = 1.0
+        if lv > self._live_amp:
+            self._live_amp = lv
+
+    def _load_face(self, path: str):
+        try:
+            from PIL import Image, ImageDraw
+            import io
+            img = Image.open(path).convert("RGBA")
+            sz  = min(img.size)
+            img = img.resize((sz, sz), Image.LANCZOS)
+            mk  = Image.new("L", (sz, sz), 0)
+            ImageDraw.Draw(mk).ellipse((2, 2, sz - 2, sz - 2), fill=255)
+            img.putalpha(mk)
+            buf = io.BytesIO()
+            img.save(buf, format="PNG")
+            px = QPixmap(); px.loadFromData(buf.getvalue())
+            self._face_px = px
+        except Exception:
+            self._face_px = None
+        self._face_cache    = None
+        self._face_cache_sz = -1
+
