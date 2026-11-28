@@ -1021,3 +1021,37 @@ MySQL
 SQLite
 MongoDB
 Redis
+etc.
+
+Never expose credentials.
+
+============================================================
+30. COMMUNICATION / PRODUCTIVITY
+============================================================
+
+Where integrations or applications are available, support:
+
+email
+calendar
+messaging
+Slack
+Discord
+Teams
+browser-based communication tools
+notes
+task managers
+
+The agent should be able to:
+
+find
+read
+summarize
+draft
+organize
+schedule
+update
+
+Sensitive actions such as sending messages should obey confirmation policy when appropriate.
+
+============================================================
+31. ARCHIVE / COMPRESSION
