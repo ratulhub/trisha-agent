@@ -474,3 +474,38 @@ language-aware search
 
 Example:
 
+"Find the document where I wrote 'DSU scholarship'."
+
+Trisha should search content, not only filenames.
+
+============================================================
+11. FAST SEARCH ENGINE
+============================================================
+
+Create a unified search router.
+
+Possible backends:
+
+OS search/index
+Everything on Windows where installed
+Spotlight on macOS
+locate/plocate/updatedb on Linux where available
+ripgrep
+fd
+find
+grep
+PowerShell
+Python filesystem scanning
+application-specific indexing
+semantic index
+
+Select the fastest suitable backend automatically.
+
+Do not run a full disk scan when a native index can answer the request.
+
+============================================================
+12. VISUAL COMPUTER CONTROL
+============================================================
+
+Build a layered computer-use engine.
+
