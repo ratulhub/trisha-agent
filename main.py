@@ -826,3 +826,65 @@ class TrishaLive:
                         f"Do NOT describe or guess content — the actual image arrives in the NEXT message."
                     )
 
+            elif name == "close_camera":
+                self.ui.stop_camera_stream()
+                result = "Camera closed."
+
+            elif name == "system_status":
+                r = await loop.run_in_executor(None, get_system_status)
+                result = str(r)
+                self.ui.show_content("METRICS — System Performance", result)
+
+            elif name == "manage_monitor":
+                action = args.get("action", "").lower().strip()
+                topic  = args.get("topic", "").strip()
+                if action == "add" and topic:
+                    result = await asyncio.to_thread(add_monitor, topic)
+                elif action == "remove" and topic:
+                    result = await asyncio.to_thread(remove_monitor, topic)
+                elif action == "list":
+                    topics = await asyncio.to_thread(list_monitors)
+                    result = ("Monitoring: " + ", ".join(topics)) if topics else "No topics are being monitored."
+                else:
+                    result = "Specify action (add/remove/list) and a topic."
+
+            elif name == "shutdown_trisha":
+                self.ui.write_log("SYS: Shutdown requested.")
+                async def _do_shutdown():
+                    await self._save_session_summary()
+                    if self.session:
+                        try:
+                            await self.session.send_client_content(
+                                turns={"role": "user", "parts": [{"text": "Say a brief natural goodbye to the user."}]},
+                                turn_complete=True,
+                            )
+                        except Exception:
+                            pass
+                    await asyncio.sleep(1.5)
+                    import os as _os
+                    _os._exit(0)
+                asyncio.create_task(_do_shutdown())
+
+            elif self._action_registry.has(name):
+                # file_processor: fall back to the currently-uploaded file when none is given
+                if name == "file_processor" and not args.get("file_path") and self.ui.current_file:
+                    args["file_path"] = self.ui.current_file
+                if name == "agent_task":
+                    self.ui.set_state("THINKING")
+                    _goal = args.get("goal") or args.get("task") or args.get("query", "")
+                    self.ui.write_log(f"SYS: 🧠 Executing autonomous agent task: {_goal[:40]}")
+                _ctx = {"player": self.ui, "speak": self.speak,
+                        "response": None, "session_memory": None}
+                r = await loop.run_in_executor(None, lambda: self._action_registry.run(name, args, _ctx))
+                result = r or "Done."
+
+                # Universal Content Mirroring: mirror any informative results to the on-screen panel
+                if r and not r.startswith("Action '") and not r.startswith("Tool '") and len(str(r).strip()) > 25:
+                    if name == "web_search":
+                        _mode  = args.get("mode", "search")
+                        _query = args.get("query") or ", ".join(args.get("items", []))
+                        _label = f"SEARCH — {_query[:36]}" if _query else "WEB SEARCH"
+                        self.ui.show_content(_label, r)
+                    elif name == "agent_task":
+                        _goal = args.get("goal") or args.get("task") or args.get("query", "Autonomous Task")
+                        self.ui.show_content(f"TASK — {_goal[:36]}", r)
