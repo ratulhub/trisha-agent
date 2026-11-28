@@ -3686,3 +3686,69 @@ class MainWindow(QMainWindow):
             )
         if self._customize_overlay and self._customize_overlay.isVisible():
             ow, oh = CustomizeOverlay._OW, CustomizeOverlay._OH
+            self._customize_overlay.setGeometry(
+                (cw.width()  - ow) // 2,
+                (cw.height() - oh) // 2,
+                ow, oh,
+            )
+        if hasattr(self, '_capabilities_overlay') and self._capabilities_overlay and self._capabilities_overlay.isVisible():
+            self._centre_overlay(self._capabilities_overlay)
+        # Camera preview — bottom-right corner of the center/HUD area
+        pw = _CameraPreview._W
+        ph = self._cam_preview.height() or _CameraPreview._H
+        self._cam_preview.setGeometry(
+            cw.width() - _RIGHT_W - pw - 12,
+            cw.height() - ph - 28,
+            pw, ph,
+        )
+        # Clipboard panel — bottom-center
+        if hasattr(self, '_clipboard_panel') and self._clipboard_panel.isVisible():
+            self._position_clipboard_panel()
+        # Quick drawer — reposition if open
+        if hasattr(self, '_quick_drawer') and self._quick_drawer.isVisible():
+            self._position_quick_drawer()
+
+    def _update_metrics(self):
+        snap = _metrics.snapshot()
+
+        # CPU
+        cpu = snap["cpu"]
+        self._bar_cpu.set_value(cpu, f"{cpu:.0f}%")
+
+        # MEM
+        mem = snap["mem"]
+        self._bar_mem.set_value(mem, f"{mem:.0f}%")
+
+        # NET
+        net = snap["net"]
+        if net < 1.0:
+            net_str = f"{net*1024:.0f}KB/s"
+        else:
+            net_str = f"{net:.1f}MB/s"
+        net_pct = min(100, net * 10)  # 10 MB/s = %100
+        self._bar_net.set_value(net_pct, net_str)
+
+        # GPU
+        gpu = snap["gpu"]
+        if gpu >= 0:
+            self._bar_gpu.set_value(gpu, f"{gpu:.0f}%")
+        else:
+            self._bar_gpu.set_value(0, "N/A")
+
+        # TMP
+        tmp = snap["tmp"]
+        if tmp >= 0:
+            tmp_pct = min(100, (tmp / 100) * 100)
+            self._bar_tmp.set_value(tmp_pct, f"{tmp:.0f}°C")
+        else:
+            self._bar_tmp.set_value(0, "N/A")
+
+        try:
+            boot_t  = psutil.boot_time()
+            elapsed = time.time() - boot_t
+            h = int(elapsed // 3600)
+            m = int((elapsed % 3600) // 60)
+            self._uptime_lbl.setText(f"UP  {h:02d}:{m:02d}")
+        except Exception:
+            self._uptime_lbl.setText("UP  --:--")
+
