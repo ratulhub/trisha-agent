@@ -2599,3 +2599,62 @@ class PluginSettingsOverlay(QWidget):
             lbl.setText("Testing…")
             lbl.setStyleSheet(f"color: {C.TEXT_DIM}; background: transparent;")
 
+        def worker():
+            try:
+                res = run_fn(values)
+                if isinstance(res, tuple) and len(res) == 2:
+                    ok, msg = bool(res[0]), str(res[1])
+                else:
+                    ok, msg = bool(res), str(res)
+            except Exception as e:
+                ok, msg = False, str(e)
+            self._test_done.emit(ns, ok, msg)
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _on_test_done(self, ns: str, ok: bool, msg: str):
+        lbl = self._status_labels.get(ns)
+        if not lbl:
+            return
+        lbl.setText(msg)
+        color = C.PRI if ok else "#ff6b6b"
+        lbl.setStyleSheet(f"color: {color}; background: transparent;")
+
+
+class RemoteKeyOverlay(QWidget):
+    """Floating overlay — QR code for instant phone pairing + manual key fallback."""
+
+    closed = pyqtSignal()
+
+    _OW, _OH = 400, 465
+
+    def __init__(self, url: str, key: str, auto_login_url: str = "",
+                 manual_url: str = "", expiry_secs: int = 600, parent=None):
+        super().__init__(parent)
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        self.setStyleSheet(f"""
+            RemoteKeyOverlay {{
+                background: #ffffff;
+                border: 1.5px solid {C.BORDER_B};
+                border-radius: 14px;
+            }}
+        """)
+        self._expiry          = time.time() + expiry_secs
+        self._on_new_key      = None
+        self._auto_login_url  = auto_login_url
+        self._manual_url      = manual_url or url
+
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(24, 16, 24, 16)
+        lay.setSpacing(5)
+
+        def _lbl(txt, fs=9, bold=False, color=C.PRI,
+                 align=Qt.AlignmentFlag.AlignCenter):
+            w = QLabel(txt)
+            w.setAlignment(align)
+            w.setFont(QFont("Courier New", fs,
+                            QFont.Weight.Bold if bold else QFont.Weight.Normal))
+            w.setStyleSheet(f"color: {color}; background: transparent;")
+            w.setWordWrap(True)
+            return w
+
