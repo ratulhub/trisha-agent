@@ -919,3 +919,37 @@ Detect:
 number of monitors
 resolution
 scaling
+position
+primary display
+orientation
+
+Allow tasks such as:
+
+"Move Chrome to the second monitor."
+
+"Open VS Code on the left screen."
+
+============================================================
+26. NOTIFICATIONS / SYSTEM UI
+============================================================
+
+Where supported, detect and interact with:
+
+system notifications
+dialogs
+permission prompts
+download prompts
+file chooser dialogs
+application alerts
+
+Use accessibility APIs where possible.
+
+============================================================
+27. PROCESS MANAGEMENT
+============================================================
+
+Trisha should understand process state.
+
+Capabilities:
+
+list processes
