@@ -4296,3 +4296,77 @@ class MainWindow(QMainWindow):
         lay.addWidget(_fl("TRISHA LIII · Executive Assistant", C.PRI_DIM))
         return w
 
+    def _on_file_selected(self, path: str):
+        self._current_file = path
+        p    = Path(path)
+        cat  = _file_category(p)
+        icon, _ = _FILE_ICONS.get(cat, _FILE_ICONS["unknown"])
+        size = _fmt_size(p.stat().st_size)
+        self._file_hint.setText(f"{icon}  {p.name}  ·  {size}  ·  Tell {self._assistant_name} what to do with it")
+        self._log.append_log(f"FILE: {p.name} ({size}) loaded")
+        if self.on_text_command:
+            msg = (
+                f"[FILE_UPLOADED] path={path} | name={p.name} | "
+                f"type={p.suffix.lstrip('.')} | size={size} | "
+                f"Briefly tell the user you can see the file '{p.name}' "
+                f"({size}) has been uploaded and ask what they'd like to do with it."
+            )
+            threading.Thread(target=self.on_text_command, args=(msg,), daemon=True).start()
+
+    def notify_phone_connected(self) -> None:
+        if self._remote_overlay and self._remote_overlay.isVisible():
+            self._remote_overlay.mark_connected()
+
+    def _open_remote(self):
+        if not self.on_remote_clicked:
+            self._log.append_log("SYS: Dashboard not running — remote unavailable.")
+            return
+        result = self.on_remote_clicked()
+        if not result:
+            self._log.append_log("SYS: Could not generate remote key.")
+            return
+        url    = result[0]
+        key    = result[1]
+        auto   = result[2] if len(result) >= 3 else ""
+        manual = result[3] if len(result) >= 4 else url
+        if self._remote_overlay:
+            self._remote_overlay._do_close()
+        cw  = self.centralWidget()
+        ow, oh = RemoteKeyOverlay._OW, RemoteKeyOverlay._OH
+        ov  = RemoteKeyOverlay(url, key, auto_login_url=auto, manual_url=manual,
+                               expiry_secs=600, parent=cw)
+        ov.set_new_key_callback(self.on_remote_clicked)
+        ov.setGeometry(
+            (cw.width()  - ow) // 2,
+            (cw.height() - oh) // 2,
+            ow, oh,
+        )
+        ov.closed.connect(lambda: setattr(self, '_remote_overlay', None))
+        ov.show()
+        self._remote_overlay = ov
+        self._log.append_log(f"SYS: Remote key generated — manual: {manual or url}")
+
+    # ── Auto-start ──────────────────────────────────────────────────────────────
+
+    def _check_autostart(self) -> bool:
+        """Returns True if auto-start is currently registered on this OS."""
+        try:
+            if _OS == "Windows":
+                import winreg
+                key = winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+                    r"Software\Microsoft\Windows\CurrentVersion\Run", 0, winreg.KEY_READ)
+                try:
+                    winreg.QueryValueEx(key, "TRISHA_AI")
+                    return True
+                except FileNotFoundError:
+                    return False
+                finally:
+                    winreg.CloseKey(key)
+            elif _OS == "Darwin":
+                return (Path.home() / "Library" / "LaunchAgents"
+                        / "com.trisha.assistant.plist").exists()
+            else:
+                return (Path.home() / ".config" / "autostart" / "trisha.desktop").exists()
+        except Exception:
+            return False
+
