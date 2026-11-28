@@ -132,3 +132,38 @@ WindowsAdapter
 MacOSAdapter
 LinuxAdapter
 
+Do NOT duplicate the entire agent architecture per OS.
+
+Only the low-level operating-system implementation should differ.
+
+============================================================
+3. PLATFORM ABSTRACTION LAYER
+============================================================
+
+Create a universal computer abstraction:
+
+ComputerProvider
+
+with platform-specific implementations.
+
+Possible structure:
+
+computer/
+    core/
+        provider.py
+        capabilities.py
+        models.py
+    windows/
+        provider.py
+        ui_automation.py
+        window_manager.py
+        process_manager.py
+    macos/
+        provider.py
+        accessibility.py
+        window_manager.py
+        process_manager.py
+    linux/
+        provider.py
+        accessibility.py
+        window_manager.py
