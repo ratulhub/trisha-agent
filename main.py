@@ -609,3 +609,76 @@ class TrishaLive:
         manual = self._dashboard.get_manual_url()
         return url, key, f"{url}/auto-login?key={key}", manual
 
+    def _on_text_command(self, text: str):
+        if not self._loop or not self.session:
+            self.ui.write_log("SYS: Connecting to Trisha... please wait a moment.")
+            return
+        # Typing is an intentional direct user interaction: wake up automatically if asleep
+        if self._wake_enabled and not self._awake:
+            self._awake = True
+            self.ui.set_state("LISTENING")
+            self.ui.write_log("SYS: Keyboard input received — Trisha active.")
+        asyncio.run_coroutine_threadsafe(
+            self.session.send_client_content(
+                turns={"role": "user", "parts": [{"text": text}]},
+                turn_complete=True
+            ),
+            self._loop
+        )
+
+    def set_speaking(self, value: bool):
+        with self._speaking_lock:
+            self._is_speaking = value
+        if value:
+            self.ui.set_state("SPEAKING")
+        elif not self.ui.muted:
+            self.ui.set_state("LISTENING")
+
+    def interrupt(self) -> None:
+        """Stop TRISHA mid-speech: drain queued audio and open mic immediately."""
+        self._interrupted = True
+        q = self.audio_in_queue
+        if q:
+            drained = 0
+            while True:
+                try:
+                    q.get_nowait()
+                    drained += 1
+                except Exception:
+                    break
+            if drained:
+                print(f"[TRISHA] ✋ Interrupted — {drained} audio chunks discarded")
+        self.set_speaking(False)
+        if self._turn_done_event:
+            self._turn_done_event.clear()
+        self.ui.write_log("SYS: Interrupted — listening...")
+
+    def speak(self, text: str):
+        if not self._loop or not self.session:
+            return
+        asyncio.run_coroutine_threadsafe(
+            self.session.send_client_content(
+                turns={"role": "user", "parts": [{"text": text}]},
+                turn_complete=True
+            ),
+            self._loop
+        )
+
+    def speak_error(self, tool_name: str, error: str):
+        short = str(error)[:120]
+        self.ui.write_log(f"ERR: {tool_name} — {short}")
+        self.speak(f"Sir, {tool_name} encountered an error. {short}")
+
+    def _build_config(self) -> types.LiveConnectConfig:
+        from datetime import datetime
+
+        # Load customization from config
+        try:
+            with open(API_CONFIG_PATH, "r", encoding="utf-8") as _f:
+                _cfg = json.load(_f)
+            self._asst_name = (_cfg.get("assistant_name") or "Trisha").strip()
+            _user_name = (_cfg.get("user_name") or "").strip()
+        except Exception:
+            self._asst_name = "Trisha"
+            _user_name = ""
+
