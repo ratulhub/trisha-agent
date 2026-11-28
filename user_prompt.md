@@ -1637,3 +1637,37 @@ It should understand relationships such as:
 "the window behind Chrome"
 "the search result at the top"
 "the image on the left"
+
+Translate semantic descriptions into observable targets.
+
+============================================================
+56. GLOBAL SEARCH COMMAND
+============================================================
+
+Implement a universal command concept:
+
+SEARCH EVERYTHING
+
+It should be able to search across available sources:
+
+filesystem
+applications
+browser history
+downloads
+documents
+project files
+clipboard
+indexes
+metadata
+local databases where authorized
+other registered knowledge sources
+
+Use source routing rather than a single slow search.
+
+============================================================
+57. UNIVERSAL "DO THIS FOR ME" MODE
+============================================================
+
+Any natural-language instruction should be treated as a potential multi-step task.
+
+Example:
