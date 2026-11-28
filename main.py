@@ -1436,3 +1436,73 @@ class TrishaLive:
                             )
                             await self.session.send_client_content(
                                 turns={"role": "user", "parts": [{"text": msg}]},
+                                turn_complete=True,
+                            )
+                            self.ui.write_log(f"SYS: Monitor alert sent.")
+                            await asyncio.sleep(6)   # gap between consecutive alerts
+                    except Exception as e:
+                        print(f"[Monitor] ⚠️ Background check error: {e}")
+            await asyncio.sleep(1800)     # check every 30 minutes
+
+    # ── Proactive mode ──────────────────────────────────────────────────────────
+
+    async def _run_proactive_mode(self) -> None:
+        """
+        Background task: periodically checks if the user has been silent long enough,
+        then hands time + memory context to Gemini so it can decide what (if anything)
+        to say proactively. No hardcoded rules — Gemini makes the call.
+        """
+        while True:
+            await asyncio.sleep(60)   # evaluate once per minute
+
+            if not self.session or not self._awake:
+                continue
+
+            with self._speaking_lock:
+                busy = self._is_speaking or self._tool_in_flight
+            if busy:
+                continue
+
+            if not self._proactive.should_trigger(self._last_user_speech):
+                continue
+
+            self._proactive.mark_triggered()
+
+            try:
+                memory       = await asyncio.to_thread(load_memory)
+                monitors     = await asyncio.to_thread(list_monitors)
+                recent_turns = self._session_log[-8:] if self._session_log else []
+                prompt = self._proactive.build_prompt(
+                    memory       = memory,
+                    monitors     = monitors or None,
+                    recent_turns = recent_turns or None,
+                )
+                await self.session.send_client_content(
+                    turns={"role": "user", "parts": [{"text": prompt}]},
+                    turn_complete=True,
+                )
+                self.ui.write_log("SYS: Proactive check-in.")
+            except Exception as e:
+                print(f"[Proactive] ⚠️ {e}")
+
+    # ── Phone audio relay ────────────────────────────────────────────────────────
+
+    async def _relay_phone_audio(self) -> None:
+        """Forward phone mic PCM chunks from dashboard queue into the Gemini Live session."""
+        q = self._dashboard._phone_audio_queue
+        while True:
+            try:
+                chunk = await asyncio.wait_for(q.get(), timeout=1.0)
+            except asyncio.TimeoutError:
+                # No audio for 1 s → phone mic inactive, give PC mic back
+                self._phone_active = False
+                continue
+            self._phone_active = True   # phone is streaming — silence PC mic
+            with self._speaking_lock:
+                busy = self._is_speaking or self._tool_in_flight
+            if not busy and not self.ui.muted:
+                try:
+                    self.out_queue.put_nowait(chunk)
+                except asyncio.QueueFull:
+                    pass
+
