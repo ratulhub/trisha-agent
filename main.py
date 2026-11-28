@@ -272,3 +272,66 @@ TOOL_DECLARATIONS = [
         ),
         "parameters": {
             "type": "OBJECT",
+            "properties": {
+                "query": {
+                    "type": "STRING",
+                    "description": (
+                        "Keyword to search for — a name, a topic, a category "
+                        "(e.g. 'ayse', 'coffee', 'projects'). "
+                        "Leave empty to list everything stored."
+                    ),
+                },
+            },
+            "required": [],
+        },
+    },
+    {
+        "name": "undo",
+        "description": (
+            "Reverse the last change YOU made to this computer — a file you "
+            "moved, renamed, created or wrote, or a setting you changed such as "
+            "volume, brightness, dark mode or WiFi. "
+            "Call this whenever the user says undo, revert, take it back, put it "
+            "back, cancel that, or tells you that you did the wrong thing, in ANY "
+            "language. "
+            "Use action='list' when they ask what can be undone. "
+            "This only covers your own actions — it is not the Ctrl+Z of whatever "
+            "application is on screen (that is computer_settings with action 'undo')."
+        ),
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "action": {
+                    "type": "STRING",
+                    "description": "undo (default) — reverse the last change | list — show what can be undone",
+                },
+            },
+            "required": [],
+        },
+    },
+]
+
+class _ReconnectSignal(Exception):
+    """Raised inside the session TaskGroup to force a clean, voluntary reconnect
+    (e.g. the user picked a new voice — the voice is fixed at connect time, so
+    the session must be rebuilt).
+
+    Carries `keep_context`: True for an ordinary rebuild, where the stored
+    resumption handle is replayed and the conversation continues; False when the
+    new session must genuinely start clean (see the voice-change note in
+    _on_voice_change)."""
+
+    def __init__(self, keep_context: bool = True):
+        super().__init__()
+        self.keep_context = keep_context
+
+
+def _is_reconnect_signal(exc: BaseException) -> bool:
+    """True if `exc` is a _ReconnectSignal, or a(n) (Base)ExceptionGroup that
+    wraps one — TaskGroup bundles child exceptions into a group."""
+    if isinstance(exc, _ReconnectSignal):
+        return True
+    if isinstance(exc, BaseExceptionGroup):
+        return any(_is_reconnect_signal(sub) for sub in exc.exceptions)
+    return False
+
