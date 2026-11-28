@@ -440,3 +440,37 @@ Do not rely on slow brute-force scanning when OS-native indexing/search exists.
 Use the fastest available mechanism first, then fallback to deeper scanning.
 
 ============================================================
+10. UNIVERSAL CONTENT SEARCH
+============================================================
+
+Build a content-index/search abstraction capable of searching inside:
+
+TXT
+MD
+PDF
+DOCX
+XLSX
+CSV
+JSON
+XML
+HTML
+source code
+logs
+configuration files
+emails where accessible
+notes
+documents
+captions
+metadata
+
+Support:
+
+exact phrase
+keywords
+regex where safe
+semantic search where available
+case-insensitive search
+language-aware search
+
+Example:
+
