@@ -201,3 +201,37 @@ Handle instructions such as:
 "Open VS Code and my Trisha project"
 "Find all duplicate images"
 "Clean my Downloads folder"
+"Search my whole PC for the file containing this text"
+"Open the latest project and run it"
+"Download the file and put it in Documents"
+"Find where I saved the presentation"
+"Open Slack and check unread messages"
+"Search the website and collect all admission requirements"
+"Find all Python projects and tell me which one is largest"
+"Install the package required by this project"
+"Open the application I used yesterday"
+"Organize these files by type"
+"Find the image where I am wearing the blue shirt"
+"Open the latest exported PDF"
+"Search everything for a file named..."
+"Find files containing this exact text"
+"Open the browser, research this topic, and create a report"
+
+Trisha must infer the necessary execution sequence.
+
+============================================================
+5. FULL-CHAIN TASK EXECUTION
+============================================================
+
+A task can contain:
+
+1 subtask
+or
+5 subtasks
+or
+50 subtasks
+
+Trisha must continue automatically through the entire chain.
+
+For every task:
+
