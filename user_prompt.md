@@ -1158,3 +1158,37 @@ start server
 → verify process + port
 
 download
+→ verify file exists and is complete
+
+============================================================
+36. INTELLIGENT PARALLELISM
+============================================================
+
+When two subtasks are independent, Trisha may execute them in parallel.
+
+Example:
+
+"Find all PDF files and all image files in Documents."
+
+Search operations may be parallelized.
+
+But dependent operations must remain ordered.
+
+Example:
+
+download file
+→ wait
+→ verify
+→ move
+
+must remain sequential.
+
+============================================================
+37. LONG-RUNNING TASKS
+============================================================
+
+Support tasks lasting minutes or longer.
+
+Maintain:
+
+task heartbeat
