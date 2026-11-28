@@ -303,3 +303,38 @@ A
 ↓
 B → C
 ↓   ↓
+D → E
+
+The graph must update dynamically as Trisha learns more about the environment.
+
+============================================================
+7. UNIVERSAL COMPUTER DISCOVERY
+============================================================
+
+Build a capability called:
+
+system_discovery
+
+It should discover:
+
+OS
+CPU
+GPU
+RAM
+storage
+displays
+resolution
+scaling
+network interfaces
+available browsers
+installed applications
+running applications
+available shells
+Python versions
+Node versions
+Java versions
+Git
+package managers
+developer tools
+office applications
+media applications
