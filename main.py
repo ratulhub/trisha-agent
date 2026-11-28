@@ -335,3 +335,71 @@ def _is_reconnect_signal(exc: BaseException) -> bool:
         return any(_is_reconnect_signal(sub) for sub in exc.exceptions)
     return False
 
+
+def _keep_context_of(exc: BaseException) -> bool:
+    """Read `keep_context` off a reconnect signal, unwrapping the group the
+    TaskGroup put it in. Defaults to True: an unexpected shape must not silently
+    wipe the conversation."""
+    if isinstance(exc, _ReconnectSignal):
+        return getattr(exc, "keep_context", True)
+    if isinstance(exc, BaseExceptionGroup):
+        for sub in exc.exceptions:
+            if _is_reconnect_signal(sub):
+                return _keep_context_of(sub)
+    return True
+
+
+class TrishaLive:
+    def __init__(self, ui: TrishaUI):
+        self.ui             = ui
+        self._asst_name     = "Trisha"   # updated each session from config
+        self.session              = None
+        self.audio_in_queue       = None
+        self.out_queue            = None
+        self._loop                     = None
+        self._is_speaking         = False
+        self._speaking_lock       = threading.Lock()
+        self._tool_in_flight      = False   # True while executing tool calls; suppresses realtime audio
+        self._phone_active        = False   # True while phone mic is streaming; pauses PC mic
+        self._pending_vision       = None    # (img_bytes, mime_type, question, angle) to inject after tool response
+        self._vision_cam_active    = False   # True if camera was opened for vision → auto-close after response
+        self._vision_close_pending = False   # True after vision injected; next turn_complete closes camera
+        self._vision_last_time     = 0.0     # monotonic time of last screen_process call (cooldown guard)
+        self._vision_busy          = False   # True while a vision capture/inject cycle is in flight
+        self._interrupted          = False   # True while draining audio after user interrupt
+        self.ui.on_text_command   = self._on_text_command
+        self.ui.on_remote_clicked = self._make_remote_key
+        self.ui.on_interrupt      = self.interrupt
+        self.ui.on_voice_change   = self._on_voice_change     # voice picker → rebuild session
+        self.ui.on_audio_device_change = self._on_audio_device_change
+        self._reconnect_event: asyncio.Event | None = None
+        self._reconnect_keep = True   # False → next rebuild drops the resumption handle
+
+        # ── Session resumption ─────────────────────────────────────────
+        # The server issues a resumption handle every few seconds and reissues
+        # it as the conversation moves on. Before this, session_resumption was
+        # switched ON in the config and the update was never read, so the handle
+        # was thrown away and EVERY reconnect — a dropped packet, a voice change,
+        # switching microphone — started an empty session. "Unlimited sessions"
+        # leaked through exactly this hole.
+        #
+        # Deliberately in RAM only, never written to disk. Persisting it would
+        # make a fresh launch continue yesterday's conversation, which sounds
+        # appealing but breaks the session-summary flow: _save_session_summary
+        # runs at shutdown and the morning briefing pops it the next day. A
+        # conversation that never ends never produces a summary, and the
+        # "yesterday we talked about…" line silently disappears.
+        self._resume_handle: str | None = None
+        self._turn_done_event: asyncio.Event | None = None
+        self._dashboard     = None
+        self._briefing_sent    = False          # morning briefing fires once per process
+        self._sys_monitor      = SystemMonitor()  # persistent cooldown state
+        self._proactive        = ProactiveEngine()
+        self._last_user_speech = time.monotonic()  # updated on every user utterance
+        self._session_log: list[str] = []          # conversation turns for end-of-session summary
+
+        self._enhanced_live = True  # proactive audio; auto-disabled if the server rejects it
+
+        _base_dir = Path(__file__).resolve().parent
+        _inline_names = {t["name"] for t in TOOL_DECLARATIONS}
+
