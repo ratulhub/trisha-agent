@@ -3140,3 +3140,65 @@ class MainWindow(QMainWindow):
         _cam_title = QLabel("◈  CAMERA FEED")
         _cam_title.setFont(QFont("Courier New", 8, QFont.Weight.Bold))
         _cam_title.setStyleSheet(f"color: {C.PRI}; background: transparent;")
+        _cam_hdr.addWidget(_cam_title)
+        _cam_hdr.addStretch()
+        _cam_x = QPushButton("✕  CLOSE")
+        _cam_x.setFont(QFont("Courier New", 8, QFont.Weight.Bold))
+        _cam_x.setCursor(Qt.CursorShape.PointingHandCursor)
+        _cam_x.setStyleSheet(f"""
+            QPushButton {{
+                color: {C.TEXT_DIM}; background: transparent;
+                border: none; padding: 2px 6px;
+            }}
+            QPushButton:hover {{ color: {C.PRI}; }}
+        """)
+        _cam_x.clicked.connect(self.stop_camera_stream)
+        _cam_hdr.addWidget(_cam_x)
+        _cam_v.addLayout(_cam_hdr)
+        self._cam_live_lbl = QLabel()
+        self._cam_live_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._cam_live_lbl.setStyleSheet("background: transparent;")
+        self._cam_live_lbl.setSizePolicy(
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding
+        )
+        _cam_v.addWidget(self._cam_live_lbl, stretch=1)
+
+        # Stack: 0 = animated HUD, 1 = live camera
+        self._hud_cam_stack = QStackedWidget()
+        self._hud_cam_stack.addWidget(self.hud)
+        self._hud_cam_stack.addWidget(_cam_cont)
+
+        self._center_split = QSplitter(Qt.Orientation.Vertical)
+        self._center_split.setStyleSheet(f"""
+            QSplitter::handle {{
+                background: {C.BORDER};
+                height: 4px;
+            }}
+            QSplitter::handle:hover {{
+                background: {C.PRI_DIM};
+            }}
+        """)
+        self._center_split.addWidget(self._hud_cam_stack)
+        self._center_split.addWidget(self._content_panel)
+        self._center_split.setStretchFactor(0, 3)
+        self._center_split.setStretchFactor(1, 1)
+        self._center_split.setCollapsible(0, False)
+        body.addWidget(self._center_split, stretch=5)
+
+        self._right_panel = self._build_right_panel()
+        body.addWidget(self._right_panel, stretch=0)
+
+        root.addLayout(body, stretch=1)
+        root.addWidget(self._build_footer())
+
+        # Quick-access drawer (floating overlay, built after central widget layout is done)
+        self._quick_drawer = self._build_quick_drawer()
+        self._update_autostart_btn(self._check_autostart())
+        from memory.config_manager import get_brief_enabled as _gbe
+        self._update_brief_btn(_gbe())
+
+        self._clock_tmr = QTimer(self)
+        self._clock_tmr.timeout.connect(self._tick_clock)
+        self._clock_tmr.start(1000)
+        self._tick_clock()
+
