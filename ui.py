@@ -3612,3 +3612,77 @@ class MainWindow(QMainWindow):
                     '</dict></plist>\n'
                 )
 
+                # Optional: copy icon as .icns (skip silently if Pillow is missing)
+                try:
+                    import PIL.Image
+                    icns = res_dir / "AppIcon.icns"
+                    PIL.Image.open(ico_path).save(icns, format="ICNS")
+                    # Inject icon reference into plist
+                    plist = app / "Contents" / "Info.plist"
+                    txt = plist.read_text()
+                    plist.write_text(
+                        txt.replace(
+                            '</dict></plist>',
+                            '  <key>CFBundleIconFile</key>'
+                            '<string>AppIcon</string>\n</dict></plist>\n',
+                        )
+                    )
+                except Exception:
+                    pass  # icon is optional
+
+            # ── Linux — .desktop file (Terminal=false, no console) ────────────
+            else:
+                # Export .ico → .png for better desktop integration
+                png_path = ico_path.with_suffix(".png")
+                if not png_path.exists() and ico_path.exists():
+                    try:
+                        import PIL.Image
+                        PIL.Image.open(ico_path).resize(
+                            (256, 256), PIL.Image.LANCZOS
+                        ).save(png_path, format="PNG")
+                    except Exception:
+                        png_path = ico_path  # fallback to .ico
+
+                icon_line = f"Icon={png_path}\n" if png_path.exists() else ""
+                desk = desktop / "Trisha.desktop"
+                desk.write_text(
+                    "[Desktop Entry]\n"
+                    "Name=Trisha AI\n"
+                    f"Exec={python} {script}\n"
+                    f"Path={script.parent}\n"
+                    "Type=Application\n"
+                    "Terminal=false\n"
+                    "Categories=Utility;\n"
+                    + icon_line
+                )
+                desk.chmod(desk.stat().st_mode | 0o755)
+
+            self._log.append_log("SYS: Desktop shortcut created.")
+        except Exception as e:
+            self._log.append_log(f"ERR: Shortcut failed — {e}")
+
+    def _toggle_fullscreen(self):
+        if self.isFullScreen():
+            self.showNormal()
+        else:
+            self.showFullScreen()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        cw = self.centralWidget()
+        if self._overlay and self._overlay.isVisible():
+            ow, oh = 460, 390
+            self._overlay.setGeometry(
+                (cw.width()  - ow) // 2,
+                (cw.height() - oh) // 2,
+                ow, oh,
+            )
+        if self._remote_overlay and self._remote_overlay.isVisible():
+            ow, oh = RemoteKeyOverlay._OW, RemoteKeyOverlay._OH
+            self._remote_overlay.setGeometry(
+                (cw.width()  - ow) // 2,
+                (cw.height() - oh) // 2,
+                ow, oh,
+            )
+        if self._customize_overlay and self._customize_overlay.isVisible():
+            ow, oh = CustomizeOverlay._OW, CustomizeOverlay._OH
