@@ -1156,3 +1156,70 @@ class FileDropZone(QWidget):
         if path:
             self._set_file(path)
 
+    def _set_file(self, path: str):
+        self._current_file = path
+        self._canvas.update()
+        self.file_selected.emit(path)
+
+
+class _DropCanvas(QWidget):
+    def __init__(self, zone: FileDropZone):
+        super().__init__(zone)
+        self._z = zone
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        if not p.isActive():
+            return
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        z    = self._z
+        W, H = self.width(), self.height()
+        pad  = 6
+        rect = QRectF(pad, pad, W - pad * 2, H - pad * 2)
+
+        bg_col = qcol("#dbeafe" if z._drag_over else ("#f1f5f9" if z._hovering else C.PANEL))
+        p.setBrush(QBrush(bg_col)); p.setPen(Qt.PenStyle.NoPen)
+        p.drawRoundedRect(rect, 6, 6)
+
+        if z._current_file:   border_col = qcol(C.GREEN, 200)
+        elif z._drag_over:    border_col = qcol(C.PRI, 230)
+        elif z._hovering:     border_col = qcol(C.BORDER_B, 200)
+        else:                 border_col = qcol(C.BORDER, 160)
+
+        pen = QPen(border_col, 1.5, Qt.PenStyle.DashLine)
+        pen.setDashOffset(z._dash_offset)
+        p.setPen(pen); p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawRoundedRect(rect, 6, 6)
+
+        if z._current_file:   self._paint_file(p, W, H)
+        elif z._drag_over:    self._paint_drag_over(p, W, H)
+        else:                 self._paint_idle(p, W, H, z._hovering)
+
+        p.end()
+
+    def _paint_idle(self, p, W, H, hover):
+        cx, cy = W / 2, H / 2
+        col = qcol(C.PRI_DIM if not hover else C.PRI)
+        p.setPen(QPen(col, 2)); p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawLine(QPointF(cx, cy - 14), QPointF(cx, cy + 4))
+        p.drawLine(QPointF(cx - 8, cy - 6), QPointF(cx, cy - 14))
+        p.drawLine(QPointF(cx + 8, cy - 6), QPointF(cx, cy - 14))
+        p.drawLine(QPointF(cx - 14, cy + 4), QPointF(cx + 14, cy + 4))
+        p.setFont(QFont("Courier New", 8))
+        p.setPen(QPen(qcol(C.PRI_DIM if not hover else C.TEXT), 1))
+        p.drawText(QRectF(0, cy + 8, W, 16), Qt.AlignmentFlag.AlignCenter,
+                   "Drop file here  or  Click to Browse")
+        p.setFont(QFont("Courier New", 7))
+        p.setPen(QPen(qcol(C.TEXT_DIM), 1))
+        p.drawText(QRectF(0, cy + 24, W, 14), Qt.AlignmentFlag.AlignCenter,
+                   "Images · Video · Audio · PDF · Docs · Code · Data")
+
+    def _paint_drag_over(self, p, W, H):
+        cx, cy = W / 2, H / 2
+        p.setFont(QFont("Courier New", 20))
+        p.setPen(QPen(qcol(C.PRI), 1))
+        p.drawText(QRectF(0, cy - 24, W, 32), Qt.AlignmentFlag.AlignCenter, "⬇")
+        p.setFont(QFont("Courier New", 8, QFont.Weight.Bold))
+        p.setPen(QPen(qcol(C.PRI), 1))
+        p.drawText(QRectF(0, cy + 12, W, 16), Qt.AlignmentFlag.AlignCenter, "Release to load")
+
