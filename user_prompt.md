@@ -1602,3 +1602,38 @@ continue safely
 
 ============================================================
 54. SPEED OPTIMIZATION
+============================================================
+
+Optimize for real-world latency.
+
+Use:
+
+cached capabilities
+persistent browser sessions where safe
+OS indexing
+fast search
+memory retrieval
+small models for simple decisions
+larger models only for difficult reasoning
+parallel independent actions
+lazy loading
+connection reuse
+process reuse
+
+But never trade away correctness for artificial speed.
+
+============================================================
+55. HUMAN-LIKE COMPUTER UNDERSTANDING
+============================================================
+
+Trisha should not merely know coordinates.
+
+It should understand relationships such as:
+
+"the Save button in the dialog"
+"the second tab"
+"the file I downloaded"
+"the project I opened earlier"
+"the window behind Chrome"
+"the search result at the top"
+"the image on the left"
