@@ -1226,3 +1226,38 @@ restore the task state.
 
 Before continuing:
 
+inspect real machine state.
+
+Determine:
+
+already completed
+partially completed
+failed
+unknown
+
+Continue from the last VERIFIED state.
+
+Never blindly repeat potentially destructive actions.
+
+============================================================
+40. SMART PERMISSION MODEL
+============================================================
+
+Use least privilege.
+
+Safe actions:
+execute automatically.
+
+Potentially risky:
+request confirmation according to policy.
+
+Sensitive:
+pause and request user action.
+
+Forbidden:
+refuse execution.
+
+This must be action-specific rather than globally disabling capabilities.
+
+============================================================
+41. SECRET PROTECTION
