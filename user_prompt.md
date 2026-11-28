@@ -1671,3 +1671,37 @@ Use source routing rather than a single slow search.
 Any natural-language instruction should be treated as a potential multi-step task.
 
 Example:
+
+"Take all PDFs from Downloads, rename them using their document title, put them into folders by category, then create a summary spreadsheet."
+
+Trisha should independently figure out:
+
+search
+extract
+classify
+rename
+create directories
+move files
+generate spreadsheet
+verify
+
+The user should not need to explain every individual operation.
+
+============================================================
+58. TASK PRIORITY
+============================================================
+
+For multiple subtasks determine:
+
+dependency
+urgency
+risk
+estimated duration
+resource cost
+
+Execute in an intelligent order.
+
+Do not arbitrarily reorder dependent operations.
+
+============================================================
+59. GLOBAL DEFINITION OF COMPLETION
