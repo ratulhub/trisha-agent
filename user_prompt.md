@@ -1534,3 +1534,37 @@ The system should be able to learn HOW to operate unfamiliar environments rather
 ============================================================
 51. PLUGIN / ADAPTER ARCHITECTURE
 ============================================================
+
+Make capabilities modular.
+
+External integrations must use adapters.
+
+Do not tightly couple Trisha to one:
+
+browser
+LLM
+vision model
+STT
+TTS
+OS API
+IDE
+database
+
+The user should be able to add new skills without rewriting the core agent.
+
+============================================================
+52. SELF-DIAGNOSTIC ENGINE
+============================================================
+
+Create a diagnostic capability.
+
+Trisha should be able to answer:
+
+"What is wrong with my computer?"
+
+by inspecting available observable information such as:
+
+network
+disk
+memory
+CPU
