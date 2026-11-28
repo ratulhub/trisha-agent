@@ -1359,3 +1359,77 @@ class SetupOverlay(QWidget):
         layout.setContentsMargins(30, 24, 30, 24)
         layout.setSpacing(8)
 
+        def _lbl(txt, font_size=9, bold=False, color=C.PRI,
+                 align=Qt.AlignmentFlag.AlignCenter):
+            w = QLabel(txt)
+            w.setAlignment(align)
+            w.setFont(QFont("Courier New", font_size,
+                            QFont.Weight.Bold if bold else QFont.Weight.Normal))
+            w.setStyleSheet(f"color: {color}; background: transparent;")
+            return w
+
+        layout.addWidget(_lbl("✦  WELCOME TO TRISHA AI", 13, True, color=C.PRI))
+        layout.addWidget(_lbl("Configure Google AI Studio API key before first boot.", 9, color=C.PRI_DIM))
+        layout.addSpacing(6)
+
+        sep = QFrame(); sep.setFrameShape(QFrame.Shape.HLine)
+        sep.setStyleSheet(f"color: {C.BORDER};"); layout.addWidget(sep)
+        layout.addSpacing(4)
+
+        layout.addWidget(_lbl("GOOGLE AI STUDIO API KEY", 8, color=C.TEXT_DIM,
+                               align=Qt.AlignmentFlag.AlignLeft))
+        self._key_input = QLineEdit()
+        self._key_input.setEchoMode(QLineEdit.EchoMode.Password)
+        self._key_input.setPlaceholderText("AIza… / AQ.…")
+        self._key_input.setFont(QFont("Courier New", 10))
+        self._key_input.setFixedHeight(34)
+        self._key_input.setStyleSheet(f"""
+            QLineEdit {{
+                background: #ffffff; color: {C.TEXT};
+                border: 1px solid {C.BORDER}; border-radius: 4px; padding: 4px 8px;
+            }}
+            QLineEdit:focus {{ border: 1.5px solid {C.PRI}; }}
+        """)
+        layout.addWidget(self._key_input)
+        layout.addSpacing(12)
+
+        sep2 = QFrame(); sep2.setFrameShape(QFrame.Shape.HLine)
+        sep2.setStyleSheet(f"color: {C.BORDER};"); layout.addWidget(sep2)
+        layout.addSpacing(4)
+
+        layout.addWidget(_lbl("OPERATING SYSTEM", 8, color=C.TEXT_DIM,
+                               align=Qt.AlignmentFlag.AlignLeft))
+        det_name = {"windows": "Windows", "mac": "macOS", "linux": "Linux"}[detected]
+        layout.addWidget(_lbl(f"Auto-detected: {det_name}", 8, color=C.ACC2,
+                               align=Qt.AlignmentFlag.AlignLeft))
+
+        os_row = QHBoxLayout(); os_row.setSpacing(6)
+        self._os_btns: dict[str, QPushButton] = {}
+        for key, label in [("windows","⊞  Windows"),("mac","  macOS"),("linux","🐧  Linux")]:
+            btn = QPushButton(label)
+            btn.setFont(QFont("Courier New", 9, QFont.Weight.Bold))
+            btn.setFixedHeight(32)
+            btn.setCursor(Qt.CursorShape.PointingHandCursor)
+            btn.clicked.connect(lambda _, k=key: self._sel(k))
+            os_row.addWidget(btn)
+            self._os_btns[key] = btn
+        layout.addLayout(os_row)
+        self._sel(detected)
+        layout.addSpacing(12)
+
+        init_btn = QPushButton("▸  INITIALISE TRISHA")
+        init_btn.setFont(QFont("Courier New", 10, QFont.Weight.Bold))
+        init_btn.setFixedHeight(36)
+        init_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        init_btn.setStyleSheet(f"""
+            QPushButton {{
+                background: {C.PRI}; color: #ffffff;
+                border: none; border-radius: 4px;
+            }}
+            QPushButton:hover {{
+                background: {C.PRI_DIM};
+            }}
+        """)
+        init_btn.clicked.connect(self._submit)
+        layout.addWidget(init_btn)
+
