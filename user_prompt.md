@@ -372,3 +372,37 @@ Examples:
 "Open the app I used yesterday"
 
 Use:
+
+application registry
+desktop entries
+start menu/application folders
+known executable locations
+OS-specific application metadata
+running processes
+
+Support aliases and natural-language application names.
+
+============================================================
+9. FULL FILESYSTEM AGENT
+============================================================
+
+Create a powerful filesystem subsystem.
+
+It should work across:
+
+Windows
+macOS
+Linux
+
+Capabilities:
+
+recursive search
+filename search
+extension search
+path search
+size search
+date search
+creation-time search
+modification-time search
+content search
+metadata search
