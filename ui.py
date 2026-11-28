@@ -1904,3 +1904,84 @@ class _HudOverlay(QWidget):
             p.update(self.geometry())
         super().hideEvent(e)
 
+    def closeEvent(self, e):
+        p = self.parentWidget()
+        if p is not None:
+            p.update(self.geometry())
+        super().closeEvent(e)
+
+
+class ConfirmBanner(_HudOverlay):
+    """The gate in front of an action that cannot be taken back.
+
+    The old confirmation was a tool parameter the model filled in itself, which
+    means it confirmed its own shutdown requests. This is the interface asking,
+    and the answer travels from a human finger to core/confirm.py without the
+    model in the loop. Nothing blocks while it is up: the assistant keeps
+    talking, so this costs no latency — unlike the old gate, which spent two
+    tool round trips on every power command."""
+
+    answered = pyqtSignal(bool)
+    _OW = 430
+
+    def __init__(self, title: str, detail: str, parent=None):
+        super().__init__(parent)
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        self.setStyleSheet(f"""
+            ConfirmBanner {{
+                background: #ffffff;
+                border: 1.5px solid {C.ACC};
+                border-radius: 10px;
+            }}
+        """)
+        self.setFixedWidth(self._OW)
+
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(20, 16, 20, 16)
+        lay.setSpacing(8)
+
+        hdr = QLabel("⚠  CONFIRM")
+        hdr.setFont(QFont("Courier New", 11, QFont.Weight.Bold))
+        hdr.setStyleSheet(f"color: {C.ACC}; background: transparent;")
+        lay.addWidget(hdr)
+
+        ttl = QLabel(title)
+        ttl.setWordWrap(True)
+        ttl.setFont(QFont("Courier New", 10, QFont.Weight.Bold))
+        ttl.setStyleSheet(f"color: {C.TEXT}; background: transparent;")
+        lay.addWidget(ttl)
+
+        if detail:
+            dtl = QLabel(detail)
+            dtl.setWordWrap(True)
+            dtl.setFont(QFont("Courier New", 8))
+            dtl.setStyleSheet(f"color: {C.TEXT_MED}; background: transparent;")
+            lay.addWidget(dtl)
+
+        row = QHBoxLayout(); row.setSpacing(8)
+
+        yes = QPushButton("▸  CONFIRM")
+        yes.setFixedHeight(32)
+        yes.setFont(QFont("Courier New", 9, QFont.Weight.Bold))
+        yes.setCursor(Qt.CursorShape.PointingHandCursor)
+        yes.setStyleSheet(f"""
+            QPushButton {{ background: {C.PRI_GHO}; color: {C.PRI};
+                border: 1.5px solid {C.PRI}; border-radius: 5px; }}
+            QPushButton:hover {{ background: #dbeafe; }}
+        """)
+        yes.clicked.connect(lambda: self.answered.emit(True))
+        row.addWidget(yes)
+
+        no = QPushButton("CANCEL")
+        no.setFixedHeight(32)
+        no.setFont(QFont("Courier New", 9))
+        no.setCursor(Qt.CursorShape.PointingHandCursor)
+        no.setStyleSheet(f"""
+            QPushButton {{ background: transparent; color: {C.TEXT_MED};
+                border: 1px solid {C.BORDER}; border-radius: 5px; }}
+            QPushButton:hover {{ color: {C.TEXT}; border-color: {C.BORDER_B}; }}
+        """)
+        no.clicked.connect(lambda: self.answered.emit(False))
+        row.addWidget(no)
+        lay.addLayout(row)
+
