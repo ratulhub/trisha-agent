@@ -714,3 +714,37 @@ install dependencies
 run
 test
 inspect logs
+debug
+modify code
+format
+lint
+build
+package
+start server
+stop server
+inspect ports
+open project in IDE
+verify result
+
+Support common ecosystems:
+
+Python
+JavaScript
+TypeScript
+Java
+C/C++
+Go
+Rust
+PHP
+Ruby
+etc.
+
+Architecture must be extensible.
+
+============================================================
+19. IDE / EDITOR CONTROL
+============================================================
+
+Support common development environments where installed:
+
+VS Code
