@@ -60,3 +60,78 @@ from memory.memory_manager import (
 # actions/*.py file and are auto-discovered by core.action_loader at startup.
 # Only tools that are tied to live-session state stay inline in this file
 # (screen_process, close_camera, save_memory, manage_monitor, shutdown_trisha,
+# system_status).
+from actions.screen_processor  import _capture_camera, _capture_screen
+from actions.system_monitor    import SystemMonitor, get_system_status
+from actions.proactive         import ProactiveEngine
+from actions.background_monitor import (
+    add_monitor, remove_monitor, list_monitors, check_all as monitor_check_all,
+)
+from actions.web_search        import _news as _fetch_news_sync
+from memory.config_manager     import (
+    get_brief_enabled, get_voice, get_wake_word_enabled, save_wake_word_enabled,    get_input_device, get_output_device,
+)
+from core.plugin_loader        import discover_plugins
+from core                      import undo as undo_stack
+from core                      import confirm as confirm_gate
+from core                      import audio_devices
+from core.action_loader        import discover_actions
+from core.wake_word            import (
+    WakeWordDetector, is_ready as wake_is_ready, install_and_download as wake_install,
+)
+
+# How long the assistant stays awake with no user speech before it auto-sleeps
+# again (wake-word mode only).
+WAKE_SLEEP_TIMEOUT = 120.0   # seconds (2 minutes)
+
+def get_base_dir():
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).parent
+    return Path(__file__).resolve().parent
+
+BASE_DIR        = get_base_dir()
+API_CONFIG_PATH = BASE_DIR / "config" / "api_keys.json"
+PROMPT_PATH     = BASE_DIR / "core" / "prompt.txt"
+LIVE_MODEL          = "models/gemini-3.1-flash-live-preview"
+CHANNELS            = 1
+SEND_SAMPLE_RATE    = 16000 
+RECEIVE_SAMPLE_RATE = 24000
+CHUNK_SIZE          = 1024
+
+# RMS below which 16-bit PCM is treated as room silence; above _LEVEL_FULL it
+# reads as a full-height waveform. Tuned so ordinary speech lands mid-range and
+# the bars still move for a quiet talker — language- and device-independent.
+_LEVEL_FLOOR = 60.0
+_LEVEL_FULL  = 2600.0
+
+
+def _pcm_level(samples) -> float:
+    """Map a block of int16 PCM samples to a 0.0–1.0 loudness level for the HUD
+    waveform. Returns 0.0 on empty/invalid input so it can never raise."""
+    try:
+        x = np.asarray(samples, dtype=np.float32)
+        if x.size == 0:
+            return 0.0
+        rms = float(np.sqrt(np.mean(x * x)))
+    except Exception:
+        return 0.0
+    if rms <= _LEVEL_FLOOR:
+        return 0.0
+    return min(1.0, (rms - _LEVEL_FLOOR) / (_LEVEL_FULL - _LEVEL_FLOOR))
+
+
+def _get_api_key() -> str:
+    with open(API_CONFIG_PATH, "r", encoding="utf-8") as f:
+        return json.load(f)["gemini_api_key"]
+
+
+def _load_system_prompt() -> str:
+    try:
+        return PROMPT_PATH.read_text(encoding="utf-8")
+    except Exception:
+        return (
+            "You are TRISHA, an ultra-advanced, brilliant and elegant AI assistant. "
+            "Be concise, direct, professional, and always use the provided tools to complete tasks. "
+            "Never simulate or guess results — always call the appropriate tool."
+        )
+
