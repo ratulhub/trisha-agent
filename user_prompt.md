@@ -1397,3 +1397,37 @@ Do NOT use an LLM to perform deterministic work that a normal tool can perform f
 45. UNIVERSAL FALLBACK CHAIN
 ============================================================
 
+Every major capability should have fallbacks.
+
+Example:
+
+Windows UIA
+→ keyboard navigation
+→ visual perception
+→ coordinate action
+
+Browser DOM
+→ accessibility tree
+→ visual perception
+
+OS indexed search
+→ ripgrep
+→ native filesystem scan
+
+Primary LLM
+→ secondary local model
+→ lightweight fallback
+
+TTS backend
+→ another local TTS
+→ text response
+
+STT backend
+→ another local STT
+→ text input
+
+No single component should unnecessarily become a single point of failure.
+
+============================================================
+46. AGENT SELF-OBSERVATION
+============================================================
