@@ -64,3 +64,37 @@ Trisha should internally create something similar to:
 9. diagnose
 10. modify code if appropriate
 11. rerun
+12. test
+13. verify
+14. create summary
+15. verify summary
+16. report result
+
+The user should only need to provide the original goal.
+
+============================================================
+2. UNIVERSAL CROSS-PLATFORM SUPPORT
+============================================================
+
+Trisha must support:
+
+Windows
+macOS
+Linux
+
+Design a common platform-neutral capability layer with platform adapters underneath it.
+
+Core API concepts must remain consistent across operating systems.
+
+Examples:
+
+launch_app()
+close_app()
+focus_app()
+list_windows()
+get_active_window()
+move_window()
+resize_window()
+click()
+double_click()
+right_click()
