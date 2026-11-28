@@ -203,3 +203,72 @@ TOOL_DECLARATIONS = [
             "type": "OBJECT",
             "properties": {
                 "action": {
+                    "type":        "STRING",
+                    "description": "add | remove | list",
+                },
+                "topic": {
+                    "type":        "STRING",
+                    "description": "Topic to monitor or stop monitoring (e.g. 'space exploration', 'AI news')",
+                },
+            },
+            "required": ["action"],
+        },
+    },
+    {
+        "name": "shutdown_trisha",
+        "description": (
+            "Shuts down the assistant completely. "
+            "Call this when the user expresses intent to end the conversation, "
+            "close the assistant, say goodbye, or stop Trisha. "
+            "The user can say this in ANY language."
+        ),
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {},
+        }
+    },
+    {
+        "name": "save_memory",
+        "description": (
+            "Save an important personal fact about the user to long-term memory. "
+            "Call this silently whenever the user reveals something worth remembering: "
+            "name, age, city, job, preferences, hobbies, relationships, projects, or future plans. "
+            "Do NOT call for: weather, reminders, searches, or one-time commands. "
+            "Do NOT announce that you are saving — just call it silently. "
+            "Values must be in English regardless of the conversation language."
+        ),
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "category": {
+                    "type": "STRING",
+                    "description": (
+                        "identity — name, age, birthday, city, job, language, nationality | "
+                        "preferences — favorite food/color/music/film/game/sport, hobbies | "
+                        "projects — active projects, goals, things being built | "
+                        "relationships — friends, family, partner, colleagues | "
+                        "wishes — future plans, things to buy, travel dreams | "
+                        "notes — habits, schedule, anything else worth remembering"
+                    )
+                },
+                "key":   {"type": "STRING", "description": "Short snake_case key (e.g. name, favorite_food, sister_name)"},
+                "value": {"type": "STRING", "description": "Concise value in English (e.g. Ratul, pizza, older sister)"},
+            },
+            "required": ["category", "key", "value"]
+        }
+    },
+    {
+        "name": "recall_memory",
+        "description": (
+            "Look up a fact you have stored about the user but which is NOT in "
+            "the memory block of your system prompt. "
+            "The prompt lists the keys it did not have room for under "
+            "'[ALSO REMEMBERED]' — if the user asks about anything named there, "
+            "call this FIRST. "
+            "Also call it before saying you do not know something personal, and "
+            "when the user asks what you remember about them (leave query empty "
+            "for everything). "
+            "This is a local file search: it is instant and costs nothing."
+        ),
+        "parameters": {
+            "type": "OBJECT",
