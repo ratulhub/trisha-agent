@@ -952,3 +952,76 @@ class TrishaLive:
             except Exception:
                 pass
 
+    async def _listen_audio(self):
+        print("[TRISHA] 🎤 Mic started")
+        loop = asyncio.get_event_loop()
+
+        def callback(indata, frames, time_info, status):
+            # ── Wake-word gate ───────────────────────────────────────────────
+            # While asleep, the mic audio NEVER goes to Gemini (nothing is
+            # streamed, so TRISHA can't respond to speech not addressed to it and
+            # nothing leaves the machine). Frames are instead handed to the local
+            # detector, which runs its model in ITS OWN thread — the cost here is
+            # only a queue push, so the audio path is never slowed. When wake word
+            # is off (default) or we're awake, this is a single boolean check.
+            if self._wake_enabled and not self._awake:
+                det = self._wake_detector
+                if det is not None:
+                    det.feed(indata)
+                return
+            with self._speaking_lock:
+                trisha_busy = self._is_speaking or self._tool_in_flight
+            if not trisha_busy and not self.ui.muted and not self._phone_active:
+                data = indata.tobytes()
+                loop.call_soon_threadsafe(
+                    self.out_queue.put_nowait,
+                    {"data": data, "mime_type": "audio/pcm"}
+                )
+                # Feed the live mic level to the HUD so the waveform reacts to
+                # the user's actual voice while listening. Purely cosmetic — any
+                # failure here must never disturb the mic.
+                try:
+                    self.ui.set_audio_level(_pcm_level(indata))
+                except Exception:
+                    pass
+
+        try:
+            def _open_mic(dev):
+                return sd.InputStream(
+                    samplerate=SEND_SAMPLE_RATE,
+                    channels=CHANNELS,
+                    dtype="int16",
+                    blocksize=CHUNK_SIZE,
+                    device=dev,
+                    callback=callback,
+                )
+
+            # Which microphone. resolve() returns None for "system default" and
+            # for a saved device that is no longer present — so a headset
+            # unplugged since the last run falls back to the built-in mic
+            # instead of raising on startup and taking the session with it.
+            _mic_name = get_input_device()
+            _mic_dev  = audio_devices.resolve(_mic_name, "input")
+            if _mic_dev is not None:
+                print(f"[TRISHA] 🎤 Input device: {_mic_name}")
+
+            _mic_stream = None
+            try:
+                _mic_stream = _open_mic(_mic_dev)
+            except Exception as _e:
+                if _mic_dev is not None:
+                    try:
+                        print(f"[TRISHA] ⚠️  Mic '{_mic_name}' failed: {_e} — trying default")
+                        _mic_stream = _open_mic(None)
+                    except Exception:
+                        _mic_stream = None
+                else:
+                    _mic_stream = None
+
+            if _mic_stream is not None:
+                with _mic_stream:
+                    print("[TRISHA] 🎤 Mic stream open")
+                    while True:
+                        await asyncio.sleep(0.1)
+            else:
+                print("[TRISHA] ⚠️ No active microphone detected — running in text & visual mode")
