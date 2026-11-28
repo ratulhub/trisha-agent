@@ -543,3 +543,37 @@ Possible sources:
 Accessibility tree
 UI Automation
 DOM
+OCR
+screen image
+visual element detection
+UI parsing
+VLM grounding
+
+Return a structured representation:
+
+Screen
+→ windows
+→ applications
+→ controls
+→ text
+→ icons
+→ buttons
+→ menus
+→ dialogs
+→ coordinates
+→ states
+
+Each observation should include source and confidence where measurable.
+
+============================================================
+14. DYNAMIC VISUAL RECOVERY
+============================================================
+
+If an expected UI element is missing:
+
+1. inspect current screen
+2. determine what changed
+3. search alternative representation
+4. scroll if needed
+5. use keyboard navigation
+6. reopen/refresh when appropriate
