@@ -4910,3 +4910,72 @@ class _LegacyTrishaUI:
     def on_text_command(self, cb):
         self._win.on_text_command = cb
 
+    @property
+    def on_remote_clicked(self):
+        return self._win.on_remote_clicked
+
+    @on_remote_clicked.setter
+    def on_remote_clicked(self, cb):
+        self._win.on_remote_clicked = cb
+
+    @property
+    def on_interrupt(self):
+        return self._win.on_interrupt
+
+    @on_interrupt.setter
+    def on_interrupt(self, cb):
+        self._win.on_interrupt = cb
+
+    @property
+    def on_voice_change(self):
+        return self._win.on_voice_change
+
+    @on_voice_change.setter
+    def on_voice_change(self, cb):
+        self._win.on_voice_change = cb
+
+    @property
+    def on_audio_device_change(self):
+        return self._win.on_audio_device_change
+
+    @on_audio_device_change.setter
+    def on_audio_device_change(self, cb):
+        self._win.on_audio_device_change = cb
+
+    def show_confirm(self, title: str, detail: str) -> None:
+        """Thread-safe: raise the irreversible-action gate. Called from action
+        handlers running in executor threads, so it goes through a signal."""
+        self._win._confirm_sig.emit(str(title)[:120], str(detail)[:300])
+
+    def hide_confirm(self) -> None:
+        """Thread-safe: take the gate down."""
+        self._win._confirm_hide_sig.emit()
+
+    @property
+    def get_plugins(self):
+        return self._win.get_plugins
+
+    @get_plugins.setter
+    def get_plugins(self, cb):
+        self._win.get_plugins = cb
+
+    @property
+    def get_plugin_settings(self):
+        return self._win.get_plugin_settings
+
+    @get_plugin_settings.setter
+    def get_plugin_settings(self, cb):
+        self._win.get_plugin_settings = cb
+
+    @property
+    def on_wake_toggle(self):
+        return self._win.on_wake_toggle
+
+    @on_wake_toggle.setter
+    def on_wake_toggle(self, cb):
+        self._win.on_wake_toggle = cb
+
+    @property
+    def on_wake_manual(self):
+        return self._win.on_wake_manual
+
