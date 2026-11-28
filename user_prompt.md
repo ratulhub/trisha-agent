@@ -987,3 +987,37 @@ Provide safe diagnostics for:
 
 network interfaces
 internet connectivity
+DNS
+ports
+localhost services
+HTTP services
+process bindings
+basic service status
+
+Examples:
+
+"Check why localhost:3000 isn't opening."
+
+"Find which process is using port 8080."
+
+============================================================
+29. DATABASE / DATA WORK
+============================================================
+
+Where tools are installed and authorized:
+
+detect database tools
+inspect configuration
+connect using provided credentials
+run safe queries
+inspect schema
+export data
+analyze data
+
+Support:
+
+PostgreSQL
+MySQL
+SQLite
+MongoDB
+Redis
