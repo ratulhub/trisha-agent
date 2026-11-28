@@ -4230,3 +4230,69 @@ class MainWindow(QMainWindow):
         hdr.addWidget(dismiss)
         lay.addLayout(hdr)
 
+        # ── separator ─────────────────────────────────────────────────────────
+        sep = QFrame(); sep.setFrameShape(QFrame.Shape.HLine)
+        sep.setStyleSheet(f"color: {C.BORDER};"); lay.addWidget(sep)
+
+        # ── text display ──────────────────────────────────────────────────────
+        self._content_display = QTextEdit()
+        self._content_display.setReadOnly(True)
+        self._content_display.setFont(QFont("Courier New", 8))
+        self._content_display.setMinimumHeight(60)
+        self._content_display.setSizePolicy(
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding
+        )
+        self._content_display.setStyleSheet(f"""
+            QTextEdit {{
+                background: {C.DARK};
+                color: {C.TEXT};
+                border: 1px solid {C.BORDER};
+                border-radius: 3px;
+                padding: 6px 8px;
+                selection-background-color: {C.PRI_GHO};
+            }}
+            QScrollBar:vertical {{
+                background: {C.BG}; width: 6px; border: none;
+            }}
+            QScrollBar::handle:vertical {{
+                background: {C.BORDER_B}; border-radius: 3px; min-height: 16px;
+            }}
+            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{
+                height: 0; border: none;
+            }}
+        """)
+        lay.addWidget(self._content_display)
+
+        return w
+
+    def _show_content(self, title: str, text: str):
+        """Slot — runs on Qt main thread. Updates and shows the content panel."""
+        import time as _time
+        self._content_title_lbl.setText(title.upper()[:48])
+        self._content_ts_lbl.setText(_time.strftime("%H:%M:%S"))
+        self._content_display.setPlainText(text)
+        self._content_display.moveCursor(
+            self._content_display.textCursor().MoveOperation.Start
+        )
+        first_show = not self._content_panel.isVisible()
+        self._content_panel.show()
+        if first_show:
+            total = self._center_split.height()
+            self._center_split.setSizes([max(total - 220, 120), 220])
+
+    def _build_footer(self) -> QWidget:
+        w = QWidget()
+        w.setFixedHeight(22)
+        w.setStyleSheet(f"background: {C.DARK}; border-top: 1px solid {C.BORDER};")
+        lay = QHBoxLayout(w); lay.setContentsMargins(14, 0, 14, 0)
+
+        def _fl(txt, color=C.TEXT_MED):
+            l = QLabel(txt); l.setFont(QFont("Courier New", 7))
+            l.setStyleSheet(f"color: {color}; background: transparent;")
+            return l
+
+        lay.addWidget(_fl("[F4] Mute  ·  [F11] Fullscreen"))
+        lay.addStretch()
+        lay.addWidget(_fl("TRISHA LIII · Executive Assistant", C.PRI_DIM))
+        return w
+
