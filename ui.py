@@ -749,3 +749,72 @@ class HudCanvas(QWidget):
             p.setBrush(QBrush(qcol(C.PRI, a)))
             p.drawEllipse(QPointF(pt[0], pt[1]), 2.2, 2.2)
 
+        # 12. Dynamic Status Pill
+        sy = cy + fw * 0.38
+        pill_w, pill_h = 160, 26
+        pill_rect = QRectF(cx - pill_w / 2, sy - 14, pill_w, pill_h)
+
+        if self.muted:
+            st_txt, st_col, dot_col = "MUTED", qcol(C.MUTED_C), qcol(C.MUTED_C)
+        elif self.speaking:
+            st_txt, st_col, dot_col = "SPEAKING", qcol(C.PRI), qcol(C.PRI)
+        elif self.state == "THINKING":
+            st_txt, st_col, dot_col = "THINKING", qcol(C.ACC2), qcol(C.ACC2)
+        elif self.state == "PROCESSING":
+            st_txt, st_col, dot_col = "PROCESSING", qcol(C.ACC2), qcol(C.ACC2)
+        elif self.state == "LISTENING":
+            st_txt, st_col, dot_col = "LISTENING", qcol(C.GREEN), qcol(C.GREEN)
+        else:
+            st_txt, st_col, dot_col = self.state, qcol(C.PRI), qcol(C.PRI)
+
+        # Soft pill card
+        p.setBrush(QBrush(qcol(C.PANEL)))
+        p.setPen(QPen(qcol(C.BORDER_A, 180), 1))
+        p.drawRoundedRect(pill_rect, 13, 13)
+
+        # Pulsing LED dot
+        if self._blink or self.speaking or amp > 0.05:
+            p.setBrush(QBrush(dot_col))
+            p.setPen(Qt.PenStyle.NoPen)
+            p.drawEllipse(QPointF(cx - pill_w / 2 + 18, sy - 1), 4, 4)
+            p.setBrush(QBrush(qcol(dot_col.name(), 40)))
+            p.drawEllipse(QPointF(cx - pill_w / 2 + 18, sy - 1), 7, 7)
+
+        p.setPen(QPen(st_col, 1))
+        p.setFont(QFont("Courier New", 9, QFont.Weight.Bold))
+        p.drawText(QRectF(cx - pill_w / 2 + 28, sy - 14, pill_w - 36, pill_h),
+                   Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, st_txt)
+
+        # 13. NEXT-GEN ADVANCED VOICE UP/DOWN WAVE VISUALIZER
+        wy = sy + 38
+        N = self._num_bars
+        bw = 6
+        gap = 3
+        total_w = N * (bw + gap) - gap
+        wx0 = (W - total_w) / 2
+
+        # 13a. Dynamic Harmonic Fluid Waveforms (Bézier curves up and down)
+        wave_steps = 70
+        step_w = total_w / wave_steps
+        path_up = QPainterPath()
+        path_dn = QPainterPath()
+        path_ribbon = QPainterPath()
+
+        pts_up = []
+        pts_dn = []
+        for s in range(wave_steps + 1):
+            x = wx0 + s * step_w
+            x_ratio = s / wave_steps
+            env = math.sin(x_ratio * math.pi) ** 1.2
+            w1 = math.sin(self._wave_phase * 2.5 + x_ratio * 7.5)
+            w2 = math.cos(self._wave_phase * 1.8 - x_ratio * 12.0)
+            w3 = math.sin(self._wave_phase * 3.2 + x_ratio * 18.0)
+            combined = (0.55 * w1 + 0.30 * w2 + 0.15 * w3)
+            idle_flow = 4.0 + 3.0 * env
+            active_lift = amp * 38.0 * env * (0.6 + 0.4 * abs(combined))
+            h = (2.0 if self.muted else (idle_flow + active_lift))
+            y_u = wy - h
+            y_d = wy + h
+            pts_up.append(QPointF(x, y_u))
+            pts_dn.append(QPointF(x, y_d))
+
