@@ -338,3 +338,37 @@ package managers
 developer tools
 office applications
 media applications
+archive tools
+PDF tools
+database clients
+virtual machines
+containers
+WSL where applicable
+Docker where applicable
+cloud/CLI tools
+terminal environments
+accessibility APIs
+screen capture capability
+microphone
+speakers
+camera availability
+clipboard
+notification systems
+
+This information should be cached and updated when necessary.
+
+============================================================
+8. APPLICATION DISCOVERY
+============================================================
+
+Trisha should be able to find applications even when the user does not know the executable path.
+
+Examples:
+
+"Open Photoshop"
+"Open my database tool"
+"Open the IDE I normally use"
+"Open the browser"
+"Open the app I used yesterday"
+
+Use:
