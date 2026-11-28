@@ -30,3 +30,37 @@ ORDER SUBTASKS
 ↓
 CHECK PRECONDITIONS
 ↓
+SELECT BEST CAPABILITY
+↓
+EXECUTE
+↓
+OBSERVE REAL STATE
+↓
+VERIFY RESULT
+↓
+CONTINUE TO NEXT SUBTASK
+↓
+RECOVER / ADAPT WHEN NEEDED
+↓
+FINAL GLOBAL VERIFICATION
+↓
+RESPOND
+
+Example:
+
+User:
+"Find all my Python projects, identify the one I worked on most recently, open it, run it, fix any errors, test it, and create a summary file."
+
+Trisha should internally create something similar to:
+
+1. search filesystem
+2. identify Python projects
+3. inspect project metadata
+4. determine most recent project
+5. open workspace
+6. detect runtime/package manager
+7. run project
+8. inspect error
+9. diagnose
+10. modify code if appropriate
+11. rerun
