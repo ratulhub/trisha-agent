@@ -818,3 +818,67 @@ class HudCanvas(QWidget):
             pts_up.append(QPointF(x, y_u))
             pts_dn.append(QPointF(x, y_d))
 
+        if pts_up:
+            path_up.moveTo(pts_up[0])
+            for pt in pts_up[1:]:
+                path_up.lineTo(pt)
+            path_dn.moveTo(pts_dn[0])
+            for pt in pts_dn[1:]:
+                path_dn.lineTo(pt)
+
+            path_ribbon.moveTo(pts_up[0])
+            for pt in pts_up[1:]:
+                path_ribbon.lineTo(pt)
+            for pt in reversed(pts_dn):
+                path_ribbon.lineTo(pt)
+            path_ribbon.closeSubpath()
+
+            ribbon_grad = QLinearGradient(wx0, wy - 45, wx0, wy + 45)
+            if self.muted:
+                ribbon_grad.setColorAt(0.0, QColor(203, 213, 225, 25))
+                ribbon_grad.setColorAt(1.0, QColor(203, 213, 225, 25))
+            else:
+                ribbon_grad.setColorAt(0.0, QColor(14, 165, 233, 30))
+                ribbon_grad.setColorAt(0.5, QColor(37, 99, 235, 55))
+                ribbon_grad.setColorAt(1.0, QColor(14, 165, 233, 30))
+
+            p.setBrush(QBrush(ribbon_grad))
+            p.setPen(Qt.PenStyle.NoPen)
+            p.drawPath(path_ribbon)
+
+            stroke_col = qcol(C.MUTED_C if self.muted else C.ACC, 140)
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.setPen(QPen(stroke_col, 1.4))
+            p.drawPath(path_up)
+            p.drawPath(path_dn)
+
+        # 13b. Dynamic Mirrored Equalizer Frequency Bars (Expanding UP and DOWN)
+        for i in range(N):
+            bx = wx0 + i * (bw + gap)
+            bar_h = self._spectrum_vals[i]
+            peak_h = self._spectrum_peaks[i]
+
+            y_top = wy - bar_h
+            y_bot = wy + bar_h
+            h_tot = max(3, int(bar_h * 2))
+            bar_rect = QRectF(bx, wy - bar_h, bw, h_tot)
+
+            bar_grad = QLinearGradient(bx, y_top, bx, y_bot)
+            if self.muted:
+                bar_grad.setColorAt(0.0, qcol(C.MUTED_C, 100))
+                bar_grad.setColorAt(0.5, qcol(C.MUTED_C, 160))
+                bar_grad.setColorAt(1.0, qcol(C.MUTED_C, 100))
+            else:
+                if bar_h > 18:
+                    bar_grad.setColorAt(0.0, QColor(14, 165, 233, 240))
+                    bar_grad.setColorAt(0.5, QColor(29, 78, 216, 255))
+                    bar_grad.setColorAt(1.0, QColor(14, 165, 233, 240))
+                else:
+                    bar_grad.setColorAt(0.0, QColor(59, 130, 246, 200))
+                    bar_grad.setColorAt(0.5, QColor(37, 99, 235, 220))
+                    bar_grad.setColorAt(1.0, QColor(59, 130, 246, 200))
+
+            p.setBrush(QBrush(bar_grad))
+            p.setPen(Qt.PenStyle.NoPen)
+            p.drawRoundedRect(bar_rect, bw / 2, bw / 2)
+
