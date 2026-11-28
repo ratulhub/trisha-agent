@@ -269,3 +269,37 @@ GUI action
 terminal action
 coding
 analysis
+download
+upload
+application control
+communication
+document creation
+verification
+cleanup
+
+Nodes may have:
+
+dependencies
+conditions
+outputs
+artifacts
+state
+retry policy
+verification
+fallback strategy
+
+Support:
+
+sequential nodes
+parallel independent nodes
+conditional branches
+loops
+dynamic node creation
+replanning
+
+Example:
+
+A
+↓
+B → C
+↓   ↓
