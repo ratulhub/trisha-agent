@@ -1261,3 +1261,37 @@ This must be action-specific rather than globally disabling capabilities.
 
 ============================================================
 41. SECRET PROTECTION
+============================================================
+
+Detect and protect:
+
+passwords
+API keys
+tokens
+cookies
+SSH keys
+private keys
+session credentials
+
+Do not put secrets into:
+logs
+memory
+LLM prompts
+final answers
+
+unless explicitly necessary and authorized.
+
+============================================================
+42. ADAPTATION TO PLATFORM DIFFERENCES
+============================================================
+
+The user should not need to know whether an action differs between:
+
+Windows
+macOS
+Linux
+
+For example:
+
+"Open the terminal."
+
