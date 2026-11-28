@@ -2998,3 +2998,72 @@ class CapabilitiesOverlay(_HudOverlay):
 
             card_lay.addSpacing(2)
 
+            ex_lbl = QLabel("TRY THIS:")
+            ex_lbl.setFont(QFont("Courier New", 7, QFont.Weight.Bold))
+            ex_lbl.setStyleSheet(f"color: {C.TEXT_DIM}; background: transparent;")
+            card_lay.addWidget(ex_lbl)
+
+            for ex in examples:
+                btn = QPushButton(f"▸ \"{ex}\"")
+                btn.setFont(QFont("Courier New", 8))
+                btn.setCursor(Qt.CursorShape.PointingHandCursor)
+                btn.setStyleSheet(f"""
+                    QPushButton {{
+                        background: {C.PANEL}; color: {C.TEXT};
+                        border: 1px solid {C.BORDER}; border-radius: 4px;
+                        text-align: left; padding: 4px 8px;
+                    }}
+                    QPushButton:hover {{
+                        background: {C.PRI_GHO}; color: {C.PRI}; border-color: {C.PRI};
+                    }}
+                """)
+                btn.clicked.connect(lambda _, txt=ex: self._pick_cmd(txt))
+                card_lay.addWidget(btn)
+
+            c_lay.addWidget(card)
+
+        scroll.setWidget(content)
+        layout.addWidget(scroll, stretch=1)
+
+        bot_row = QHBoxLayout()
+        tip_lbl = QLabel("Tip: You can also interrupt speech anytime by pressing ESC or tapping Interrupt.")
+        tip_lbl.setFont(QFont("Courier New", 7))
+        tip_lbl.setStyleSheet(f"color: {C.TEXT_DIM}; background: transparent;")
+        bot_row.addWidget(tip_lbl)
+        bot_row.addStretch()
+
+        done_btn = QPushButton("DONE")
+        done_btn.setFixedHeight(30)
+        done_btn.setFixedWidth(90)
+        done_btn.setFont(QFont("Courier New", 9, QFont.Weight.Bold))
+        done_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        done_btn.setStyleSheet(f"""
+            QPushButton {{
+                background: {C.PRI}; color: #ffffff;
+                border: none; border-radius: 4px;
+            }}
+            QPushButton:hover {{ background: {C.PRI_DIM}; }}
+        """)
+        done_btn.clicked.connect(self.hide)
+        bot_row.addWidget(done_btn)
+        layout.addLayout(bot_row)
+
+    def _pick_cmd(self, txt: str):
+        if self._on_command_picked:
+            self._on_command_picked(txt)
+        self.hide()
+
+
+class MainWindow(QMainWindow):
+    _log_sig        = pyqtSignal(str)
+    _state_sig      = pyqtSignal(str)
+    _content_sig    = pyqtSignal(str, str)   # (title, text) — thread-safe content display
+    _reconfig_sig   = pyqtSignal()           # trigger setup overlay from any thread
+    _camera_sig     = pyqtSignal(bytes)      # show camera frame preview (small overlay)
+    _cam_stream_sig = pyqtSignal(bool)       # True=start live stream, False=stop
+    _cam_frame_sig  = pyqtSignal(bytes)      # live camera frame → HUD area
+    _clipboard_sig  = pyqtSignal(str)        # clipboard text changed (thread-safe)
+    _confirm_sig    = pyqtSignal(str, str)   # (title, detail) — irreversible-action gate
+    _confirm_hide_sig = pyqtSignal()
+    _wake_dl_sig    = pyqtSignal(bool, str)  # wake-word install finished (ok, message)
+
