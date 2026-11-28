@@ -4092,3 +4092,71 @@ class MainWindow(QMainWindow):
         self._wake_btn.setStyleSheet(_BTN_STYLE_DIM)
         self._wake_sleep_btn.hide()
 
+        audio_btn = QPushButton("🎧  AUDIO DEVICES")
+        audio_btn.setFixedHeight(26)
+        audio_btn.setFont(QFont("Courier New", 7))
+        audio_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        audio_btn.setStyleSheet(_BTN_STYLE_DIM)
+        audio_btn.clicked.connect(self._open_audio_devices)
+        lay.addWidget(audio_btn)
+
+        mem_btn = QPushButton("🧠  MEMORY")
+        mem_btn.setFixedHeight(26)
+        mem_btn.setFont(QFont("Courier New", 7))
+        mem_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        mem_btn.setStyleSheet(_BTN_STYLE_DIM)
+        mem_btn.clicked.connect(self._open_memory_panel)
+        lay.addWidget(mem_btn)
+
+        plugin_btn = QPushButton("🧩  PLUGINS")
+        plugin_btn.setFixedHeight(26)
+        plugin_btn.setFont(QFont("Courier New", 7))
+        plugin_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        plugin_btn.setStyleSheet(_BTN_STYLE_DIM)
+        plugin_btn.clicked.connect(self._open_plugin_manager)
+        lay.addWidget(plugin_btn)
+
+        settings_btn = QPushButton("⚙  PLUGIN SETTINGS")
+        settings_btn.setFixedHeight(26)
+        settings_btn.setFont(QFont("Courier New", 7))
+        settings_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        settings_btn.setStyleSheet(_BTN_STYLE_DIM)
+        settings_btn.clicked.connect(self._open_plugin_settings)
+        lay.addWidget(settings_btn)
+
+        w.adjustSize()
+        return w
+
+    def _toggle_drawer(self, checked: bool):
+        if checked:
+            self._refresh_wake_btns()   # resolve wake state on open (lazy)
+            self._position_quick_drawer()
+            self._quick_drawer.show()
+            self._quick_drawer.raise_()
+        else:
+            self._quick_drawer.hide()
+
+    def _position_quick_drawer(self):
+        if not hasattr(self, '_quick_drawer'):
+            return
+        _W = 220
+        self._quick_drawer.setFixedWidth(_W)
+        self._quick_drawer.adjustSize()
+        self._quick_drawer.setGeometry(12, 54, _W, self._quick_drawer.sizeHint().height())
+
+    def _build_input_row(self) -> QHBoxLayout:
+        row = QHBoxLayout(); row.setSpacing(5)
+        self._input = QLineEdit()
+        self._input.setPlaceholderText("Ask or command Trisha…")
+        self._input.setFont(QFont("Courier New", 9))
+        self._input.setFixedHeight(32)
+        self._input.setStyleSheet(f"""
+            QLineEdit {{
+                background: {C.PANEL}; color: {C.TEXT};
+                border: 1px solid {C.BORDER}; border-radius: 6px; padding: 4px 10px;
+            }}
+            QLineEdit:focus {{ border: 1.5px solid {C.PRI}; background: #ffffff; }}
+        """)
+        self._input.returnPressed.connect(self._send)
+        row.addWidget(self._input)
+
