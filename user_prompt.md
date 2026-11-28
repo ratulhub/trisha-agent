@@ -782,3 +782,37 @@ TXT
 Markdown
 PDF
 DOCX
+XLSX
+PPTX
+CSV
+JSON
+HTML
+
+Tasks such as:
+
+"Create a report"
+"Convert this document to PDF"
+"Find the table containing..."
+"Merge these PDFs"
+"Extract this information"
+"Create a presentation from these notes"
+"Rename and organize these reports"
+
+Use appropriate specialized libraries/tools.
+
+============================================================
+21. IMAGE / MEDIA FILE INTELLIGENCE
+============================================================
+
+Implement media discovery and metadata awareness.
+
+For images:
+
+filename
+path
+dimensions
+format
+date
+EXIF where available
+duplicate detection
+visual similarity where supported
