@@ -682,3 +682,66 @@ class TrishaLive:
             self._asst_name = "Trisha"
             _user_name = ""
 
+        memory     = load_memory()
+        mem_str    = format_memory_for_prompt(memory)
+        sys_prompt = _load_system_prompt()
+
+        now      = datetime.now()
+        time_str = now.strftime("%A, %B %d, %Y — %I:%M %p")
+        time_ctx = (
+            f"[CURRENT DATE & TIME]\n"
+            f"Right now it is: {time_str}\n"
+            f"Use this to calculate exact times for reminders.\n\n"
+        )
+
+        # Identity injection — overrides any hardcoded name in prompt.txt
+        _addr = (f"ADDRESS: Always call the user '{_user_name}'."
+                 if _user_name
+                 else "ADDRESS: Address the user with the ordinary respectful form "
+                      "for a superior in the language you are currently speaking — "
+                      "\"sir\" in English, its everyday equivalent in any other "
+                      "language. Never an archaic or aristocratic form, and never "
+                      "the form from a different language than the one you are "
+                      "speaking in this sentence.")
+        identity_ctx = (
+            f"[IDENTITY]\n"
+            f"Your name is {self._asst_name}. "
+            f"Always refer to yourself as {self._asst_name}.\n"
+            f"{_addr}\n\n"
+        )
+
+        parts = [time_ctx, identity_ctx]
+        if mem_str:
+            parts.append(mem_str)
+        parts.append(sys_prompt)
+
+        cfg = dict(
+            response_modalities=["AUDIO"],
+            output_audio_transcription={},
+            input_audio_transcription={},
+            system_instruction="\n".join(parts),
+            tools=[{"function_declarations": (
+                TOOL_DECLARATIONS
+                + self._action_registry.get_tool_declarations()
+                + self._plugin_registry.get_tool_declarations()
+            )}],
+            # Hand back the handle captured from the last session_resumption
+            # update. `handle=None` is exactly the old behaviour (ask for
+            # handles, start fresh), so the first connect of a run is unchanged.
+            session_resumption=types.SessionResumptionConfig(
+                handle=self._resume_handle
+            ),
+            # Sliding-window compression: session never dies from a full context
+            # window — TRISHA can stay in one conversation for hours
+            context_window_compression=types.ContextWindowCompressionConfig(
+                sliding_window=types.SlidingWindow(),
+            ),
+            speech_config=types.SpeechConfig(
+                voice_config=types.VoiceConfig(
+                    prebuilt_voice_config=types.PrebuiltVoiceConfig(
+                        voice_name=get_voice()
+                    )
+                )
+            ),
+        )
+        if self._enhanced_live:
