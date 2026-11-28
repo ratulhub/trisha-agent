@@ -613,3 +613,70 @@ class HudCanvas(QWidget):
         ambient.setColorAt(1.0, QColor(248, 250, 252, 0))
         p.fillRect(self.rect(), ambient)
 
+        # 2. Grid dots
+        _gkey = (W, H, C.PRI_GHO)
+        if self._grid_cache is None or self._grid_key != _gkey:
+            self._grid_cache = self._make_grid(W, H)
+            self._grid_key   = _gkey
+        p.drawPixmap(0, 0, self._grid_cache)
+
+        r_face = fw * 0.30
+        amp = self._amp_disp
+
+        # 3. Celestial Halo Glow
+        glow_steps = 8
+        for i in range(glow_steps):
+            r = r_face * (1.7 - i * 0.09)
+            frc = 1.0 - (i / glow_steps)
+            a = max(0, min(180, int(self._halo * 0.08 * frc)))
+            col = qcol(C.MUTED_C if self.muted else C.PRI_DIM, a)
+            p.setPen(QPen(col, 1.5))
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawEllipse(QRectF(cx - r, cy - r, r * 2, r * 2))
+
+        # 4. Pulse Rings
+        for pr in self._pulses:
+            a = max(0, int(190 * (1.0 - pr / (fw * 0.74))))
+            col = qcol(C.MUTED_C if self.muted else C.PRI_DIM, a)
+            p.setPen(QPen(col, 1.2))
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawEllipse(QRectF(cx - pr, cy - pr, pr * 2, pr * 2))
+
+        # 5. Precision Spinning Holographic Arcs
+        for idx, (r_frac, w_r, arc_l, gap) in enumerate(
+            [(0.47, 2.5, 110, 70), (0.39, 1.8, 75, 45), (0.32, 1.2, 50, 40)]
+        ):
+            ring_r = fw * r_frac
+            base = self._rings[idx]
+            a_val = max(0, min(230, int(self._halo * (0.9 - idx * 0.15))))
+            col = qcol(C.MUTED_C if self.muted else C.PRI, a_val)
+            p.setPen(QPen(col, w_r))
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            rect = QRectF(cx - ring_r, cy - ring_r, ring_r * 2, ring_r * 2)
+            angle = base
+            while angle < base + 360:
+                p.drawArc(rect, int(angle * 16), int(arc_l * 16))
+                angle += arc_l + gap
+
+        # 6. Scanners
+        sr = fw * 0.49
+        sa = min(220, int(self._halo * 1.3))
+        ex = 70 if self.speaking else 42
+        p.setPen(QPen(qcol(C.MUTED_C if self.muted else C.PRI, sa), 2.2))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        srect = QRectF(cx - sr, cy - sr, sr * 2, sr * 2)
+        p.drawArc(srect, int(self._scan * 16), int(ex * 16))
+        p.setPen(QPen(qcol(C.ACC, sa // 2), 1.4))
+        p.drawArc(srect, int(self._scan2 * 16), int(ex * 16))
+
+        # 7. Coordinate ticks
+        t_out, t_in = fw * 0.492, fw * 0.472
+        p.setPen(QPen(qcol(C.PRI_DIM, 90), 1))
+        for deg in range(0, 360, 10):
+            rad = math.radians(deg)
+            inn = t_in if deg % 30 == 0 else t_in + 4
+            p.drawLine(
+                QPointF(cx + t_out * math.cos(rad), cy - t_out * math.sin(rad)),
+                QPointF(cx + inn  * math.cos(rad), cy - inn  * math.sin(rad)),
+            )
+
