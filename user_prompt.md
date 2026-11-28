@@ -611,3 +611,37 @@ forms
 clicking
 typing
 scrolling
+DOM extraction
+accessibility tree
+screenshots
+page interaction
+JS-rendered pages
+dialogs
+popups
+downloads
+file uploads
+multi-tab workflows
+
+Trisha should be able to combine:
+
+browser + filesystem + terminal + coding + research
+
+within one task.
+
+============================================================
+16. WEB RESEARCH AGENT
+============================================================
+
+The agent must be able to:
+
+search web
+open results
+follow links
+crawl relevant pages
+extract information
+compare sources
+collect evidence
+download resources
+inspect PDFs
+read documentation
+continue until the requested information is sufficiently complete
